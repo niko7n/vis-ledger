@@ -1,0 +1,145 @@
+use chrono::NaiveDate;
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+
+use crate::domain::transaction::{DomainTransaction, TxnStatus, TxnType};
+
+/// Represent a single bank (DKB) transaction from the CSV.
+#[derive(Debug, Deserialize)]
+pub struct CsvTransaction {
+    #[serde(rename = "Buchungsdatum")]
+    pub booking_date: String,
+    #[serde(rename = "Wertstellung")]
+    pub value_date: String,
+    #[serde(rename = "Status")]
+    pub status: String,
+    #[serde(rename = "Zahlungspflichtige*r")]
+    pub payer: String,
+    #[serde(rename = "Zahlungsempfänger*in")]
+    pub payee: String,
+    #[serde(rename = "Verwendungszweck")]
+    pub purpose: String,
+    #[serde(rename = "Umsatztyp")]
+    pub transaction_type: String,
+    #[serde(rename = "IBAN")]
+    pub iban: String,
+    #[serde(rename = "Betrag (€)")]
+    pub amount: String,
+    #[serde(rename = "Gläubiger-ID")]
+    pub creditor_id: String,
+    #[serde(rename = "Mandatsreferenz")]
+    pub mandate_ref: String,
+    #[serde(rename = "Kundenreferenz")]
+    pub customer_ref: String,
+}
+
+pub fn parse_csv_to_domain(
+    data: &[u8],
+) -> Result<Vec<DomainTransaction>, Box<dyn std::error::Error>> {
+    let mut rdr = csv::ReaderBuilder::new().delimiter(b';').from_reader(data);
+
+    let mut transactions = Vec::new();
+
+    // TODO: Add parse errors vector to show it to the client
+    // read csv file and parse all transaction into the domain transaction struct
+    for result in rdr.deserialize::<CsvTransaction>() {
+        let csv_txn = result?;
+        let domain_txn = parse_csv_txn_to_domain_txn(&csv_txn)?;
+        transactions.push(domain_txn);
+    }
+
+    Ok(transactions)
+}
+
+pub fn parse_csv_txn_to_domain_txn(
+    input: &CsvTransaction,
+) -> Result<DomainTransaction, Box<dyn std::error::Error>> {
+    let booking_date = parse_date(&input.booking_date)?;
+    let value_date = parse_date(&input.value_date)?;
+    let amount = parse_amount_to_cents(&input.amount)?;
+
+    Ok(DomainTransaction {
+        id: 0, // will be overwritten by insert in database
+        booking_date,
+        value_date,
+        status: parse_status(&input.status),
+        payer: input.payer.clone(),
+        payee: input.payee.clone(),
+        transaction_type: parse_txn_type(&input.transaction_type),
+        purpose: Some(input.purpose.clone()),
+        iban: input.iban.clone(),
+        amount,
+        creditor_id: Some(input.creditor_id.clone()),
+        mandate_ref: Some(input.mandate_ref.clone()),
+        customer_ref: Some(input.customer_ref.clone()),
+        transaction_hash: calculate_csv_txn_hash(input),
+    })
+}
+
+pub fn parse_date(date_str: &str) -> Result<NaiveDate, chrono::ParseError> {
+    // Correct format: %d.%m.%y means "10.11.25"
+    let date = NaiveDate::parse_from_str(date_str, "%d.%m.%y")?;
+    // Return the NaiveDate directly.
+    Ok(date)
+}
+
+/// Maps the raw input status string to the canonical TxnStatus enum.
+fn parse_status(txn_status: &str) -> TxnStatus {
+    match txn_status {
+        "Gebucht" | "BOOKED" => TxnStatus::Booked,
+        "Vorgemerkt" | "Pending" => TxnStatus::Pending,
+        "Storniert" | "Cancelled" => TxnStatus::Cancelled,
+        _ => {
+            eprintln!(
+                "Warning: Unknown transaction status found: '{}'. Treating as Cancelled.",
+                txn_status
+            );
+            TxnStatus::Cancelled // TODO: 10.10.2025 Default to a safe status or panic/return a Result
+        }
+    }
+}
+
+/// Maps the raw input type string to the canonical TxnType enum.
+fn parse_txn_type(txn_type: &str) -> TxnType {
+    match txn_type {
+        "Eingang" | "CREDIT" => TxnType::Credit,
+        "Ausgang" | "DEBIT" => TxnType::Debit,
+        _ => {
+            eprintln!(
+                "Warning: Unknown transaction type found: '{}'. Treating as CREDIT.",
+                txn_type
+            );
+            TxnType::Credit
+        }
+    }
+}
+
+/// Parse a localized currency string (e.g. "1.606,80") into integer cents.
+/// Returns i64: "1.606,80" → 160680
+pub fn parse_amount_to_cents(amount_str: &str) -> Result<i64, Box<dyn std::error::Error>> {
+    let parsed_as_float = amount_str
+        .replace(".", "")
+        .replace(",", ".")
+        .parse::<f64>()?;
+    let cents = (parsed_as_float * 100.0).round() as i64;
+    Ok(cents)
+}
+
+pub fn calculate_csv_txn_hash(tx: &CsvTransaction) -> String {
+    let mut hasher = Sha256::new();
+
+    hasher.update(&tx.booking_date);
+    hasher.update(&tx.value_date);
+    hasher.update(&tx.status);
+    hasher.update(&tx.payer);
+    hasher.update(&tx.payee);
+    hasher.update(&tx.purpose);
+    hasher.update(&tx.transaction_type);
+    hasher.update(&tx.iban);
+    hasher.update(&tx.amount);
+    hasher.update(&tx.creditor_id);
+    hasher.update(&tx.mandate_ref);
+    hasher.update(&tx.customer_ref);
+
+    format!("{:x}", hasher.finalize())
+}

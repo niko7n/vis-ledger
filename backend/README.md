@@ -25,3 +25,8 @@
 └── tests/               # Integration tests (black-box testing)
     └── health_check.rs
 ```
+
+## API Routes
+- `/api/v1/health`
+- `/api/v1/parse/csv`
+- `/api/v1/db/{name}/download`

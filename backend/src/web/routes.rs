@@ -1,13 +1,19 @@
-use axum::{Router, routing::{get, post}};
-use crate::web::handlers;
 use crate::infra::sqlite::DbRegistry;
+use crate::web::handlers;
+use axum::{
+    Router,
+    extract::DefaultBodyLimit,
+    routing::{get, post},
+};
 
 pub fn create_app(registry: DbRegistry) -> Router {
-    Router::new()
+    let v1_routes = Router::new()
         .route("/health", get(handlers::health_check))
-        // Example: /db/user123/transactions
-        //.route("/db/:name/transactions", post(handlers::add_transaction))
-        // Example: /db/user123/download
         .route("/db/{name}/download", get(handlers::download_db))
+        .route("/parse/csv", post(handlers::upload_csv))
+        .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
+
+    Router::new()
+        .nest("/api/v1", v1_routes)
         .with_state(registry)
 }
