@@ -4,6 +4,8 @@ use sqlx::{Pool, Sqlite};
 use std::str::FromStr;
 use std::{sync::Arc, time::Duration};
 
+use crate::domain::transaction;
+
 pub type DbPool = Pool<Sqlite>;
 
 // Registry holds a map of "DB Name" -> "Active Connection Pool"
@@ -14,15 +16,18 @@ pub struct DbRegistry {
 
 impl DbRegistry {
     /// Gets an existing pool or creates a new one for the given name
+    #[tracing::instrument(skip(self), fields(db_name = %db_name))]
     pub async fn get_or_create(&self, db_name: &str) -> Result<DbPool, sqlx::Error> {
         // If pool exists, return it
         if let Some(pool) = self.pools.get(db_name) {
+            tracing::debug!("Using existing database pool for '{}'", db_name);
             return Ok(pool.clone());
         }
 
         // Otherwise, init a new SQLite Pool
+        tracing::info!("Creating new database pool for '{}'", db_name);
         let db_url = format!("sqlite:data/{}.db", db_name);
-        let mut opts = SqliteConnectOptions::from_str(&db_url)?
+        let opts = SqliteConnectOptions::from_str(&db_url)?
             .create_if_missing(true)
             .journal_mode(SqliteJournalMode::Wal); // Wal = Write-Ahead Logging -> Performance
 
@@ -40,29 +45,31 @@ impl DbRegistry {
 }
 
 /// Run the schema creattion queries (idempotent)
+#[tracing::instrument(skip(pool))]
 pub async fn init_db(pool: &DbPool) -> Result<(), sqlx::Error> {
+    tracing::debug!("Initializing database schema");
+
     // enable foreign keys
     sqlx::query("PRAGMA foreign_keys = ON;")
         .execute(pool)
         .await?;
 
     // categories
-    sqlx::query(
-        "CREATE TABLE IF NOT EXISTS categories (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            description TEXT
-        )",
-    )
-    .execute(pool)
-    .await?;
+    // sqlx::query(
+    //     "CREATE TABLE IF NOT EXISTS categories (
+    //         id INTEGER PRIMARY KEY AUTOINCREMENT,
+    //         name TEXT NOT NULL UNIQUE,
+    //         description TEXT
+    //     )",
+    // )
+    // .execute(pool)
+    // .await?;
 
-    // add default category
-    sqlx::query("INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)")
-        .bind("unkown")
-        .bind("Category not known")
-        .execute(pool)
-        .await?;
+    // // add default category
+    // sqlx::query("INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)")
+    //     .bind("unkown")
+    //     .execute(pool)
+    //     .await?;
 
     // transactions table
     sqlx::query(
@@ -80,13 +87,71 @@ pub async fn init_db(pool: &DbPool) -> Result<(), sqlx::Error> {
             creditor_id TEXT,
             mandate_ref TEXT,
             customer_ref TEXT,
-            transaction_hash TEXT NOT NULL,
-            category INTEGER,
-            FOREIGN KEY(category) REFERENCES categories(id) ON DELETE SET NULL ON UPDATE CASCADE
-        )",
+            transaction_hash TEXT NOT NULL UNIQUE
+        );",
     )
     .execute(pool)
     .await?;
 
     Ok(())
+}
+
+/// Insert a transaction if it doesn't already exist.
+/// Returns Ok(()) on success (or if the transaction already exists).
+#[tracing::instrument(skip(pool, tx), fields(hash = %tx.transaction_hash))]
+pub async fn insert_transaction(
+    tx: &transaction::DomainTransaction,
+    pool: &DbPool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if transaction_exists(&tx.transaction_hash, pool).await? {
+        tracing::debug!("Transaction already exists, skipping");
+        return Ok(());
+    }
+
+    sqlx::query(
+        "INSERT INTO transactions (
+            booking_date,
+            value_date,
+            status,
+            payer,
+            payee,
+            purpose,
+            transaction_type,
+            iban,
+            amount,
+            creditor_id,
+            mandate_ref,
+            customer_ref,
+            transaction_hash
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+    )
+    .bind(tx.booking_date)
+    .bind(tx.value_date)
+    .bind(tx.status as i32)
+    .bind(&tx.payer)
+    .bind(&tx.payee)
+    .bind(&tx.purpose)
+    .bind(tx.transaction_type)
+    .bind(&tx.iban)
+    .bind(tx.amount)
+    .bind(&tx.creditor_id)
+    .bind(&tx.mandate_ref)
+    .bind(&tx.customer_ref)
+    .bind(&tx.transaction_hash)
+    .execute(pool)
+    .await?;
+
+    tracing::debug!("Successfully inserted transaction");
+    Ok(())
+}
+
+/// Check whether a transaction with the given hash exists.
+pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sqlx::Error> {
+    let count: Option<i64> =
+        sqlx::query_scalar("SELECT COUNT(*) FROM transactions WHERE transaction_hash = ?;")
+            .bind(tx_hash)
+            .fetch_one(pool)
+            .await?;
+
+    Ok(count.map(|c| c > 0).unwrap_or(false))
 }

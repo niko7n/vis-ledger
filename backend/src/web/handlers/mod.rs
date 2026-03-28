@@ -1,4 +1,8 @@
-use crate::{domain::error::ApiError, infra::sqlite::DbRegistry, parser::parser};
+use crate::{
+    domain::error::ApiError,
+    infra::sqlite::{DbRegistry, insert_transaction},
+    parser::parser,
+};
 use axum::{
     Json,
     body::Body,
@@ -13,9 +17,20 @@ pub async fn health_check() -> impl IntoResponse {
     Json(json!({ "status": "ok", "message": "Server is running" }))
 }
 
-pub async fn upload_csv(mut multipart: Multipart) -> Result<impl IntoResponse, ApiError> {
+pub async fn upload_csv(
+    Path(db_name): Path<String>,
+    State(registry): State<DbRegistry>,
+    mut multipart: Multipart,
+) -> Result<impl IntoResponse, ApiError> {
     tracing::debug!("Starting CSV upload processing");
 
+    // get the requested db
+    let pool = registry.get_or_create(&db_name).await.map_err(|e| {
+        tracing::error!("Database pool error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    // get the csv file from the POST request
     while let Some(field) = multipart.next_field().await.map_err(|e| {
         tracing::error!("Multipart extraction failed: {}", e);
         ApiError::InternalError
@@ -33,17 +48,20 @@ pub async fn upload_csv(mut multipart: Multipart) -> Result<impl IntoResponse, A
                 ApiError::InvalidInput("Failed to parse CSV format".to_string())
             })?;
 
-            tracing::info!(
-                "Successfully processed {} transactions from {}",
-                txns.len(),
-                filename
-            );
+            // Insert transactions into the specific DB
+            let mut inserted_count = 0;
+            for txn in txns {
+                match insert_transaction(&txn, &pool).await {
+                    Ok(_) => inserted_count += 1,
+                    Err(e) => tracing::error!("Failed to insert transaction {}: {}", txn.transaction_hash, e),
+                }
+            }
 
             // Success response
             return Ok(Json(serde_json::json!({
                 "status": "success",
-                "processed_items": txns.len(),
-                "file": filename
+                "database": db_name,
+                "processed_items": inserted_count
             })));
         }
     }

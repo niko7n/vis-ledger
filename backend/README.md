@@ -27,6 +27,6 @@
 ```
 
 ## API Routes
-- `/api/v1/health`
-- `/api/v1/parse/csv`
-- `/api/v1/db/{name}/download`
+- GET `/api/v1/health`
+- GET `/api/v1/db/{name}/download`
+- POST `/api/v1/db/{name}/insert/csv`
