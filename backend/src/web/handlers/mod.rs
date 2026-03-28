@@ -14,27 +14,44 @@ pub async fn health_check() -> impl IntoResponse {
 }
 
 pub async fn upload_csv(mut multipart: Multipart) -> Result<impl IntoResponse, ApiError> {
-    while let Some(field) = multipart
-        .next_field()
-        .await
-        .map_err(|_| ApiError::InternalError)?
-    {
+    tracing::debug!("Starting CSV upload processing");
+
+    while let Some(field) = multipart.next_field().await.map_err(|e| {
+        tracing::error!("Multipart extraction failed: {}", e);
+        ApiError::InternalError
+    })? {
         if field.name() == Some("file") {
-            let data = field.bytes().await.map_err(|_| ApiError::InternalError)?;
+            let filename = field.file_name().unwrap_or("unkown").to_string();
+            let data = field.bytes().await.map_err(|e| {
+                tracing::error!("Failed to read bytes from field: {}", e);
+                ApiError::InternalError
+            })?;
 
             // Call parser/parser.rs
-            let txns = parser::parse_csv_to_domain(&data)
-                .map_err(|_| ApiError::InvalidInput("Failed to parse CSV format".to_string()))?;
+            let txns = parser::parse_csv_to_domain(&data).map_err(|e| {
+                tracing::error!("CSV parsing failed for file {}: {}", filename, e);
+                ApiError::InvalidInput("Failed to parse CSV format".to_string())
+            })?;
+
+            tracing::info!(
+                "Successfully processed {} transactions from {}",
+                txns.len(),
+                filename
+            );
 
             // Success response
             return Ok(Json(serde_json::json!({
                 "status": "success",
-                "processed_items": txns.len()
+                "processed_items": txns.len(),
+                "file": filename
             })));
         }
     }
 
-    Err(ApiError::InvalidInput("No file field found in request".to_string()))
+    tracing::warn!("Request received without 'file' field");
+    Err(ApiError::InvalidInput(
+        "No file field found in request".to_string(),
+    ))
 }
 
 pub async fn download_db(

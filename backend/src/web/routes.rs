@@ -5,6 +5,7 @@ use axum::{
     extract::DefaultBodyLimit,
     routing::{get, post},
 };
+use tower_http::trace::TraceLayer;
 
 pub fn create_app(registry: DbRegistry) -> Router {
     let v1_routes = Router::new()
@@ -15,5 +16,6 @@ pub fn create_app(registry: DbRegistry) -> Router {
 
     Router::new()
         .nest("/api/v1", v1_routes)
+        .layer(TraceLayer::new_for_http())
         .with_state(registry)
 }
