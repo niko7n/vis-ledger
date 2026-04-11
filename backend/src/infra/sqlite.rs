@@ -104,7 +104,6 @@ pub async fn insert_transaction(
     pool: &DbPool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     if transaction_exists(&tx.transaction_hash, pool).await? {
-        tracing::debug!("Transaction already exists, skipping");
         return Ok(());
     }
 
@@ -141,7 +140,6 @@ pub async fn insert_transaction(
     .execute(pool)
     .await?;
 
-    tracing::debug!("Successfully inserted transaction");
     Ok(())
 }
 

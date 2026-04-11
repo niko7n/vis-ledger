@@ -33,22 +33,37 @@ pub struct CsvTransaction {
     pub customer_ref: String,
 }
 
-pub fn parse_csv_to_domain(
-    data: &[u8],
-) -> Result<Vec<DomainTransaction>, Box<dyn std::error::Error>> {
-    let mut rdr = csv::ReaderBuilder::new().delimiter(b';').from_reader(data);
+pub struct ParseResult {
+    pub transactions: Vec<DomainTransaction>,
+    pub errors: Vec<String>,
+}
+
+pub fn parse_csv_to_domain(data: &[u8]) -> ParseResult {
+    let mut rdr = csv::ReaderBuilder::new()
+        .delimiter(b';')
+        .has_headers(true)
+        .from_reader(data);
 
     let mut transactions = Vec::new();
+    let mut errors = Vec::new();
 
-    // TODO: Add parse errors vector to show it to the client
     // read csv file and parse all transaction into the domain transaction struct
-    for result in rdr.deserialize::<CsvTransaction>() {
-        let csv_txn = result?;
-        let domain_txn = parse_csv_txn_to_domain_txn(&csv_txn)?;
-        transactions.push(domain_txn);
+    for (index, result) in rdr.deserialize::<CsvTransaction>().enumerate() {
+        let line_num = index + 2; // start after header row
+
+        match result {
+            Ok(csv_txn) => match parse_csv_txn_to_domain_txn(&csv_txn) {
+                Ok(domain_txn) => transactions.push(domain_txn),
+                Err(e) => errors.push(format!("Line {}: Logic error - {}", line_num, e)),
+            },
+            Err(e) => errors.push(format!("Line {}: Deserialization error - {}", line_num, e)),
+        }
     }
 
-    Ok(transactions)
+    ParseResult {
+        transactions,
+        errors,
+    }
 }
 
 pub fn parse_csv_txn_to_domain_txn(

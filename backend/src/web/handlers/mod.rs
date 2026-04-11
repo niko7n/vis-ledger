@@ -24,7 +24,7 @@ pub async fn upload_csv(
 ) -> Result<impl IntoResponse, ApiError> {
     tracing::debug!("Starting CSV upload processing");
 
-    // get the requested db
+    // get the requested db pool
     let pool = registry.get_or_create(&db_name).await.map_err(|e| {
         tracing::error!("Database pool error: {}", e);
         ApiError::InternalError
@@ -36,24 +36,26 @@ pub async fn upload_csv(
         ApiError::InternalError
     })? {
         if field.name() == Some("file") {
-            let filename = field.file_name().unwrap_or("unkown").to_string();
             let data = field.bytes().await.map_err(|e| {
                 tracing::error!("Failed to read bytes from field: {}", e);
                 ApiError::InternalError
             })?;
 
             // Call parser/parser.rs
-            let txns = parser::parse_csv_to_domain(&data).map_err(|e| {
-                tracing::error!("CSV parsing failed for file {}: {}", filename, e);
-                ApiError::InvalidInput("Failed to parse CSV format".to_string())
-            })?;
+            let parse_result = parser::parse_csv_to_domain(&data);
+
+            if parse_result.transactions.is_empty() && !parse_result.errors.is_empty() {
+                return Err(ApiError::InvalidInput(format!(
+                    "All rows failed: {:?}",
+                    parse_result.errors
+                )));
+            }
 
             // Insert transactions into the specific DB
             let mut inserted_count = 0;
-            for txn in txns {
-                match insert_transaction(&txn, &pool).await {
-                    Ok(_) => inserted_count += 1,
-                    Err(e) => tracing::error!("Failed to insert transaction {}: {}", txn.transaction_hash, e),
+            for txn in &parse_result.transactions {
+                if insert_transaction(txn, &pool).await.is_ok() {
+                    inserted_count += 1;
                 }
             }
 
@@ -61,7 +63,9 @@ pub async fn upload_csv(
             return Ok(Json(serde_json::json!({
                 "status": "success",
                 "database": db_name,
-                "processed_items": inserted_count
+                "inserted":inserted_count,
+                "failed": parse_result.errors.len(),
+                "errors": parse_result.errors
             })));
         }
     }
