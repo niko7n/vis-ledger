@@ -1,6 +1,7 @@
+use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, Type};
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Type)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[repr(i32)]
 pub enum TxnStatus {
     Cancelled = 0,
@@ -8,7 +9,7 @@ pub enum TxnStatus {
     Booked = 2,
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Type)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[repr(i32)]
 pub enum TxnType {
     Credit = 0,
@@ -16,7 +17,7 @@ pub enum TxnType {
 }
 
 // Internal, canonical transaction model
-#[derive(Debug, Clone, FromRow)]
+#[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct DomainTransaction {
     pub id: i64,
     pub booking_date: chrono::NaiveDate,

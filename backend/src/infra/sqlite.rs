@@ -1,3 +1,4 @@
+use chrono::NaiveDate;
 use dashmap::DashMap;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 use sqlx::{Pool, Sqlite};
@@ -152,4 +153,33 @@ pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sq
             .await?;
 
     Ok(count.map(|c| c > 0).unwrap_or(false))
+}
+
+/// Fetch transactions where booking_date is between `from` and `to` (inclusive).
+/// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
+pub async fn fetch_transactions_by_date_range(
+    from: &Option<NaiveDate>,
+    to: &Option<NaiveDate>,
+    pool: &DbPool,
+) -> Result<Vec<transaction::DomainTransaction>, sqlx::Error> {
+    let transactions = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        SELECT
+            id, booking_date, value_date, status, payer, payee,
+            purpose, transaction_type, iban, amount, creditor_id,
+            mandate_ref, customer_ref, transaction_hash
+        FROM transactions
+        WHERE (? IS NULL OR booking_date >= ?)
+          AND (? IS NULL OR booking_date <= ?)
+        ORDER BY booking_date ASC
+        "#,
+    )
+    .bind(from) // For ? IS NULL
+    .bind(from) // For booking_date >= ?
+    .bind(to) // For ? IS NULL
+    .bind(to) // For booking_date <= ?
+    .fetch_all(pool)
+    .await?;
+
+    Ok(transactions)
 }

@@ -1,8 +1,11 @@
 use chrono::NaiveDate;
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer, de};
 use sha2::{Digest, Sha256};
 
-use crate::domain::transaction::{DomainTransaction, TxnStatus, TxnType};
+use crate::domain::{
+    constants::{CSV_DATE_FORMAT, URL_DATE_FORMAT},
+    transaction::{DomainTransaction, TxnStatus, TxnType},
+};
 
 /// Represent a single bank (DKB) transaction from the CSV.
 #[derive(Debug, Deserialize)]
@@ -66,11 +69,12 @@ pub fn parse_csv_to_domain(data: &[u8]) -> ParseResult {
     }
 }
 
+/// Maps a raw CSV transaction record to a domain-specific transaction model.
 pub fn parse_csv_txn_to_domain_txn(
     input: &CsvTransaction,
 ) -> Result<DomainTransaction, Box<dyn std::error::Error>> {
-    let booking_date = parse_date(&input.booking_date)?;
-    let value_date = parse_date(&input.value_date)?;
+    let booking_date = parse_date(&input.booking_date, CSV_DATE_FORMAT)?;
+    let value_date = parse_date(&input.value_date, CSV_DATE_FORMAT)?;
     let amount = parse_amount_to_cents(&input.amount)?;
 
     Ok(DomainTransaction {
@@ -91,11 +95,24 @@ pub fn parse_csv_txn_to_domain_txn(
     })
 }
 
-pub fn parse_date(date_str: &str) -> Result<NaiveDate, chrono::ParseError> {
-    // Correct format: %d.%m.%y means "10.11.25"
-    let date = NaiveDate::parse_from_str(date_str, "%d.%m.%y")?;
-    // Return the NaiveDate directly.
-    Ok(date)
+/// Parses a date string using the "DD.MM.YY" format into a NaiveDate.
+pub fn parse_date(date_str: &str, format: &str) -> Result<NaiveDate, chrono::ParseError> {
+    NaiveDate::parse_from_str(date_str, format)
+}
+
+/// Deserializes an url date string to a NaiveDate (Serde helper)
+pub fn deserialize_url_date<'de, D>(deserializer: D) -> Result<Option<NaiveDate>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let opt: Option<String> = Option::deserialize(deserializer)?;
+
+    match opt {
+        Some(s) if !s.is_empty() => parse_date(&s, URL_DATE_FORMAT)
+            .map(Some)
+            .map_err(de::Error::custom),
+        _ => Ok(None),
+    }
 }
 
 /// Maps the raw input status string to the canonical TxnStatus enum.
@@ -120,6 +137,7 @@ fn parse_txn_type(txn_type: &str) -> TxnType {
         "Eingang" | "CREDIT" => TxnType::Credit,
         "Ausgang" | "DEBIT" => TxnType::Debit,
         _ => {
+            // TODO: 12.04.2026 Refactor the error handling
             eprintln!(
                 "Warning: Unknown transaction type found: '{}'. Treating as CREDIT.",
                 txn_type
