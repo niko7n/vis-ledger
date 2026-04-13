@@ -11,8 +11,9 @@ use axum::{
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
+// === Helper Structs ===
 #[derive(Deserialize)]
 pub struct TransactionParams {
     #[serde(default, deserialize_with = "deserialize_url_date")]
@@ -22,23 +23,36 @@ pub struct TransactionParams {
     pub cursor: Option<String>,
 }
 
+#[derive(Serialize)]
+pub struct TransactionsResponse<T> {
+    pub data: Vec<T>,
+    pub next_cursor: Option<String>,
+}
+
+// === Handler Functions ===
+
+/// Fetch transactions from the database
 pub async fn get_transactions(
     Path(db_name): Path<String>,
     State(registry): State<DbRegistry>,
     Query(params): Query<TransactionParams>,
 ) -> Result<impl IntoResponse, ApiError> {
     // Decode cursor
-    // let decoded_cursor = if let Some(cursor_str) = params.cursor {
-    //     let decoded = URL_SAFE
-    //         .decode(cursor_str)
-    //         .map_err(|e| ApiError::InvalidInput("Malformed pagination token".to_string()))?;
-    //     Some(
-    //         String::from_utf8(decoded)
-    //             .map_err(|_| ApiError::InvalidInput("Invalid UTF-8 in cursor".into()))?,
-    //     )
-    // } else {
-    //     None
-    // };
+    let decoded_cursor =
+        if let Some(cursor_str) = params.cursor {
+            let decoded_bytes = URL_SAFE
+                .decode(cursor_str)
+                .map_err(|_| ApiError::InvalidInput("Malformed pagination token".to_string()))?;
+
+            let id_str = String::from_utf8(decoded_bytes)
+                .map_err(|_| ApiError::InvalidInput("Invalid UTF-8 in cursor".into()))?;
+
+            Some(id_str.parse::<i64>().map_err(|_| {
+                ApiError::InvalidInput("Cursor is not a valid transaction ID".into())
+            })?)
+        } else {
+            None
+        };
 
     // Get the Pool and fetch data
     let pool = registry.get_or_create(&db_name).await.map_err(|e| {
@@ -46,15 +60,27 @@ pub async fn get_transactions(
         ApiError::InternalError
     })?;
 
-    // TODO: 12.04.2026 use the cursor
-    let transactions = fetch_transactions_by_date_range(&params.from, &params.to, &pool)
-        .await
-        .map_err(|e| {
-            tracing::error!("DB Fetch Error: {}", e);
-            ApiError::InternalError
-        })?;
+    let limit = 20;
+    let transactions =
+        fetch_transactions_by_date_range(&params.from, &params.to, decoded_cursor, limit, &pool)
+            .await
+            .map_err(|e| {
+                tracing::error!("DB Fetch Error: {}", e);
+                ApiError::InternalError
+            })?;
 
-    Ok(Json(transactions))
+    let next_cursor = if transactions.len() == limit as usize {
+        transactions
+            .last()
+            .map(|t| URL_SAFE.encode(t.id.to_string()))
+    } else {
+        None
+    };
+
+    Ok(Json(TransactionsResponse {
+        data: transactions,
+        next_cursor,
+    }))
 }
 
 pub async fn upload_csv(

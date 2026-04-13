@@ -160,24 +160,38 @@ pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sq
 pub async fn fetch_transactions_by_date_range(
     from: &Option<NaiveDate>,
     to: &Option<NaiveDate>,
+    after_id: Option<i64>,
+    limit: i64,
     pool: &DbPool,
 ) -> Result<Vec<transaction::DomainTransaction>, sqlx::Error> {
     let transactions = sqlx::query_as::<_, transaction::DomainTransaction>(
         r#"
+        WITH cursor_row AS (
+            SELECT booking_date, id FROM transactions WHERE id = ?
+        )
         SELECT
-            id, booking_date, value_date, status, payer, payee,
-            purpose, transaction_type, iban, amount, creditor_id,
-            mandate_ref, customer_ref, transaction_hash
-        FROM transactions
-        WHERE (? IS NULL OR booking_date >= ?)
-          AND (? IS NULL OR booking_date <= ?)
-        ORDER BY booking_date ASC
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash
+        FROM transactions t
+        LEFT JOIN cursor_row c ON TRUE
+        WHERE (? IS NULL OR t.booking_date >= ?)
+          AND (? IS NULL OR t.booking_date <= ?)
+          AND (
+            ? IS NULL OR
+            (t.booking_date, t.id) > (c.booking_date, c.id)
+        )
+        ORDER BY t.booking_date ASC, t.id ASC
+        LIMIT ?
         "#,
     )
+    .bind(after_id)
     .bind(from) // For ? IS NULL
     .bind(from) // For booking_date >= ?
     .bind(to) // For ? IS NULL
     .bind(to) // For booking_date <= ?
+    .bind(after_id)
+    .bind(limit)
     .fetch_all(pool)
     .await?;
 
