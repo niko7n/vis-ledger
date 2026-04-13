@@ -28,17 +28,17 @@ pub async fn get_transactions(
     Query(params): Query<TransactionParams>,
 ) -> Result<impl IntoResponse, ApiError> {
     // Decode cursor
-    let decoded_cursor = if let Some(cursor_str) = params.cursor {
-        let decoded = URL_SAFE
-            .decode(cursor_str)
-            .map_err(|e| ApiError::InvalidInput("Malformed pagination token".to_string()))?;
-        Some(
-            String::from_utf8(decoded)
-                .map_err(|_| ApiError::InvalidInput("Invalid UTF-8 in cursor".into()))?,
-        )
-    } else {
-        None
-    };
+    // let decoded_cursor = if let Some(cursor_str) = params.cursor {
+    //     let decoded = URL_SAFE
+    //         .decode(cursor_str)
+    //         .map_err(|e| ApiError::InvalidInput("Malformed pagination token".to_string()))?;
+    //     Some(
+    //         String::from_utf8(decoded)
+    //             .map_err(|_| ApiError::InvalidInput("Invalid UTF-8 in cursor".into()))?,
+    //     )
+    // } else {
+    //     None
+    // };
 
     // Get the Pool and fetch data
     let pool = registry.get_or_create(&db_name).await.map_err(|e| {
