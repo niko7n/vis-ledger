@@ -1,0 +1,199 @@
+use chrono::NaiveDate;
+use dashmap::DashMap;
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
+use sqlx::{Pool, Sqlite};
+use std::str::FromStr;
+use std::{sync::Arc, time::Duration};
+
+use crate::domain::transaction;
+
+pub type DbPool = Pool<Sqlite>;
+
+// Registry holds a map of "DB Name" -> "Active Connection Pool"
+#[derive(Clone, Default)]
+pub struct DbRegistry {
+    pub pools: Arc<DashMap<String, DbPool>>,
+}
+
+impl DbRegistry {
+    /// Gets an existing pool or creates a new one for the given name
+    #[tracing::instrument(skip(self), fields(db_name = %db_name))]
+    pub async fn get_or_create(&self, db_name: &str) -> Result<DbPool, sqlx::Error> {
+        // If pool exists, return it
+        if let Some(pool) = self.pools.get(db_name) {
+            tracing::debug!("Using existing database pool for '{}'", db_name);
+            return Ok(pool.clone());
+        }
+
+        // Otherwise, init a new SQLite Pool
+        tracing::info!("Creating new database pool for '{}'", db_name);
+        let db_url = format!("sqlite:data/{}.db", db_name);
+        let opts = SqliteConnectOptions::from_str(&db_url)?
+            .create_if_missing(true)
+            .journal_mode(SqliteJournalMode::Wal); // Wal = Write-Ahead Logging -> Performance
+
+        let pool = SqlitePoolOptions::new()
+            .max_connections(5)
+            .acquire_timeout(Duration::from_secs(5))
+            .connect_with(opts)
+            .await?;
+
+        crate::infra::sqlite::init_db(&pool).await?;
+
+        self.pools.insert(db_name.to_string(), pool.clone());
+        Ok(pool)
+    }
+}
+
+/// Run the schema creattion queries (idempotent)
+#[tracing::instrument(skip(pool))]
+pub async fn init_db(pool: &DbPool) -> Result<(), sqlx::Error> {
+    tracing::debug!("Initializing database schema");
+
+    // enable foreign keys
+    sqlx::query("PRAGMA foreign_keys = ON;")
+        .execute(pool)
+        .await?;
+
+    // categories
+    // sqlx::query(
+    //     "CREATE TABLE IF NOT EXISTS categories (
+    //         id INTEGER PRIMARY KEY AUTOINCREMENT,
+    //         name TEXT NOT NULL UNIQUE,
+    //         description TEXT
+    //     )",
+    // )
+    // .execute(pool)
+    // .await?;
+
+    // // add default category
+    // sqlx::query("INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)")
+    //     .bind("unkown")
+    //     .execute(pool)
+    //     .await?;
+
+    // transactions table
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            booking_date TEXT NOT NULL,
+            value_date TEXT NOT NULL,
+            status INTEGER NOT NULL,
+            payer TEXT NOT NULL,
+            payee TEXT NOT NULL,
+            purpose TEXT,
+            transaction_type INTEGER NOT NULL,
+            iban TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            creditor_id TEXT,
+            mandate_ref TEXT,
+            customer_ref TEXT,
+            transaction_hash TEXT NOT NULL UNIQUE
+        );",
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
+/// Insert a transaction if it doesn't already exist.
+/// Returns Ok(()) on success (or if the transaction already exists).
+#[tracing::instrument(skip(pool, tx), fields(hash = %tx.transaction_hash))]
+pub async fn insert_transaction(
+    tx: &transaction::DomainTransaction,
+    pool: &DbPool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if transaction_exists(&tx.transaction_hash, pool).await? {
+        return Ok(());
+    }
+
+    sqlx::query(
+        "INSERT INTO transactions (
+            booking_date,
+            value_date,
+            status,
+            payer,
+            payee,
+            purpose,
+            transaction_type,
+            iban,
+            amount,
+            creditor_id,
+            mandate_ref,
+            customer_ref,
+            transaction_hash
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+    )
+    .bind(tx.booking_date)
+    .bind(tx.value_date)
+    .bind(tx.status as i32)
+    .bind(&tx.payer)
+    .bind(&tx.payee)
+    .bind(&tx.purpose)
+    .bind(tx.transaction_type)
+    .bind(&tx.iban)
+    .bind(tx.amount)
+    .bind(&tx.creditor_id)
+    .bind(&tx.mandate_ref)
+    .bind(&tx.customer_ref)
+    .bind(&tx.transaction_hash)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
+/// Check whether a transaction with the given hash exists.
+pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sqlx::Error> {
+    let count: Option<i64> =
+        sqlx::query_scalar("SELECT COUNT(*) FROM transactions WHERE transaction_hash = ?;")
+            .bind(tx_hash)
+            .fetch_one(pool)
+            .await?;
+
+    Ok(count.map(|c| c > 0).unwrap_or(false))
+}
+
+/// Fetch transactions where booking_date is between `from` and `to` (inclusive).
+/// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
+pub async fn fetch_transactions_by_date_range(
+    from: &Option<NaiveDate>,
+    to: &Option<NaiveDate>,
+    after_id: Option<i64>,
+    limit: i64,
+    pool: &DbPool,
+) -> Result<Vec<transaction::DomainTransaction>, sqlx::Error> {
+    let transactions = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        WITH cursor_row AS (
+            SELECT booking_date, id FROM transactions WHERE id = ?
+        )
+        SELECT
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash
+        FROM transactions t
+        LEFT JOIN cursor_row c ON TRUE
+        WHERE (? IS NULL OR t.booking_date >= ?)
+          AND (? IS NULL OR t.booking_date <= ?)
+          AND (
+            ? IS NULL OR
+            (t.booking_date, t.id) > (c.booking_date, c.id)
+        )
+        ORDER BY t.booking_date ASC, t.id ASC
+        LIMIT ?
+        "#,
+    )
+    .bind(after_id)
+    .bind(from) // For ? IS NULL
+    .bind(from) // For booking_date >= ?
+    .bind(to) // For ? IS NULL
+    .bind(to) // For booking_date <= ?
+    .bind(after_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+
+    Ok(transactions)
+}

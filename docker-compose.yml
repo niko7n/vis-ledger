@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    restart: always
+
+  frontend:
+    build: ./frontend
+    restart: always
+
+  reverse-proxy:
+    image: caddy:latest
+    ports:
+      - "8000:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+    depends_on:
+      - backend
+      - frontend
