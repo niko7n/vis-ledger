@@ -9,6 +9,8 @@ use axum::{
 };
 use tokio_util::io::ReaderStream;
 
+/// Downloads the specified db file
+/// TODO: This is very experimental and will change
 pub async fn download_db(
     Path(db_name): Path<String>,
     // Adding this helps the compiler infer the state type, even if unused
