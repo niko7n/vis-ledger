@@ -6,9 +6,7 @@
 
 	async function checkHealth() {
 		try {
-			const response = await fetch(
-				"/api/health",
-			);
+			const response = await fetch("/api/health");
 			const data = await response.json();
 
 			// Log it to the console as requested
@@ -24,14 +22,83 @@
 	let { data } = $props();
 </script>
 
-<h1 class="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
-	Welcome to SvelteKit
-</h1>
 <p>
-	Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read
-	the documentation
+	Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the
+	documentation
 </p>
 <Button onclick={toggleMode} variant="outline">Toggle</Button>
 <Button onclick={checkHealth}>Check Server</Button>
 
 <p>Result : {status}</p>
+
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
+<div>test</div>
