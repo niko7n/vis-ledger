@@ -8,29 +8,26 @@
 	let { children } = $props();
 </script>
 
-<svelte:head
-	><link rel="icon" href={favicon} />
-	<meta
-		name="viewport"
-		content="width=device-width, initial-scale=1, viewport-fit=cover"
-	/>
-	<meta name="apple-mobile-web-app-capable" content="yes" />
+<svelte:head>
+	<link rel="icon" href={favicon} />
 
+	<link rel="manifest" href="/manifest.webmanifest" />
+
+	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta
 		name="apple-mobile-web-app-status-bar-style"
 		content="black-translucent"
 	/>
-
-	<!-- TODO: (18.04.2026) Add PWA Icon-->
-	<!-- <link rel="apple-touch-icon" href="/apple-touch-icon.png" /> -->
+	<meta name="apple-mobile-web-app-title" content="VIS-Ledger" />
+	<link rel="apple-touch-icon" href="/AppIcon@3x.png" />
 </svelte:head>
 
 <ModeWatcher />
 
-<div class="flex flex-col h-dvh w-full overflow-hidden bg-background">
+<div class="fixed top-0 left-0 w-full h-dvh flex flex-col overflow-hidden">
 	<Topbar />
 
-	<main class="flex-1 touch-scroll">
+	<main class="flex-1 touch-scroll p-4 overflow-y-auto max-w-3xl mx-auto w-full">
 		{@render children()}
 	</main>
 

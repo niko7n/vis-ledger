@@ -1,9 +1,10 @@
+<script lang="ts">
+</script>
+
 <header
-    class="bg-background/80 flex-none border-b pt-[env(safe-area-inset-top)] backdrop-blur-md"
+    class="flex-none pt-[env(safe-area-inset-top)] backdrop-blur-md"
 >
-    <div class="flex h-14 px-4">
-        <h1 class="text-4xl font-extrabold tracking-tight text-balance">
-            Title
-        </h1>
+    <div class="flex items-center h-10">
+        <!-- TODO: (20.04) Show bottom boarder when scrolling down -->
     </div>
 </header>

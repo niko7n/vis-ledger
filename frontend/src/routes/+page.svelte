@@ -19,16 +19,14 @@
 			status = "Error: Could not reach server";
 		}
 	}
-	let { data } = $props();
 </script>
 
-<p>
-	Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the
-	documentation
-</p>
+<h1 class="text-4xl font-extrabold tracking-tight text-balance mb-10">
+	Overview
+</h1>
+
 <Button onclick={toggleMode} variant="outline">Toggle</Button>
 <Button onclick={checkHealth}>Check Server</Button>
-
 <p>Result : {status}</p>
 
 <div>test</div>

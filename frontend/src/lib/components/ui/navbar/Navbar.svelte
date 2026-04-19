@@ -1,27 +1,41 @@
 <script lang="ts">
     import NavbarItem from "./NavbarItem.svelte";
-    import { Settings01Icon } from "@hugeicons/core-free-icons";
-    import { TransactionHistoryIcon } from "@hugeicons/core-free-icons";
+    import {
+        Settings01Icon,
+        TransactionHistoryIcon,
+        DashboardSquare01Icon,
+    } from "@hugeicons/core-free-icons";
+    import { page } from "$app/state";
+    import { goto } from "$app/navigation";
 
-    let activeTab = $state("transactions");
+    const navigate = (event: MouseEvent, path: string) => {
+        event.preventDefault();
+        goto(path);
+    };
 </script>
 
-<footer class="bg-card/80 border-t flex-none backdrop-blur-md pt-1">
+<footer class="p-1">
     <div class="flex items-center justify-around">
-        <button class="hover:cursor-pointer" onclick={() => (activeTab = "transactions")}>
+        <a href="/transactions" onclick={(e) => navigate(e, "/transactions")}>
             <NavbarItem
                 icon={TransactionHistoryIcon}
                 text="Transactions"
-                active={activeTab === "transactions"}
+                active={page.route.id === "/transactions"}
             />
-        </button>
-
-        <button class="hover:cursor-pointer" onclick={() => (activeTab = "settings")}>
+        </a>
+        <a href="/" onclick={(e) => navigate(e, "/")}>
+            <NavbarItem
+                icon={DashboardSquare01Icon}
+                text="Overview"
+                active={page.route.id === "/"}
+            />
+        </a>
+        <a href="/settings" onclick={(e) => navigate(e, "/settings")}>
             <NavbarItem
                 icon={Settings01Icon}
                 text="Settings"
-                active={activeTab === "settings"}
+                active={page.route.id === "/settings"}
             />
-        </button>
+        </a>
     </div>
 </footer>

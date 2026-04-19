@@ -1,3 +1,4 @@
+
 use crate::{
     domain::error::ApiError,
     infra::sqlite::{DbRegistry, fetch_transactions_by_date_range, insert_transaction},
@@ -29,6 +30,10 @@ pub struct TransactionParams {
 impl TransactionParams {
     fn decode_cursor(&self) -> Result<Option<i64>, ApiError> {
         let Some(ref cursor_str) = self.cursor else {
+            return Ok(None);
+        };
+
+        if cursor_str.is_empty() {
             return Ok(None);
         };
 
@@ -128,7 +133,9 @@ pub async fn upload_csv(
         }
     }
 
-    Err(ApiError::InvalidInput("No file field found in request".into()))
+    Err(ApiError::InvalidInput(
+        "No file field found in request".into(),
+    ))
 }
 
 // === Helpers ===
