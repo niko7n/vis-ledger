@@ -13,13 +13,13 @@
     class:active-style={active}
     class:inactive-style={!active}
 >
-    <HugeiconsIcon {icon} strokeWidth={2} size={28} />
-    <p class="text-xs font-normal">{text}</p>
+    <HugeiconsIcon {icon} strokeWidth={2} size={25} />
+    <p class="text-xs font-normal pt-0.5">{text}</p>
 </div>
 
 <style>
     .active-style {
-        color: var(--color-primary-foreground);
+        color: var(--color-secondary-foreground);
     }
 
     .inactive-style {

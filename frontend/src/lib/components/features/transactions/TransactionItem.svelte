@@ -1,4 +1,6 @@
 <script lang="ts">
+    import Separator from "$lib/components/ui/separator/separator.svelte";
+
     interface Props {
         transaction: Transaction;
     }
@@ -19,13 +21,13 @@
     <div class="grid grid-cols-8 items-center gap-2">
         <!-- Left: ID -->
         <div class="text-left align-top col-span-1">
-            <p class="font-mono text-sm text-muted">{transaction.id}</p>
+            <p class="font-mono text-sm text-muted-foreground">{transaction.id}</p>
         </div>
 
         <!-- Center: Payee + Date -->
         <div class="text-left col-span-3">
             <p>{transaction.payee}</p>
-            <p class="text-sm text-muted">{transaction.booking_date}</p>
+            <p class="text-sm text-muted-foreground">{transaction.booking_date}</p>
         </div>
 
         <!-- Right: Label + Amount -->
@@ -37,5 +39,5 @@
         </div>
     </div>
 
-    <div class="h-px bg-muted group-last:hidden"></div>
+    <Separator class="group-last:hidden" />
 </li>

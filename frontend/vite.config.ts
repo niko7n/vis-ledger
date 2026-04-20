@@ -16,9 +16,9 @@ export default defineConfig({
         // TODO: (18.04) Adjust the manifest data
         name: "VIS-Ledger",
         short_name: "VIS-Ledger",
-        description: "My awesome SvelteKit PWA",
-        theme_color: "#4CAF50",
-        background_color: "#4CAF50",
+        description: "Do you finances.",
+        theme_color: "#1e67ea",
+        background_color: "#f5f8ff",
         display: "standalone",
         scope: "/",
         start_url: "/",

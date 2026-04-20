@@ -19,7 +19,7 @@
 		content="black-translucent"
 	/>
 	<meta name="apple-mobile-web-app-title" content="VIS-Ledger" />
-	<link rel="apple-touch-icon" href="/AppIcon@3x.png" />
+	<link rel="apple-touch-icon" href="/icon-512x512.png" />
 </svelte:head>
 
 <ModeWatcher />

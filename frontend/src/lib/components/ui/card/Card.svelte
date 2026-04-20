@@ -2,6 +2,6 @@
     let { children } = $props();
 </script>
 
-<div class="bg-card rounded-md p-2">
+<div class="bg-card rounded-base p-2">
     {@render children()}
 </div>

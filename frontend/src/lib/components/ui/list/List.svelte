@@ -5,7 +5,7 @@
 </script>
 
 <Card>
-    <div class="flex flex-col">
+    <ul class="flex flex-col">
         {@render children()}
-    </div>
+    </ul>
 </Card>

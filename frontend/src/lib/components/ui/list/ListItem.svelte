@@ -1,5 +1,6 @@
 <script lang="ts">
     import { HugeiconsIcon } from "@hugeicons/svelte";
+    import Separator from "../separator/separator.svelte";
 
     // Define the interface for our props
     interface Props {
@@ -18,11 +19,11 @@
     const handleSelect = (opt: string) => {};
 </script>
 
-<div class="group relative flex flex-col">
+<li class="group relative flex flex-col px-1">
     <button
         type="button"
         onclick={toggleOptions}
-        class="flex w-full items-center gap-3 px-1 py-3"
+        class="flex w-full items-center gap-3 py-3 group-first:pt-0 group-last:pb-0"
     >
         <span
             class="flex h-5 w-5 items-center justify-center text-muted-foreground"
@@ -35,5 +36,5 @@
         </span>
     </button>
 
-    <div class="mx-5 h-px bg-muted group-last:hidden"></div>
-</div>
+    <Separator class="group-last:hidden" />
+</li>
