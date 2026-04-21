@@ -14,7 +14,7 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
-const DEFAULT_PAGE_SIZE: i64 = 20;
+const DEFAULT_PAGE_SIZE: i64 = 15;
 
 // === Data Structures ===
 

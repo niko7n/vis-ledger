@@ -6,6 +6,7 @@
 	import Topbar from "$lib/components/ui/topbar/Topbar.svelte";
 
 	let { children } = $props();
+	let mainScrollY = $state(0);
 </script>
 
 <svelte:head>
@@ -25,10 +26,15 @@
 <ModeWatcher />
 
 <div class="fixed top-0 left-0 w-full h-dvh flex flex-col overflow-hidden">
-	<Topbar />
+	<Topbar yScroll={mainScrollY} />
 
-	<main class="flex-1 touch-scroll p-4 overflow-y-auto max-w-3xl mx-auto w-full">
-		{@render children()}
+	<main
+		class="flex-1 touch-scroll overflow-y-auto max-w-3xl mx-auto w-full"
+		onscroll={(e) => (mainScrollY = e.currentTarget.scrollTop)}
+	>
+		<div class="p-4 pt-[calc(3rem+env(safe-area-inset-top))]">
+			{@render children()}
+		</div>
 	</main>
 
 	<Navbar />
