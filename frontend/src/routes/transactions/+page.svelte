@@ -5,6 +5,7 @@
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
 	import Button from "$lib/components/ui/button/button.svelte";
+    import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
 
 	let { data } = $props<{
 		data: { transactions: any[]; nextCursor: string | null };
@@ -50,9 +51,7 @@
 	}
 </script>
 
-<h1 class="text-4xl font-extrabold tracking-tight text-balance mb-10">
-	Transactions
-</h1>
+<PageTitle>Transactions</PageTitle>
 
 <TransactionFilter />
 <TransactionList transactions={allTxns} />

@@ -4,6 +4,7 @@
         Settings01Icon,
         TransactionHistoryIcon,
         DashboardSquare01Icon,
+        Upload01Icon,
     } from "@hugeicons/core-free-icons";
     import { page } from "$app/state";
     import { goto } from "$app/navigation";
@@ -21,6 +22,13 @@
                 icon={TransactionHistoryIcon}
                 text="Transactions"
                 active={page.route.id === "/transactions"}
+            />
+        </a>
+        <a href="/upload" onclick={(e) => navigate(e, "/upload")}>
+            <NavbarItem
+                icon={Upload01Icon}
+                text="Upload"
+                active={page.route.id === "/upload"}
             />
         </a>
         <a href="/" onclick={(e) => navigate(e, "/")}>

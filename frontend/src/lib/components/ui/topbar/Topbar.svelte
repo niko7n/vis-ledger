@@ -8,6 +8,7 @@
         "/": "Overview",
         "/transactions": "Transactions",
         "/settings": "Settings",
+        "/upload": "Upload",
     };
 
     let currentTitle = $derived(routeTitles[page.route.id ?? ""]);

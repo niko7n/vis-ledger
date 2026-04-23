@@ -1,6 +1,7 @@
 <script>
 	import List from "$lib/components/ui/list/List.svelte";
 	import ListItem from "$lib/components/ui/list/ListItem.svelte";
+    import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
 	import {
 		PaintBrush02Icon,
 		DatabaseIcon,
@@ -8,9 +9,7 @@
 	} from "@hugeicons/core-free-icons";
 </script>
 
-<h1 class="text-4xl font-extrabold tracking-tight text-balance mb-10">
-	Settings
-</h1>
+<PageTitle>Settings</PageTitle>
 <div class="mb-10">
 	<List>
 		<ListItem label="Theme" icon={PaintBrush02Icon} />
