@@ -73,7 +73,7 @@
             })}
         >
             {startDate || endDate
-                ? `${startDate} - ${endDate}`
+                ? `${startDate} — ${endDate}`
                 : "Period Filter"}
         </Dialog.Trigger>
         <Dialog.Content>
@@ -97,7 +97,7 @@
                             id="from"
                             type="date"
                             bind:value={startDate}
-                            class="w-full h-12 px-4 rounded-base border bg-popover cursor-pointer"
+                            class="w-full rounded-base border bg-popover cursor-pointer"
                         />
                     </div>
                     <div class="space-y-2">
@@ -109,7 +109,7 @@
                             id="to"
                             type="date"
                             bind:value={endDate}
-                            class="w-full h-12 px-4 rounded-base border bg-popover cursor-pointer"
+                            class="w-full rounded-base border bg-popover cursor-pointer"
                         />
                     </div>
                 </div>

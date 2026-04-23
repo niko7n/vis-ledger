@@ -26,7 +26,7 @@
 
         <!-- Center: Payee + Date -->
         <div class="text-left col-span-3">
-            <p>{transaction.payee}</p>
+            <p class="truncate font-medium">{transaction.payee}</p>
             <p class="text-sm text-muted-foreground">{transaction.booking_date}</p>
         </div>
 

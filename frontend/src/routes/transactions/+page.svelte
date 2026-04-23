@@ -62,7 +62,6 @@
 		<Button
 			onclick={loadMore}
 			variant="secondary"
-			size="lg"
 			class="mx-auto cursor-pointer">Load More</Button
 		>
 	</div>
