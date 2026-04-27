@@ -2,11 +2,11 @@ import type { PageServerLoad } from "./$types";
 import { env } from "$env/dynamic/private";
 import { error } from "@sveltejs/kit";
 
-export const load: PageServerLoad = async ({ fetch, url }) => {
+export const load: PageServerLoad = async ({ fetch, url, locals }) => {
   const from = url.searchParams.get("from") || "";
   const to = url.searchParams.get("to") || "";
   const cursor = url.searchParams.get("cursor") || "";
-  const dbName = "test_db";
+  const dbName = locals.dbName;
 
   const baseUrl = env.BACKEND_INTERNAL_URL || "http://localhost:3000";
 

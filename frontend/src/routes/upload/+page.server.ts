@@ -3,7 +3,7 @@ import { env } from "$env/dynamic/private";
 import { fail } from "@sveltejs/kit";
 
 export const actions: Actions = {
-  upload: async ({ request, fetch }) => {
+  upload: async ({ locals, request, fetch }) => {
     const formData = await request.formData();
     const file = formData.get("csvFile") as File;
 
@@ -11,7 +11,7 @@ export const actions: Actions = {
       return fail(400, { error: "No file" });
     }
 
-    const dbName = "test_db";
+    const dbName = locals.dbName;
     const baseUrl = env.BACKEND_INTERNAL_URL || "http://localhost:3000";
     const apiURL = `${baseUrl}/api/${dbName}/transactions/upload`;
 
