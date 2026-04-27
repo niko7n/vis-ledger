@@ -5,7 +5,7 @@
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
 	import Button from "$lib/components/ui/button/button.svelte";
-    import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
+	import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
 
 	let { data } = $props<{
 		data: { transactions: any[]; nextCursor: string | null };
@@ -26,7 +26,9 @@
 			// Use untrack to read 'allTxns' without subscribing to its changes
 			untrack(() => {
 				const newItems = data.transactions || [];
-				const existingIds = new Set(allTxns.map((t) => t.id));
+				const existingIds = new Set(
+					allTxns.map((t) => t.id),
+				);
 
 				const uniqueNewItems = newItems.filter(
 					(t) => !existingIds.has(t.id),
