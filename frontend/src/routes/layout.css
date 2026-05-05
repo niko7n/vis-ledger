@@ -46,7 +46,8 @@
   --foreground: #eef3f6;
   --card: #171e27;
   --card-foreground: #eef3f6;
-  --popover: #131925;
+  --popover: #0d121a;
+  /* --popover: #131925; */
   --popover-foreground: var(--color-card-foreground);
   --primary: #2a5cb0;
   --primary-foreground: #ffffff;
