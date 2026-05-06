@@ -1,6 +1,6 @@
 <script>
-  import List from "$lib/components/ui/list/List.svelte";
-  import ListItem from "$lib/components/ui/list/ListItem.svelte";
+  import SettingList from "$lib/components/features/setting-list/SettingList.svelte";
+  import SettingListItem from "$lib/components/features/setting-list/SettingListItem.svelte";
   import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
   import {
     PaintBrush02Icon,
@@ -20,9 +20,9 @@
 <PageTitle>Settings</PageTitle>
 
 <div class="mb-10">
-  <List>
+  <SettingList>
     <!-- Theme Setting -->
-    <ListItem
+    <SettingListItem
       label="Theme"
       icon={PaintBrush02Icon}
       description="Select the theme."
@@ -45,10 +45,10 @@
           >
         </div>
       {/snippet}
-    </ListItem>
+    </SettingListItem>
 
     <!-- Database Setting -->
-    <ListItem
+    <SettingListItem
       label="Database Name"
       icon={DatabaseIcon}
       description="The database name specifies which database you are working on."
@@ -97,16 +97,16 @@
           </DrawerClose>
         </form>
       {/snippet}
-    </ListItem>
-  </List>
+    </SettingListItem>
+  </SettingList>
 </div>
 
-<List>
-  <ListItem label="About" icon={InformationCircleIcon}>
+<SettingList>
+  <SettingListItem label="About" icon={InformationCircleIcon}>
     {#snippet children()}
       <div class="p-4 text-sm text-muted-foreground">
         This is a prototype version 0.0.0.notworking
       </div>
     {/snippet}
-  </ListItem>
-</List>
+  </SettingListItem>
+</SettingList>

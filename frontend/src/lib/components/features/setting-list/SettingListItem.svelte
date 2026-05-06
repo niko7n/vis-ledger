@@ -1,6 +1,6 @@
 <script lang="ts">
   import { HugeiconsIcon } from "@hugeicons/svelte";
-  import Separator from "../separator/separator.svelte";
+  import Separator from "$lib/components/ui/separator/separator.svelte";
   import * as Drawer from "$lib/components/ui/drawer/index.js";
   import Button, {
     buttonVariants,
