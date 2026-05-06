@@ -55,44 +55,7 @@ pub async fn init_db(pool: &DbPool) -> Result<(), sqlx::Error> {
         .execute(pool)
         .await?;
 
-    // categories
-    // sqlx::query(
-    //     "CREATE TABLE IF NOT EXISTS categories (
-    //         id INTEGER PRIMARY KEY AUTOINCREMENT,
-    //         name TEXT NOT NULL UNIQUE,
-    //         description TEXT
-    //     )",
-    // )
-    // .execute(pool)
-    // .await?;
-
-    // // add default category
-    // sqlx::query("INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)")
-    //     .bind("unkown")
-    //     .execute(pool)
-    //     .await?;
-
-    // transactions table
-    sqlx::query(
-        "CREATE TABLE IF NOT EXISTS transactions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            booking_date TEXT NOT NULL,
-            value_date TEXT NOT NULL,
-            status INTEGER NOT NULL,
-            payer TEXT NOT NULL,
-            payee TEXT NOT NULL,
-            purpose TEXT,
-            transaction_type INTEGER NOT NULL,
-            iban TEXT NOT NULL,
-            amount INTEGER NOT NULL,
-            creditor_id TEXT,
-            mandate_ref TEXT,
-            customer_ref TEXT,
-            transaction_hash TEXT NOT NULL UNIQUE
-        );",
-    )
-    .execute(pool)
-    .await?;
+    create_tables(pool).await?;
 
     Ok(())
 }
@@ -196,4 +159,55 @@ pub async fn fetch_transactions_by_date_range(
     .await?;
 
     Ok(transactions)
+}
+
+/// Creates the tables for the database, if not yet present
+async fn create_tables(pool: &DbPool) -> Result<(), sqlx::Error> {
+    // categories
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS tags (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            description TEXT
+        )",
+    )
+    .execute(pool)
+    .await?;
+
+    // transactions table
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            booking_date TEXT NOT NULL,
+            value_date TEXT NOT NULL,
+            status INTEGER NOT NULL,
+            payer TEXT NOT NULL,
+            payee TEXT NOT NULL,
+            purpose TEXT,
+            transaction_type INTEGER NOT NULL,
+            iban TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            creditor_id TEXT,
+            mandate_ref TEXT,
+            customer_ref TEXT,
+            transaction_hash TEXT NOT NULL UNIQUE
+        );",
+    )
+    .execute(pool)
+    .await?;
+
+    // Junction table for the N:M relationship between transactions and tags
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS transaction_tags (
+            transaction_id INTEGER NOT NULL,
+            tag_id INTEGER NOT NULL,
+            PRIMARY KEY (transaction_id, tag_id),
+            FOREIGN KEY (transaction_id) REFERENCES transactions (id) ON DELETE CASCADE,
+            FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE
+        );",
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
 }
