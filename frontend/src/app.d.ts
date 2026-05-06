@@ -3,6 +3,9 @@
 declare global {
 	namespace App {
 		// interface Error {}
+		interface Locals {
+			dbName: string;
+		}
 		// interface Locals {}
 		// interface PageData {}
 		// interface PageState {}

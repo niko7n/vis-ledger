@@ -6,6 +6,11 @@ services:
   frontend:
     build: ./frontend
     restart: always
+    environment:
+      - BACKEND_INTERNAL_URL=http://backend:3000
+      - ORIGIN=http://localhost:8000 # The domain later on
+      - PROTOCOL_HEADER=x-forwarded-proto
+      - HOST_HEADER=x-forwarded-host
 
   reverse-proxy:
     image: caddy:latest
