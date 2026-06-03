@@ -85,8 +85,9 @@ pub async fn insert_transaction(
             creditor_id,
             mandate_ref,
             customer_ref,
-            transaction_hash
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+            transaction_hash,
+            embedding_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
     )
     .bind(tx.booking_date)
     .bind(tx.value_date)
@@ -101,6 +102,7 @@ pub async fn insert_transaction(
     .bind(&tx.mandate_ref)
     .bind(&tx.customer_ref)
     .bind(&tx.transaction_hash)
+    .bind("PENDING")
     .execute(pool)
     .await?;
 
@@ -190,7 +192,8 @@ async fn create_tables(pool: &DbPool) -> Result<(), sqlx::Error> {
             creditor_id TEXT,
             mandate_ref TEXT,
             customer_ref TEXT,
-            transaction_hash TEXT NOT NULL UNIQUE
+            transaction_hash TEXT NOT NULL UNIQUE,
+            embedding_status TEXT
         );",
     )
     .execute(pool)

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, Type};
+use std::fmt;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[repr(i32)]
@@ -35,22 +36,11 @@ pub struct DomainTransaction {
     pub transaction_hash: String,
 }
 
-// Helper implementations
-// impl fmt::Display for TxnStatus {
-//     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-//         match self {
-//             TxnStatus::Cancelled => write!(f, "Cancelled"),
-//             TxnStatus::Pending => write!(f, "Pending"),
-//             TxnStatus::Booked => write!(f, "Booked"),
-//         }
-//     }
-// }
-
-// impl fmt::Display for TxnType {
-//     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-//         match self {
-//             TxnType::Credit => write!(f, "Credit"),
-//             TxnType::Debit => write!(f, "Debit"),
-//         }
-//     }
-// }
+impl fmt::Display for TxnType {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TxnType::Credit => write!(f, "Credit"),
+            TxnType::Debit => write!(f, "Debit"),
+        }
+    }
+}

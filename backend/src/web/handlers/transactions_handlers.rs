@@ -1,6 +1,7 @@
+use crate::web::routes::AppState;
 use crate::{
     domain::error::ApiError,
-    infra::sqlite::{DbRegistry, fetch_transactions_by_date_range, insert_transaction},
+    infra::sqlite::{fetch_transactions_by_date_range, insert_transaction},
     parser::parser::{self, deserialize_url_date},
 };
 use axum::{
@@ -61,11 +62,15 @@ pub struct TransactionsResponse<T> {
 /// Retrieves a paginated list of transactions.
 pub async fn get_transactions(
     Path(db_name): Path<String>,
-    State(registry): State<DbRegistry>,
+    State(state): State<AppState>,
     Query(params): Query<TransactionParams>,
 ) -> Result<impl IntoResponse, ApiError> {
     let cursor_id = params.decode_cursor()?;
-    let pool = registry.get_or_create(&db_name).await.map_err(log_db_err)?;
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
 
     let transactions = fetch_transactions_by_date_range(
         &params.from,
@@ -95,10 +100,14 @@ pub async fn get_transactions(
 /// Processes a CSV uplaod and persists transactions to the database.
 pub async fn upload_csv(
     Path(db_name): Path<String>,
-    State(registry): State<DbRegistry>,
+    State(state): State<AppState>,
     mut multipart: Multipart,
 ) -> Result<impl IntoResponse, ApiError> {
-    let pool = registry.get_or_create(&db_name).await.map_err(log_db_err)?;
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
 
     // get the csv file from the POST request
     while let Some(field) = multipart.next_field().await.map_err(log_mulitpart_err)? {
@@ -120,6 +129,24 @@ pub async fn upload_csv(
                 if insert_transaction(txn, &pool).await.is_ok() {
                     inserted_count += 1;
                 }
+            }
+
+            // Start transaction embedding worker
+            if inserted_count > 0 {
+                // Clone the dependencies to move into the background task
+                let worker_pool = pool.clone();
+                let worker_lance = state.lance_registry.clone();
+                let worker_db_name = db_name.clone();
+
+                // Spawn the task in the background (does not block the HTTP response)
+                tokio::spawn(async move {
+                    crate::infra::worker::run_embedding_worker(
+                        worker_pool,
+                        worker_lance,
+                        worker_db_name,
+                    )
+                    .await;
+                });
             }
 
             return Ok(Json(serde_json::json!({
