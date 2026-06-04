@@ -1,4 +1,4 @@
-use crate::domain::transaction::DomainTransaction;
+use crate::domain::transaction::EmbeddingTransaction;
 use crate::infra::embedder::LocalEmbedder;
 use crate::infra::lancedb::LanceRegistry;
 use crate::infra::sqlite::DbPool;
@@ -10,7 +10,7 @@ pub async fn run_embedding_worker(
 ) {
     // Lazy load the embedder
     tracing::info!("Initialize the embedder for {}", db_name);
-    let embedder = match LocalEmbedder::new() {
+    let embedder = match LocalEmbedder::new().await {
         Ok(e) => e,
         Err(e) => {
             tracing::error!("Failed to load embedder: {}", e);
@@ -20,12 +20,19 @@ pub async fn run_embedding_worker(
 
     loop {
         // Fetch PENDING transactions from the SQLite (Batch of 50)
-        let pending_txs = sqlx::query_as::<_, DomainTransaction>(
-            "SELECT * FROM transactions WHERE embedding_status = 'PENDING' LIMIT 50",
+        let pending_txs_query = sqlx::query_as::<_, EmbeddingTransaction>(
+            "SELECT id, payer, payee, purpose, transaction_type FROM transactions WHERE embedding_status = 'PENDING' LIMIT 50",
         )
         .fetch_all(&sqlite_pool)
-        .await
-        .unwrap_or_default();
+        .await;
+
+        let pending_txs = match pending_txs_query {
+            Ok(txs) => txs,
+            Err(e) => {
+                tracing::error!("SQLx query failed: {}", e);
+                break;
+            }
+        };
 
         if pending_txs.is_empty() {
             break;

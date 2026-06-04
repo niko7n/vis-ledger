@@ -1,5 +1,6 @@
 <script lang="ts">
     import Separator from "$lib/components/ui/separator/separator.svelte";
+    import TagList from "../tags/TagList.svelte";
 
     interface Props {
         transaction: Transaction;
@@ -32,7 +33,7 @@
 
         <!-- Right: Label + Amount -->
         <div class="text-right col-span-4">
-            <p>Example Label</p>
+            <TagList tags={transaction.tags}/>
             <p class="font-mono">
                 {formatAmount(transaction.amount)}
             </p>

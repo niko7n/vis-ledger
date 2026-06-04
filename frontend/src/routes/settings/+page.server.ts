@@ -1,5 +1,6 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { fail } from "@sveltejs/kit";
+import { dev } from "$app/environment";
 
 export const load: PageServerLoad = async ({ cookies }) => {
   const dbName = cookies.get("user_db") || "None";
@@ -21,7 +22,7 @@ export const actions: Actions = {
       path: "/",
       httpOnly: true,
       sameSite: "strict",
-      secure: true,
+      secure: !dev,
       maxAge: 60 * 60 * 24 * 30, // 30 days
     });
 

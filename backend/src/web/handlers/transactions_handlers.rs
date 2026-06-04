@@ -1,7 +1,9 @@
 use crate::web::routes::AppState;
 use crate::{
     domain::error::ApiError,
-    infra::sqlite::{fetch_transactions_by_date_range, insert_transaction},
+    infra::sqlite::{
+        fetch_transactions_by_date_range, insert_transaction, update_transaction_tags,
+    },
     parser::parser::{self, deserialize_url_date},
 };
 use axum::{
@@ -55,6 +57,17 @@ impl TransactionParams {
 pub struct TransactionsResponse<T> {
     pub data: Vec<T>,
     pub next_cursor: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct UpdateTagsRequest {
+    pub tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct TagFilterParams {
+    pub tags: String, // Comma-separated list of tags in the URL query
+    pub cursor: Option<String>,
 }
 
 // === Handlers  ===
@@ -162,6 +175,30 @@ pub async fn upload_csv(
     Err(ApiError::InvalidInput(
         "No file field found in request".into(),
     ))
+}
+
+/// Updates tags for a specific transaction
+pub async fn update_transaction_tags_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+    Json(payload): Json<UpdateTagsRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    update_transaction_tags(tx_id, payload.tags, &pool)
+        .await
+        .map_err(|e| {
+            tracing::error!("DB Update Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    Ok(Json(serde_json::json!({
+        "status": "success",
+    })))
 }
 
 // === Helpers ===

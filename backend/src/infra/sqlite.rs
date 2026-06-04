@@ -120,6 +120,44 @@ pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sq
     Ok(count.map(|c| c > 0).unwrap_or(false))
 }
 
+/// Update a list of tags for a single transaction
+/// This replaces all exisitng tags for the transaction with the new list.
+#[tracing::instrument(skip(pool, tags))]
+pub async fn update_transaction_tags(
+    tx_id: i64,
+    tags: Vec<String>,
+    pool: &DbPool,
+) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+
+    // Clear existing tags
+    sqlx::query("DELETE FROM transaction_tags WHERE transaction_id = ?")
+        .bind(tx_id)
+        .execute(&mut *tx)
+        .await?;
+
+    for tag_name in tags {
+        sqlx::query("INSERT OR IGNORE INTO tags (name) VALUES (?)")
+            .bind(&tag_name)
+            .execute(&mut *tx)
+            .await?;
+
+        let tag_id: i64 = sqlx::query_scalar("SELECT id FROM tags WHERE name = ?")
+            .bind(&tag_name)
+            .fetch_one(&mut *tx)
+            .await?;
+
+        sqlx::query("INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (?, ?)")
+            .bind(tx_id)
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+
+    tx.commit().await?;
+    Ok(())
+}
+
 /// Fetch transactions where booking_date is between `from` and `to` (inclusive).
 /// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
 pub async fn fetch_transactions_by_date_range(
@@ -137,7 +175,14 @@ pub async fn fetch_transactions_by_date_range(
         SELECT
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
-            t.mandate_ref, t.customer_ref, t.transaction_hash
+            t.mandate_ref, t.customer_ref, t.transaction_hash,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
         FROM transactions t
         LEFT JOIN cursor_row c ON TRUE
         WHERE (? IS NULL OR t.booking_date >= ?)

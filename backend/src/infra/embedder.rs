@@ -1,7 +1,7 @@
 use candle_core::{Device, Tensor};
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::{BertModel, Config};
-use hf_hub::api::sync::Api;
+use hf_hub::api::tokio::Api;
 use tokenizers::{PaddingParams, Tokenizer, TruncationParams};
 
 pub struct LocalEmbedder {
@@ -11,14 +11,16 @@ pub struct LocalEmbedder {
 
 impl LocalEmbedder {
     /// Loads all-minilm-L6-v2 from HuggingFace into memory only when called
-    pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
+    pub async fn new() -> Result<Self, Box<dyn std::error::Error>> {
         let api = Api::new()?;
         let repo = api.model("sentence-transformers/all-MiniLM-L6-v2".to_string());
 
-        let config_filename = repo.get("config.json")?;
-        let weights_filename = repo.get("model.safetensors")?;
-        let tokenizer_filename = repo.get("tokenizer.json")?;
+        let config_filename = repo.get("config.json").await?;
+        tracing::info!("Fetching model.safetensors...");
+        let weights_filename = repo.get("model.safetensors").await?;
+        let tokenizer_filename = repo.get("tokenizer.json").await?;
 
+        tracing::info!("Loading model into memory...");
         let config = std::fs::read_to_string(config_filename)?;
         let config: Config = serde_json::from_str(&config)?;
 
@@ -33,6 +35,8 @@ impl LocalEmbedder {
             )?
         };
         let model = BertModel::load(vb, &config)?;
+
+        tracing::info!("Model loaded successfully!");
         Ok(Self { model, tokenizer })
     }
 

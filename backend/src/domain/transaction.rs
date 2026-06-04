@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use sqlx::types::Json;
 use sqlx::{FromRow, Type};
 use std::fmt;
 
@@ -17,7 +18,7 @@ pub enum TxnType {
     Debit = 1,
 }
 
-// Internal, canonical transaction model
+/// Internal, canonical transaction model
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct DomainTransaction {
     pub id: i64,
@@ -34,6 +35,17 @@ pub struct DomainTransaction {
     pub mandate_ref: Option<String>,
     pub customer_ref: Option<String>,
     pub transaction_hash: String,
+    pub tags: Option<Json<Vec<String>>>,
+}
+
+/// Transaction model specific for the embedding phase
+#[derive(sqlx::FromRow)]
+pub struct EmbeddingTransaction {
+    pub id: i64,
+    pub payer: String,
+    pub payee: String,
+    pub purpose: Option<String>,
+    pub transaction_type: TxnType,
 }
 
 impl fmt::Display for TxnType {

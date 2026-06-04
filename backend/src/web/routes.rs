@@ -4,7 +4,7 @@ use crate::web::handlers;
 use axum::{
     Router,
     extract::DefaultBodyLimit,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use tower_http::trace::TraceLayer;
 
@@ -28,6 +28,10 @@ pub fn create_app(state: AppState) -> Router {
         .route(
             "/{name}/transactions/upload",
             post(handlers::transactions_handlers::upload_csv),
+        )
+        .route(
+            "/{name}/transactions/{tx_id}/tags",
+            put(handlers::transactions_handlers::update_transaction_tags_handler),
         )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
