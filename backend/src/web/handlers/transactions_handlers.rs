@@ -2,15 +2,19 @@ use crate::web::routes::AppState;
 use crate::{
     domain::error::ApiError,
     infra::sqlite::{
-        fetch_transactions_by_date_range, insert_transaction, update_transaction_tags,
+        fetch_transaction_by_id, fetch_transactions_by_date_range, insert_transaction,
+        update_transaction_tags,
     },
     parser::parser::{self, deserialize_url_date},
 };
+
 use axum::{
     Json,
     extract::{Multipart, Path, Query, State},
     response::IntoResponse,
 };
+use std::cmp::Ordering;
+use std::collections::HashMap;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
@@ -68,6 +72,13 @@ pub struct UpdateTagsRequest {
 pub struct TagFilterParams {
     pub tags: String, // Comma-separated list of tags in the URL query
     pub cursor: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct TagDistanceCount {
+    pub tag: String,
+    pub distance: f32,
+    pub occurrences: usize,
 }
 
 // === Handlers  ===
@@ -199,6 +210,90 @@ pub async fn update_transaction_tags_handler(
     Ok(Json(serde_json::json!({
         "status": "success",
     })))
+}
+
+pub async fn find_similar_tags_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    // Check if transaction is embedded
+    let tx = fetch_transaction_by_id(tx_id, &pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    if tx.embedding_status.as_deref() != Some("COMPLETED") {
+        return Err(ApiError::Conflict(
+            "Transaction is still pending embeding".to_string(),
+        ));
+    }
+
+    let query_vector_opt = state
+        .lance_registry
+        .get_vector_by_id(&db_name, tx_id)
+        .await
+        .map_err(|e| {
+            tracing::error!("LanceDB Fetch Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    let Some(query_vector) = query_vector_opt else {
+        tracing::debug!("LanceDB Vector not found for ID: {tx_id}");
+        return Err(ApiError::NotFound);
+    };
+
+    let similar_vectors = state
+        .lance_registry
+        .search(&db_name, query_vector, 20)
+        .await
+        .map_err(|e| {
+            tracing::error!("LanceDB Search Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    // HashMap to count occurrences (the float is converted to a binary representation as floats
+    // are NaN)
+    let mut tag_counts: HashMap<(String, u32), usize> = HashMap::new();
+    for (sim_tx_id, distance) in similar_vectors {
+        let sim_tx = fetch_transaction_by_id(sim_tx_id, &pool)
+            .await
+            .map_err(|e| {
+                tracing::error!("DB Fetch Error: {}", e);
+                ApiError::InternalError
+            })?;
+
+        let dist_bits = distance.to_bits();
+
+        if let Some(tags_json) = sim_tx.tags {
+            for tag in tags_json.0 {
+                let key = (tag, dist_bits);
+                *tag_counts.entry(key).or_insert(0) += 1;
+            }
+        }
+    }
+
+    let mut result: Vec<TagDistanceCount> = tag_counts
+        .into_iter()
+        .map(|((tag, dist_bits), occurrences)| TagDistanceCount {
+            tag,
+            distance: f32::from_bits(dist_bits),
+            occurrences,
+        })
+        .collect();
+
+    result.sort_by(|a, b| {
+        a.distance
+            .partial_cmp(&b.distance)
+            .unwrap_or(Ordering::Equal)
+    });
+
+    Ok(Json(result))
 }
 
 // === Helpers ===

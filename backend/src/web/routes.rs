@@ -33,6 +33,10 @@ pub fn create_app(state: AppState) -> Router {
             "/{name}/transactions/{tx_id}/tags",
             put(handlers::transactions_handlers::update_transaction_tags_handler),
         )
+        .route(
+            "/{name}/transactions/{tx_id}/similar-tags",
+            get(handlers::transactions_handlers::find_similar_tags_handler),
+        )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
     Router::new()

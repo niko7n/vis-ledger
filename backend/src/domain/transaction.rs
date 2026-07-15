@@ -36,6 +36,7 @@ pub struct DomainTransaction {
     pub customer_ref: Option<String>,
     pub transaction_hash: String,
     pub tags: Option<Json<Vec<String>>>,
+    pub embedding_status: Option<String>,
 }
 
 /// Transaction model specific for the embedding phase

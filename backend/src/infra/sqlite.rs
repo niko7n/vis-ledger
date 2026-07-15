@@ -158,6 +158,34 @@ pub async fn update_transaction_tags(
     Ok(())
 }
 
+/// Fetch a single transaction by its unique ID.
+pub async fn fetch_transaction_by_id(
+    tx_id: i64,
+    pool: &DbPool,
+) -> Result<transaction::DomainTransaction, sqlx::Error> {
+    let tx = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        SELECT
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t WHERE id = ?;
+        "#,
+    )
+    .bind(tx_id)
+    .fetch_one(pool)
+    .await?;
+
+    Ok(tx)
+}
+
 /// Fetch transactions where booking_date is between `from` and `to` (inclusive).
 /// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
 pub async fn fetch_transactions_by_date_range(
@@ -175,7 +203,7 @@ pub async fn fetch_transactions_by_date_range(
         SELECT
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
-            t.mandate_ref, t.customer_ref, t.transaction_hash,
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt

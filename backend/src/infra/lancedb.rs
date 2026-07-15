@@ -5,7 +5,7 @@ use lancedb::{
 };
 use std::sync::Arc;
 
-use arrow_array::{FixedSizeListArray, Float32Array, Int64Array, RecordBatch};
+use arrow_array::{Array, FixedSizeListArray, Float32Array, Int64Array, RecordBatch};
 use arrow_schema::{DataType, Field, Schema};
 use futures::TryStreamExt;
 
@@ -30,6 +30,50 @@ impl LanceRegistry {
 
         self.connections.insert(db_name.to_string(), conn.clone());
         Ok(conn)
+    }
+
+    /// Find a vector by id and return it
+    pub async fn get_vector_by_id(
+        &self,
+        db_name: &str,
+        target_id: i64,
+    ) -> Result<Option<Vec<f32>>, Box<dyn std::error::Error>> {
+        let conn = self.get_or_create(db_name).await?;
+        let table = conn.open_table(TABLE_NAME).execute().await?;
+
+        let batches: Vec<RecordBatch> = table
+            .query()
+            .only_if(format!("id = {}", target_id))
+            .limit(1)
+            .execute()
+            .await?
+            .try_collect()
+            .await?;
+
+        if batches.is_empty() || batches[0].num_rows() == 0 {
+            return Ok(None);
+        }
+
+        let batch = &batches[0];
+
+        let vector_column = batch
+            .column_by_name("vector")
+            .expect("Missing 'vector' column in LanceDB schema");
+
+        let list_array = vector_column
+            .as_any()
+            .downcast_ref::<FixedSizeListArray>()
+            .ok_or("Failed to downcast to FixedSizeListArray")?;
+
+        let float_array_ref = list_array.value(0);
+        let float_array = float_array_ref
+            .as_any()
+            .downcast_ref::<Float32Array>()
+            .ok_or("Failed to downcast to Float32Array")?;
+
+        let vector = float_array.values().to_vec();
+
+        Ok(Some(vector))
     }
 
     /// Inserts a batch of SQLite IDs and their corresponding text embeddings into LanceDB
