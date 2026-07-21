@@ -3,5 +3,6 @@ interface Transaction {
   amount: number;
   booking_date: string;
   payee: string;
+  purpose: string;
   tags?: string[];
 }

@@ -1,7 +1,18 @@
 <script lang="ts">
-    let { children } = $props();
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+
+  interface Props extends HTMLAttributes<HTMLElement> {
+    children: Snippet;
+  }
+
+  let { children, ...rest }: Props = $props();
 </script>
 
-<div class="text-xs text-muted-foreground bg-muted px-2 py-0.25 border rounded-full shrink-0 whitespace-nowrap">
-  {@render children?.()}
-</div>
+<button
+  {...rest}
+  class="inline-flex items-center rounded-md bg-secondary px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground {rest.class ||
+    ''}"
+>
+  {@render children()}
+</button>

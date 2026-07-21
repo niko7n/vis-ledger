@@ -2,9 +2,6 @@
   import { HugeiconsIcon } from "@hugeicons/svelte";
   import Separator from "$lib/components/ui/separator/separator.svelte";
   import * as Drawer from "$lib/components/ui/drawer/index.js";
-  import Button, {
-    buttonVariants,
-  } from "$lib/components/ui/button/button.svelte";
   import type { Snippet } from "svelte";
 
   // Define the interface for our props
