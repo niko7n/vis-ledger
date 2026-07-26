@@ -186,6 +186,39 @@ pub async fn fetch_transaction_by_id(
     Ok(tx)
 }
 
+// Fetch all transactions that are embedded and don't have any tags
+pub async fn fetch_untagged_transactions(
+    pool: &DbPool,
+) -> Result<Vec<transaction::DomainTransaction>, sqlx::Error> {
+    let transactions = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        SELECT
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t
+        WHERE t.embedding_status = 'COMPLETED'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM transaction_tags tt
+                WHERE tt.transaction_id = t.id
+            )
+        ORDER BY t.booking_date DESC, t.id ASC
+        "#,
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(transactions)
+}
+
 /// Fetch transactions where booking_date is between `from` and `to` (inclusive).
 /// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
 pub async fn fetch_transactions_by_date_range(

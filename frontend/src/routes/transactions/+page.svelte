@@ -8,10 +8,10 @@
   import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
 
   let { data } = $props<{
-    data: { transactions: any[]; nextCursor: string | null };
+    data: { transactions: Transaction[]; nextCursor: string | null };
   }>();
 
-  let allTxns = $state<any[]>([]);
+  let allTxns = $state<Transaction[]>([]);
 
   $effect(() => {
     if (!data.transactions) return;

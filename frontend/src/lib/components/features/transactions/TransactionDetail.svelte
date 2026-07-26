@@ -26,13 +26,13 @@
         tags: draftTags,
       };
 
-      const response = await fetch(`/api/transactions/${transaction.id}/tags`, {
+      const res = await fetch(`/api/transactions/${transaction.id}/tags`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      console.log(response);
+      if (!res.ok) throw new Error("Backend save failed");
 
       onUpdate({ ...transaction, tags: [...draftTags] });
     } catch (err) {
@@ -57,7 +57,7 @@
     <p class="text-xl">{formatAmount(transaction.amount)}</p>
 
     <!-- Tags -->
-    <p class="text-xs font-bold uppercase text-muted-foreground pt-5">Tags</p>
+    <h3>Tags</h3>
     <TagList bind:tags={draftTags} editable={true} />
 
     <div class="flex gap-2 justify-between">

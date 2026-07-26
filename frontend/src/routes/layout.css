@@ -132,6 +132,13 @@
   textarea {
     user-select: text;
   }
+
+  h1 {
+    @apply text-4xl font-extrabold tracking-tight text-balance mb-10
+  }
+  h3 {
+    @apply text-xs font-bold uppercase text-muted-foreground pb-1
+  }
 }
 
 @utility touch-scroll {

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
-	import TransactionList from "$lib/components/features/transactions/TransactionList.svelte";
 	import Button from "$lib/components/ui/button/button.svelte";
+	import AutoTagging from "$lib/components/features/auto-tagging/AutoTagging.svelte";
+	import Section from "$lib/components/ui/section/Section.svelte";
 	import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
 	import Spinner from "$lib/components/ui/spinner/spinner.svelte";
 	import { HugeiconsIcon } from "@hugeicons/svelte";
@@ -25,6 +26,7 @@
 
 <PageTitle>Upload</PageTitle>
 
+<Section>
 <form
 	method="POST"
 	action="?/upload"
@@ -81,16 +83,6 @@
 			>Successfully uploaded {form.data.inserted} transactions!</Alert.Title
 		>
 	</Alert.Root>
-
-	<!-- User needs to tag these -->
-	<p class="text-xs font-bold uppercase text-muted-foreground pb-1">
-		Untagged Transactions ({form.data.untagged?.length || 0})
-	</p>
-
-	<!-- These were tagged by the system -->
-	<p class="text-xs font-bold uppercase text-muted-foreground pt-5 pb-1">
-		Auto Tagged Transactions ({form.data.autoTagged?.length || 0})
-	</p>
 {/if}
 
 {#if form?.error}
@@ -99,3 +91,9 @@
 		<Alert.Title>{form.error}</Alert.Title>
 	</Alert.Root>
 {/if}
+</Section>
+
+<Section>
+<h3>Auto Tag Test Area</h3>
+<AutoTagging />
+</Section>

@@ -56,11 +56,7 @@
 
 {#if editable}
   <div class="flex flex-col gap-2 pt-3">
-    <label
-      for="newTag"
-      class="text-xs font-bold uppercase text-muted-foreground"
-      >Add a new tag</label
-    >
+    <label for="newTag"><h3 style="padding: 0">Add a new tag</h3></label>
     <input
       id="newTag"
       name="newTag"
