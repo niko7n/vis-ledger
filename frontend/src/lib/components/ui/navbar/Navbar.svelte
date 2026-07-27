@@ -11,7 +11,7 @@
 
     const navigate = (event: MouseEvent, path: string) => {
         event.preventDefault();
-        goto(path);
+        goto(path, { replaceState: true});
     };
 </script>
 
