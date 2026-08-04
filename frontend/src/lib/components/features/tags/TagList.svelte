@@ -23,7 +23,7 @@
   };
 
   const addTag = () => {
-    const trimmed = newTagValue.trim();
+    const trimmed = newTagValue.trim().toLowerCase();
     if (trimmed && !tags.includes(trimmed)) {
       tags = [...tags, trimmed];
       newTagValue = "";
@@ -52,6 +52,8 @@
       {/each}
     </div>
   </div>
+{:else}
+  <p class="text-xs text-muted-foreground">None</p>
 {/if}
 
 {#if editable}

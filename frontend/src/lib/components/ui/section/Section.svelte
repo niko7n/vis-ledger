@@ -1,7 +1,9 @@
 <script lang="ts">
-    let { children } = $props();
+  import Separator from "../separator/separator.svelte";
+
+  let { children } = $props();
 </script>
 
-<div class="border border-border pb-10">
-    {@render children()}
+<div class="py-5">
+  {@render children()}
 </div>
