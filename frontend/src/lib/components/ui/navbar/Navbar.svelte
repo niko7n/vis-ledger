@@ -11,7 +11,7 @@
 
     const navigate = (event: MouseEvent, path: string) => {
         event.preventDefault();
-        goto(path);
+        goto(path, { replaceState: true});
     };
 </script>
 
@@ -24,11 +24,11 @@
                 active={page.route.id === "/transactions"}
             />
         </a>
-        <a href="/upload" onclick={(e) => navigate(e, "/upload")}>
+        <a href="/import" onclick={(e) => navigate(e, "/import")}>
             <NavbarItem
                 icon={Upload01Icon}
-                text="Upload"
-                active={page.route.id === "/upload"}
+                text="Import"
+                active={page.route.id === "/import"}
             />
         </a>
         <a href="/" onclick={(e) => navigate(e, "/")}>

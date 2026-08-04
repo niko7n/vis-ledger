@@ -1,6 +1,9 @@
 use std::net::SocketAddr;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-use vis_ledger_backend::{infra, web};
+use vis_ledger_backend::{
+    infra,
+    web::{self, routes::AppState},
+};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -17,8 +20,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Ensure data dir exists
     tokio::fs::create_dir_all("data").await?;
 
-    let registry = infra::sqlite::DbRegistry::default();
-    let app = web::routes::create_app(registry);
+    let db_registry = infra::sqlite::DbRegistry::default();
+    let lance_registry = infra::lancedb::LanceRegistry::default();
+
+    let state = AppState {
+        db_registry,
+        lance_registry,
+    };
+
+    let app = web::routes::create_app(state);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], 3000));
     let listener = tokio::net::TcpListener::bind(addr).await?;

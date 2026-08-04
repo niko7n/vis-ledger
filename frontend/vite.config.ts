@@ -35,15 +35,4 @@ export default defineConfig({
       },
     }),
   ],
-  server: {
-    proxy: {
-      // TODO: (19.04) AFAIK this is not build in production (where the docker setup should be used)
-      // Redirects 'localhost:5173/api' to 'localhost:3000/api'
-      "/api": {
-        target: "http://localhost:3000",
-        changeOrigin: true,
-        secure: false,
-      },
-    },
-  },
 });

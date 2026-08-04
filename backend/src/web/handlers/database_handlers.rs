@@ -1,5 +1,5 @@
 use crate::{
-    infra::sqlite::{DbRegistry},
+    web::routes::AppState,
 };
 use axum::{
     body::Body,
@@ -14,7 +14,7 @@ use tokio_util::io::ReaderStream;
 pub async fn download_db(
     Path(db_name): Path<String>,
     // Adding this helps the compiler infer the state type, even if unused
-    State(_): State<DbRegistry>,
+    State(_): State<AppState>,
 ) -> impl IntoResponse {
     let path = format!("data/{}.db", db_name);
 

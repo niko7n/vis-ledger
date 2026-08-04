@@ -55,44 +55,7 @@ pub async fn init_db(pool: &DbPool) -> Result<(), sqlx::Error> {
         .execute(pool)
         .await?;
 
-    // categories
-    // sqlx::query(
-    //     "CREATE TABLE IF NOT EXISTS categories (
-    //         id INTEGER PRIMARY KEY AUTOINCREMENT,
-    //         name TEXT NOT NULL UNIQUE,
-    //         description TEXT
-    //     )",
-    // )
-    // .execute(pool)
-    // .await?;
-
-    // // add default category
-    // sqlx::query("INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)")
-    //     .bind("unkown")
-    //     .execute(pool)
-    //     .await?;
-
-    // transactions table
-    sqlx::query(
-        "CREATE TABLE IF NOT EXISTS transactions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            booking_date TEXT NOT NULL,
-            value_date TEXT NOT NULL,
-            status INTEGER NOT NULL,
-            payer TEXT NOT NULL,
-            payee TEXT NOT NULL,
-            purpose TEXT,
-            transaction_type INTEGER NOT NULL,
-            iban TEXT NOT NULL,
-            amount INTEGER NOT NULL,
-            creditor_id TEXT,
-            mandate_ref TEXT,
-            customer_ref TEXT,
-            transaction_hash TEXT NOT NULL UNIQUE
-        );",
-    )
-    .execute(pool)
-    .await?;
+    create_tables(pool).await?;
 
     Ok(())
 }
@@ -122,8 +85,9 @@ pub async fn insert_transaction(
             creditor_id,
             mandate_ref,
             customer_ref,
-            transaction_hash
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+            transaction_hash,
+            embedding_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
     )
     .bind(tx.booking_date)
     .bind(tx.value_date)
@@ -138,6 +102,7 @@ pub async fn insert_transaction(
     .bind(&tx.mandate_ref)
     .bind(&tx.customer_ref)
     .bind(&tx.transaction_hash)
+    .bind("PENDING")
     .execute(pool)
     .await?;
 
@@ -153,6 +118,105 @@ pub async fn transaction_exists(tx_hash: &str, pool: &DbPool) -> Result<bool, sq
             .await?;
 
     Ok(count.map(|c| c > 0).unwrap_or(false))
+}
+
+/// Update a list of tags for a single transaction
+/// This replaces all exisitng tags for the transaction with the new list.
+#[tracing::instrument(skip(pool, tags))]
+pub async fn update_transaction_tags(
+    tx_id: i64,
+    tags: Vec<String>,
+    pool: &DbPool,
+) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+
+    // Clear existing tags
+    sqlx::query("DELETE FROM transaction_tags WHERE transaction_id = ?")
+        .bind(tx_id)
+        .execute(&mut *tx)
+        .await?;
+
+    for tag_name in tags {
+        sqlx::query("INSERT OR IGNORE INTO tags (name) VALUES (?)")
+            .bind(&tag_name)
+            .execute(&mut *tx)
+            .await?;
+
+        let tag_id: i64 = sqlx::query_scalar("SELECT id FROM tags WHERE name = ?")
+            .bind(&tag_name)
+            .fetch_one(&mut *tx)
+            .await?;
+
+        sqlx::query("INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (?, ?)")
+            .bind(tx_id)
+            .bind(tag_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Fetch a single transaction by its unique ID.
+pub async fn fetch_transaction_by_id(
+    tx_id: i64,
+    pool: &DbPool,
+) -> Result<transaction::DomainTransaction, sqlx::Error> {
+    let tx = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        SELECT
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t WHERE id = ?;
+        "#,
+    )
+    .bind(tx_id)
+    .fetch_one(pool)
+    .await?;
+
+    Ok(tx)
+}
+
+// Fetch all transactions that are embedded and don't have any tags
+pub async fn fetch_untagged_transactions(
+    pool: &DbPool,
+) -> Result<Vec<transaction::DomainTransaction>, sqlx::Error> {
+    let transactions = sqlx::query_as::<_, transaction::DomainTransaction>(
+        r#"
+        SELECT
+            t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
+            t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t
+        WHERE t.embedding_status = 'COMPLETED'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM transaction_tags tt
+                WHERE tt.transaction_id = t.id
+            )
+        ORDER BY t.booking_date DESC, t.id ASC
+        "#,
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(transactions)
 }
 
 /// Fetch transactions where booking_date is between `from` and `to` (inclusive).
@@ -172,7 +236,14 @@ pub async fn fetch_transactions_by_date_range(
         SELECT
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
-            t.mandate_ref, t.customer_ref, t.transaction_hash
+            t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
         FROM transactions t
         LEFT JOIN cursor_row c ON TRUE
         WHERE (? IS NULL OR t.booking_date >= ?)
@@ -196,4 +267,56 @@ pub async fn fetch_transactions_by_date_range(
     .await?;
 
     Ok(transactions)
+}
+
+/// Creates the tables for the database, if not yet present
+async fn create_tables(pool: &DbPool) -> Result<(), sqlx::Error> {
+    // categories
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS tags (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            description TEXT
+        )",
+    )
+    .execute(pool)
+    .await?;
+
+    // transactions table
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            booking_date TEXT NOT NULL,
+            value_date TEXT NOT NULL,
+            status INTEGER NOT NULL,
+            payer TEXT NOT NULL,
+            payee TEXT NOT NULL,
+            purpose TEXT,
+            transaction_type INTEGER NOT NULL,
+            iban TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            creditor_id TEXT,
+            mandate_ref TEXT,
+            customer_ref TEXT,
+            transaction_hash TEXT NOT NULL UNIQUE,
+            embedding_status TEXT
+        );",
+    )
+    .execute(pool)
+    .await?;
+
+    // Junction table for the N:M relationship between transactions and tags
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS transaction_tags (
+            transaction_id INTEGER NOT NULL,
+            tag_id INTEGER NOT NULL,
+            PRIMARY KEY (transaction_id, tag_id),
+            FOREIGN KEY (transaction_id) REFERENCES transactions (id) ON DELETE CASCADE,
+            FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE
+        );",
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
 }

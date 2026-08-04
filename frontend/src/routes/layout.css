@@ -10,7 +10,7 @@
   --background: #f5f8ff;
   --foreground: #191a1c;
   --card: #ffffff;
-  --card-foreground: #65738B;
+  --card-foreground: #65738b;
   --popover: #f5f8ff;
   --popover-foreground: var(--color-card-foreground);
   --primary: #1e67ea;
@@ -122,7 +122,7 @@
   html,
   body {
     /* Prevent the base window from scrolling or bouncing */
-    @apply h-full w-full p-0 m-0 overflow-hidden overscroll-none bg-background text-foreground;
+    @apply h-full w-full p-0 m-0 overflow-hidden touch-pan-y overscroll-none bg-background text-foreground;
     /* Prevents text selection for a more 'app-like' feel, optional */
     /* -webkit-user-select: none;  */
     /* user-select: none; */
@@ -131,6 +131,16 @@
   input,
   textarea {
     user-select: text;
+  }
+
+  h1 {
+    @apply text-4xl font-extrabold tracking-tight text-balance mb-10;
+  }
+  h2 {
+    @apply text-lg font-bold text-balance mb-2
+  }
+  h3 {
+    @apply text-xs font-bold uppercase text-muted-foreground pb-1;
   }
 }
 

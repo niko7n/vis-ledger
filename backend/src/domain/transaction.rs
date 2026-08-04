@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
+use sqlx::types::Json;
 use sqlx::{FromRow, Type};
+use std::fmt;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[repr(i32)]
@@ -16,7 +18,7 @@ pub enum TxnType {
     Debit = 1,
 }
 
-// Internal, canonical transaction model
+/// Internal, canonical transaction model
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct DomainTransaction {
     pub id: i64,
@@ -33,24 +35,25 @@ pub struct DomainTransaction {
     pub mandate_ref: Option<String>,
     pub customer_ref: Option<String>,
     pub transaction_hash: String,
+    pub tags: Option<Json<Vec<String>>>,
+    pub embedding_status: Option<String>,
 }
 
-// Helper implementations
-// impl fmt::Display for TxnStatus {
-//     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-//         match self {
-//             TxnStatus::Cancelled => write!(f, "Cancelled"),
-//             TxnStatus::Pending => write!(f, "Pending"),
-//             TxnStatus::Booked => write!(f, "Booked"),
-//         }
-//     }
-// }
+/// Transaction model specific for the embedding phase
+#[derive(sqlx::FromRow)]
+pub struct EmbeddingTransaction {
+    pub id: i64,
+    pub payer: String,
+    pub payee: String,
+    pub purpose: Option<String>,
+    pub transaction_type: TxnType,
+}
 
-// impl fmt::Display for TxnType {
-//     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-//         match self {
-//             TxnType::Credit => write!(f, "Credit"),
-//             TxnType::Debit => write!(f, "Debit"),
-//         }
-//     }
-// }
+impl fmt::Display for TxnType {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TxnType::Credit => write!(f, "Credit"),
+            TxnType::Debit => write!(f, "Debit"),
+        }
+    }
+}

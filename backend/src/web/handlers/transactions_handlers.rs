@@ -1,14 +1,20 @@
-
+use crate::web::routes::AppState;
 use crate::{
     domain::error::ApiError,
-    infra::sqlite::{DbRegistry, fetch_transactions_by_date_range, insert_transaction},
+    infra::sqlite::{
+        fetch_transaction_by_id, fetch_transactions_by_date_range, fetch_untagged_transactions,
+        insert_transaction, update_transaction_tags,
+    },
     parser::parser::{self, deserialize_url_date},
 };
+
 use axum::{
     Json,
     extract::{Multipart, Path, Query, State},
     response::IntoResponse,
 };
+use std::cmp::Ordering;
+use std::collections::HashMap;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
@@ -57,16 +63,38 @@ pub struct TransactionsResponse<T> {
     pub next_cursor: Option<String>,
 }
 
+#[derive(Deserialize)]
+pub struct UpdateTagsRequest {
+    pub tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct TagFilterParams {
+    pub tags: String, // Comma-separated list of tags in the URL query
+    pub cursor: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct TagDistanceCount {
+    pub tag: String,
+    pub distance: f32,
+    pub occurrences: usize,
+}
+
 // === Handlers  ===
 
 /// Retrieves a paginated list of transactions.
 pub async fn get_transactions(
     Path(db_name): Path<String>,
-    State(registry): State<DbRegistry>,
+    State(state): State<AppState>,
     Query(params): Query<TransactionParams>,
 ) -> Result<impl IntoResponse, ApiError> {
     let cursor_id = params.decode_cursor()?;
-    let pool = registry.get_or_create(&db_name).await.map_err(log_db_err)?;
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
 
     let transactions = fetch_transactions_by_date_range(
         &params.from,
@@ -93,13 +121,39 @@ pub async fn get_transactions(
     }))
 }
 
+/// Retrieves all embedded trasactions that do not have a tag
+pub async fn get_untagged_transactions(
+    Path(db_name): Path<String>,
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    let transactions = fetch_untagged_transactions(&pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    Ok(Json(TransactionsResponse {
+        data: transactions,
+        next_cursor: None,
+    }))
+}
+
 /// Processes a CSV uplaod and persists transactions to the database.
 pub async fn upload_csv(
     Path(db_name): Path<String>,
-    State(registry): State<DbRegistry>,
+    State(state): State<AppState>,
     mut multipart: Multipart,
 ) -> Result<impl IntoResponse, ApiError> {
-    let pool = registry.get_or_create(&db_name).await.map_err(log_db_err)?;
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
 
     // get the csv file from the POST request
     while let Some(field) = multipart.next_field().await.map_err(log_mulitpart_err)? {
@@ -123,6 +177,24 @@ pub async fn upload_csv(
                 }
             }
 
+            // Start transaction embedding worker
+            if inserted_count > 0 {
+                // Clone the dependencies to move into the background task
+                let worker_pool = pool.clone();
+                let worker_lance = state.lance_registry.clone();
+                let worker_db_name = db_name.clone();
+
+                // Spawn the task in the background (does not block the HTTP response)
+                tokio::spawn(async move {
+                    crate::infra::worker::run_embedding_worker(
+                        worker_pool,
+                        worker_lance,
+                        worker_db_name,
+                    )
+                    .await;
+                });
+            }
+
             return Ok(Json(serde_json::json!({
                 "status": "success",
                 "database": db_name,
@@ -136,6 +208,114 @@ pub async fn upload_csv(
     Err(ApiError::InvalidInput(
         "No file field found in request".into(),
     ))
+}
+
+/// Updates tags for a specific transaction
+pub async fn update_transaction_tags_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+    Json(payload): Json<UpdateTagsRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    update_transaction_tags(tx_id, payload.tags, &pool)
+        .await
+        .map_err(|e| {
+            tracing::error!("DB Update Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    Ok(Json(serde_json::json!({
+        "status": "success",
+    })))
+}
+
+pub async fn find_similar_tags_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    // Check if transaction is embedded
+    let tx = fetch_transaction_by_id(tx_id, &pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    if tx.embedding_status.as_deref() != Some("COMPLETED") {
+        return Err(ApiError::Conflict(
+            "Transaction is still pending embeding".to_string(),
+        ));
+    }
+
+    let query_vector_opt = state
+        .lance_registry
+        .get_vector_by_id(&db_name, tx_id)
+        .await
+        .map_err(|e| {
+            tracing::error!("LanceDB Fetch Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    let Some(query_vector) = query_vector_opt else {
+        tracing::debug!("LanceDB Vector not found for ID: {tx_id}");
+        return Err(ApiError::NotFound);
+    };
+
+    let similar_vectors = state
+        .lance_registry
+        .search(&db_name, query_vector, 20)
+        .await
+        .map_err(|e| {
+            tracing::error!("LanceDB Search Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    // HashMap to count occurrences (the float is converted to a binary representation as floats
+    // are NaN)
+    let mut tag_counts: HashMap<(String, u32), usize> = HashMap::new();
+    for (sim_tx_id, distance) in similar_vectors {
+        let sim_tx = fetch_transaction_by_id(sim_tx_id, &pool)
+            .await
+            .map_err(|e| {
+                tracing::error!("DB Fetch Error: {}", e);
+                ApiError::InternalError
+            })?;
+
+        let dist_bits = distance.to_bits();
+
+        if let Some(tags_json) = sim_tx.tags {
+            for tag in tags_json.0 {
+                let key = (tag, dist_bits);
+                *tag_counts.entry(key).or_insert(0) += 1;
+            }
+        }
+    }
+
+    let mut result: Vec<TagDistanceCount> = tag_counts
+        .into_iter()
+        .map(|((tag, dist_bits), occurrences)| TagDistanceCount {
+            tag,
+            distance: f32::from_bits(dist_bits),
+            occurrences,
+        })
+        .collect();
+
+    result.sort_by(|a, b| {
+        a.distance
+            .partial_cmp(&b.distance)
+            .unwrap_or(Ordering::Equal)
+    });
+
+    Ok(Json(result))
 }
 
 // === Helpers ===

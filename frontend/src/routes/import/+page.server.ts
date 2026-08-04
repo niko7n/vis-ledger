@@ -1,4 +1,4 @@
-import type { Actions } from "./$types";
+import type { Actions } from "../import/$types";
 import { env } from "$env/dynamic/private";
 import { fail } from "@sveltejs/kit";
 
