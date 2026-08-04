@@ -1,8 +1,11 @@
 <script lang="ts">
-	import Button from "$lib/components/ui/button/button.svelte";
 	import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
-	import { toggleMode } from "mode-watcher";
+	import Section from "$lib/components/ui/section/Section.svelte";
+	import WidgetGrid from "$lib/components/ui/widget/WidgetGrid.svelte";
 </script>
 
 <PageTitle>Overview</PageTitle>
-<Button onclick={toggleMode} variant="outline">Temp Toggle</Button>
+<Section title="Current Status">
+	<!-- <WidgetGrid /> -->
+
+</Section>

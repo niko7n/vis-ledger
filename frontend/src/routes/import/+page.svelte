@@ -5,7 +5,6 @@
   import Section from "$lib/components/ui/section/Section.svelte";
   import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
   import Spinner from "$lib/components/ui/spinner/spinner.svelte";
-  import Separator from "$lib/components/ui/separator/separator.svelte";
   import { HugeiconsIcon } from "@hugeicons/svelte";
   import {
     FileUploadIcon,
@@ -27,7 +26,7 @@
 
 <PageTitle>Import</PageTitle>
 
-<Section>
+<Section title="Upload" description="Here you can upload your bank statements.">
   <form
     method="POST"
     action="?/upload"
@@ -93,8 +92,7 @@
     </Alert.Root>
   {/if}
 </Section>
-<Separator />
-<Section>
-  <h2>Auto Tag Test Area</h2>
+
+<Section title="Auto-Tagging" description="Let the App auto tag your transactions. For every transaction where it is unsure, you will be aksed to review it.">
   <AutoTagging />
 </Section>

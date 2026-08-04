@@ -86,11 +86,7 @@
 </script>
 
 {#if current_status === "idle"}
-  <div class="space-y-4">
-    <p class="text-muted-foreground">
-      Let the App auto tag your transactions. For every transaction where it is
-      unsure, you will be asked to review it.
-    </p>
+  <div class="pt-1">
     <Button onclick={start_tagging_loop}>✨ Auto-Tag Transactions</Button>
   </div>
 {/if}
