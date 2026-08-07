@@ -11,17 +11,18 @@
   }: WidgetData = $props();
 </script>
 
-<div class="flex flex-col bg-red">
+<div class="flex flex-col max-w-full overflow-hidden border-border border rounded-base p-2 {className}">
   {#if title || description}
-    <div class="p-4 border-b border-slate-100">
-      {#if title}
-        <h3 class="text-lg font-semibold text-slate-800">{title}</h3>
-      {/if}
-      {#if description}
-        <p class="text-sm text-slate-500 mt-1">{description}</p>
-      {/if}
-    </div>
+    {#if title}
+      <h3>{title}</h3>
+    {/if}
+    {#if description}
+      <p class="text-xs text-muted-foreground">{description}</p>
+    {/if}
   {/if}
 
-  <!-- TODO: Add vis component -->
+  <div>
+    <!-- Render the dynamic visualization component -->
+    <VisComponent {data} {...config} />
+  </div>
 </div>

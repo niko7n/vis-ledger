@@ -107,7 +107,6 @@
       <div class="p-4 text-sm text-muted-foreground">
         Name: Vis-Ledger <br />
         Version 0.0.1 <br />
-        Author: Niko Nannemann <br />
       </div>
     {/snippet}
   </SettingListItem>
