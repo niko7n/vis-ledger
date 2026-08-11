@@ -51,7 +51,11 @@
   <Drawer.Footer>
     <!-- Top Information -->
     <p class="text-sm text-muted-foreground">{transaction.booking_date}</p>
-    <h1 class="text-3xl font-bold">{transaction.payee}</h1>
+    {#if transaction.amount > 0}
+      <p class="text-2xl font-bold wrap-break-word">{transaction.payer}</p>
+    {:else}
+      <p class="text-2xl font-bold wrap-break-word">{transaction.payee}</p>
+    {/if}
     <p class="text-sm text-muted-foreground">{transaction.purpose}</p>
 
     <p class="text-xl">{formatAmount(transaction.amount)}</p>

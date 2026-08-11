@@ -2,10 +2,11 @@
   import Button from "$lib/components/ui/button/button.svelte";
   import Card from "$lib/components/ui/card/Card.svelte";
   import Progress from "$lib/components/ui/progress/progress.svelte";
-  import { formatAmount } from "$lib/utils/formatting";
   import TagList from "../tags/TagList.svelte";
+  import { formatAmount } from "$lib/utils/formatting";
+  import { tagRules } from "$lib/tag-dictionary";
 
-  const AUTO_TAG_THRESHOLD = 0.15;
+  const AUTO_TAG_THRESHOLD = 0.10;
   const UNCERTAIN_THRESHOLD = 0.4;
 
   let queue: Transaction[] = $state([]);
@@ -34,6 +35,7 @@
     }
 
     current_status = "analyzing";
+    selected_tags = [];
     let tx: Transaction = queue[0];
 
     const res = await fetch(`/api/transactions/${tx.id}/similar-tags`);
@@ -52,12 +54,14 @@
       }
     }
 
+    auto_tags.push(...getRuleTags(tx.payee, tx.purpose));
+
     if (review_tags.length > 0 || auto_tags.length === 0) {
-      // TODO: Halt for review. Pre-fill the ui withall valid guesses using the spread opertor (...)
-      selected_tags = [...auto_tags, ...review_tags];
+      selected_tags = [...new Set([...auto_tags, ...review_tags])];
       current_status = "reviewing";
     } else {
-      await save_and_continue(auto_tags);
+      const unique_auto_tags = [...new Set(auto_tags)];
+      await save_and_continue(unique_auto_tags);
     }
   };
 
@@ -82,6 +86,29 @@
       // TODO: Flip the state so the UI can show an error card and a "Retry" button
       current_status = "error";
     }
+  };
+
+  const getRuleTags = (
+    payee: string | null,
+    purpose: string | null,
+  ): string[] => {
+    const safePayee = payee || "";
+    const safePurpose = purpose || "";
+    const combinedText = `${safePayee} ${safePurpose}`.toLocaleLowerCase();
+    const foundTags = new Set<string>();
+
+    for (const rule of tagRules) {
+      for (const keyword of rule.keywords) {
+        const regex = new RegExp(`\\b${keyword}\\b`, "i");
+
+        if (regex.test(combinedText)) {
+          rule.tags.forEach((item) => foundTags.add(item));
+          break;
+        }
+      }
+    }
+
+    return [...foundTags];
   };
 </script>
 
@@ -108,7 +135,15 @@
       <div>
         <div class="flex justify-between items-start mb-2">
           <div class="overflow-hidden pr-2">
-            <p class="truncate font-medium text-lg">{queue[0].payee}</p>
+            {#if queue[0].amount > 0}
+              <p class="font-medium text-lg wrap-break-word">
+                {queue[0].payer}
+              </p>
+            {:else}
+              <p class="font-medium text-lg wrap-break-word">
+                {queue[0].payee}
+              </p>
+            {/if}
             <p class="text-xs text-muted-foreground">{queue[0].booking_date}</p>
           </div>
           <div class="text-right whitespace-nowrap">
@@ -132,6 +167,7 @@
         variant="outline"
         onclick={() => {
           queue.shift();
+          done += 1;
           process();
         }}
       >

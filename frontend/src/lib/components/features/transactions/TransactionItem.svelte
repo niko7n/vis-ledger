@@ -25,7 +25,15 @@
 
         <!-- Center: Payee + Date -->
         <div class="text-left col-span-3">
-          <p class="truncate font-medium">{transaction.payee}</p>
+          {#if transaction.amount > 0}
+            <p class="truncate font-medium">
+              {transaction.payer}
+            </p>
+          {:else}
+            <p class="truncate font-medium">
+              {transaction.payee}
+            </p>
+          {/if}
           <p class="text-sm text-muted-foreground">
             {transaction.booking_date}
           </p>
