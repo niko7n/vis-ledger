@@ -11,7 +11,7 @@
   }: WidgetData = $props();
 </script>
 
-<div class="flex flex-col max-w-full overflow-hidden border-border border rounded-base p-2 {className}">
+<div class="flex flex-col max-w-full overflow-x-auto border-border border rounded-base p-2 {className}">
   {#if title || description}
     {#if title}
       <h3>{title}</h3>

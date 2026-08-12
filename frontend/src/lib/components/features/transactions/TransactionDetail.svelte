@@ -3,7 +3,7 @@
   import Button from "$lib/components/ui/button/button.svelte";
   import Spinner from "$lib/components/ui/spinner/spinner.svelte";
   import TagList from "../tags/TagList.svelte";
-  import { formatAmount } from "$lib/utils/formatting";
+  import { formatAmountString } from "$lib/utils/formatting";
 
   interface Props {
     transaction: Transaction;
@@ -58,7 +58,7 @@
     {/if}
     <p class="text-sm text-muted-foreground">{transaction.purpose}</p>
 
-    <p class="text-xl">{formatAmount(transaction.amount)}</p>
+    <p class="text-xl">{formatAmountString(transaction.amount)}</p>
 
     <!-- Tags -->
     <h3>Tags</h3>

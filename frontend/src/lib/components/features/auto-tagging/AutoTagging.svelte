@@ -3,7 +3,7 @@
   import Card from "$lib/components/ui/card/Card.svelte";
   import Progress from "$lib/components/ui/progress/progress.svelte";
   import TagList from "../tags/TagList.svelte";
-  import { formatAmount } from "$lib/utils/formatting";
+  import { formatAmountString } from "$lib/utils/formatting";
   import { tagRules } from "$lib/tag-dictionary";
 
   const AUTO_TAG_THRESHOLD = 0.10;
@@ -148,7 +148,7 @@
           </div>
           <div class="text-right whitespace-nowrap">
             <p class="font-mono text-lg font-semibold">
-              {formatAmount(queue[0].amount)}
+              {formatAmountString(queue[0].amount)}
             </p>
           </div>
         </div>

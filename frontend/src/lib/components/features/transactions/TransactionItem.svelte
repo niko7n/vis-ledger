@@ -3,7 +3,7 @@
   import Separator from "$lib/components/ui/separator/separator.svelte";
   import TagList from "../tags/TagList.svelte";
   import TransactionDetail from "./TransactionDetail.svelte";
-  import { formatAmount } from "$lib/utils/formatting";
+  import { formatAmountString } from "$lib/utils/formatting";
 
   interface Props {
     transaction: Transaction;
@@ -43,7 +43,7 @@
         <div class="text-right col-span-4">
           <TagList tags={transaction.tags} multiline={false} />
           <p class="font-mono">
-            {formatAmount(transaction.amount)}
+            {formatAmountString(transaction.amount)}
           </p>
         </div>
       </div>
