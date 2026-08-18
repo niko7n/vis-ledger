@@ -6,8 +6,8 @@
   import { formatAmountString } from "$lib/utils/formatting";
   import { tagRules } from "$lib/tag-dictionary";
 
-  const AUTO_TAG_THRESHOLD = 0.10;
-  const UNCERTAIN_THRESHOLD = 0.4;
+  const AUTO_TAG_THRESHOLD = 0.05;
+  const UNCERTAIN_THRESHOLD = 0.3;
 
   let queue: Transaction[] = $state([]);
   let done: number = $state(0);
@@ -17,27 +17,7 @@
   let selected_tags: string[] = $state([]);
   let total_auto_tagged: number = $state(0);
 
-  // Fetch initial data and assign to queue
-  const start_tagging_loop = async () => {
-    const response = await fetch(`/api/transactions/untagged`);
-    let data = await response.json();
-    queue = data.data;
-    done = 0;
-    total_in_queue = queue.length;
-
-    process();
-  };
-
-  const process = async () => {
-    if (queue.length === 0) {
-      current_status = "finished";
-      return;
-    }
-
-    current_status = "analyzing";
-    selected_tags = [];
-    let tx: Transaction = queue[0];
-
+  const evaluateTransaction = async (tx: Transaction) => {
     const res = await fetch(`/api/transactions/${tx.id}/similar-tags`);
     suggested_tags = await res.json();
 
@@ -48,7 +28,6 @@
     for (const suggestion of suggested_tags) {
       if (suggestion.distance < AUTO_TAG_THRESHOLD) {
         auto_tags.push(suggestion.tag);
-        total_auto_tagged += 1;
       } else if (suggestion.distance < UNCERTAIN_THRESHOLD) {
         review_tags.push(suggestion.tag);
       }
@@ -56,36 +35,20 @@
 
     auto_tags.push(...getRuleTags(tx.payee, tx.purpose));
 
-    if (review_tags.length > 0 || auto_tags.length === 0) {
-      selected_tags = [...new Set([...auto_tags, ...review_tags])];
-      current_status = "reviewing";
-    } else {
-      const unique_auto_tags = [...new Set(auto_tags)];
-      await save_and_continue(unique_auto_tags);
-    }
+    return {
+      auto_tags: [...new Set(auto_tags)],
+      review_tags: [...new Set(review_tags)],
+    };
   };
 
-  const save_and_continue = async (tags: string[]) => {
-    current_status = "analyzing";
-    try {
-      const payload = { tags: tags };
+  const saveTags = async (txId: number, tags: string[]) => {
+    let res = await fetch(`/api/transactions/${txId}/tags`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tags }),
+    });
 
-      let res = await fetch(`/api/transactions/${queue[0].id}/tags`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) throw new Error("Backend save failed");
-
-      done += 1;
-      queue.shift();
-      process();
-    } catch (err) {
-      console.error(err);
-      // TODO: Flip the state so the UI can show an error card and a "Retry" button
-      current_status = "error";
-    }
+    if (!res.ok) throw new Error("Backend save failed");
   };
 
   const getRuleTags = (
@@ -109,6 +72,90 @@
     }
 
     return [...foundTags];
+  };
+
+  // --- Loop Auto Tag Logic ---
+
+  // Fetch initial data and assign to queue
+  const start_tagging_loop = async () => {
+    current_status = "analyzing";
+    try {
+      const response = await fetch(`/api/transactions/untagged`);
+      let data = await response.json();
+      queue = data.data;
+      done = 0;
+      total_in_queue = queue.length;
+
+      await loop_check();
+      await process();
+    } catch (err) {
+      console.error(err);
+      current_status = "error";
+    }
+  };
+
+  const loop_check = async () => {
+    current_status = "analyzing";
+    let items_to_keep: Transaction[] = [];
+
+    for (const tx of queue) {
+      try {
+        const { auto_tags, review_tags } = await evaluateTransaction(tx);
+
+        if (auto_tags.length > 0 && review_tags.length === 0) {
+          await saveTags(tx.id, auto_tags);
+          done += 1;
+          total_auto_tagged += 1;
+        } else {
+          items_to_keep.push(tx);
+        }
+      } catch (err) {
+        console.error(`Failed evaluating tx ${tx.id}:`, err);
+        items_to_keep.push(tx);
+      }
+    }
+
+    queue = items_to_keep;
+  };
+
+  const process = async () => {
+    if (queue.length === 0) {
+      current_status = "finished";
+      return;
+    }
+
+    current_status = "analyzing";
+
+    let tx = queue[0];
+
+    try {
+      const { auto_tags, review_tags } = await evaluateTransaction(tx);
+      selected_tags = [...new Set([...auto_tags, ...review_tags])];
+      current_status = "reviewing";
+    } catch (err) {
+      console.error(err);
+      current_status = "error";
+    }
+  };
+
+  const save_and_continue = async (tags: string[]) => {
+    current_status = "analyzing";
+    try {
+      await saveTags(queue[0].id, tags);
+      done += 1;
+      queue.shift();
+
+      await process();
+    } catch (err) {
+      console.error(err);
+      current_status = "error";
+    }
+  };
+
+  const skip_and_continue = async () => {
+    queue.shift();
+    done += 1;
+    await process();
   };
 </script>
 
@@ -165,11 +212,7 @@
       <Button
         disabled={current_status === "analyzing"}
         variant="outline"
-        onclick={() => {
-          queue.shift();
-          done += 1;
-          process();
-        }}
+        onclick={skip_and_continue}
       >
         Skip
       </Button>
