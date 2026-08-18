@@ -12,7 +12,7 @@
 </script>
 
 {#if widgets.length > 0}
-  <div class="grid {className}">
+  <div class="grid {className} gap-4">
     {#each widgets as widget (widget.id)}
       <Widget {...widget} />
     {/each}

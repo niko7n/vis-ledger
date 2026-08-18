@@ -1,7 +1,7 @@
 import type { CalHeatmapDatum } from "$lib/types/Visualizations";
 
 // Always just the last 365 days
-export function transformTransactionsToCalHeatmap(
+export function transformToCalHeatmap(
 	data: Transaction[],
 	expense: boolean,
 ): CalHeatmapDatum[] {
@@ -14,7 +14,7 @@ export function transformTransactionsToCalHeatmap(
 	oneYearAgo.setHours(0, 0, 0, 0);
 
 	for (const tx of data) {
-		if (expense && tx.amount >= 0) continue;
+		if (expense ? tx.amount >= 0 : tx.amount <= 0) continue;
 
 		const dateString = tx.booking_date.split("T")[0];
 		const txDate = new Date(dateString);

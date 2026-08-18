@@ -12,8 +12,23 @@
       title: "Yearly Activity",
       description: "Net cash flow over the last 365 days",
       VisComponent: WidgetRegistry["cal-heatmap"].component,
-      data: WidgetRegistry["cal-heatmap"].transformer(data.transactions, true),
+      data: WidgetRegistry["cal-heatmap"].transformer(data.transactions, false),
       className: "col-span-full",
+    },
+    {
+      id: "test",
+      title: "Test Stacked Bars",
+      VisComponent: WidgetRegistry["stacked-bars"].component,
+      data: WidgetRegistry["stacked-bars"].transformer(data.transactions, true),
+    },
+    {
+      id: "test-2",
+      title: "Test Stacked Bars",
+      VisComponent: WidgetRegistry["stacked-bars"].component,
+      data: WidgetRegistry["stacked-bars"].transformer(
+        data.transactions.slice(40, 80),
+        true,
+      ),
     },
   ]);
 </script>
