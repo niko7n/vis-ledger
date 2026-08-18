@@ -15,16 +15,16 @@
 <li class="group relative flex flex-col">
   <Drawer.Root>
     <Drawer.Trigger>
-      <div class="grid grid-cols-8 min-h-18 items-center gap-2">
+      <div class="grid grid-cols-[auto_1fr_auto] min-h-18 items-center gap-2">
         <!-- Left: ID -->
-        <div class="text-left align-top col-span-1">
-          <p class="font-mono text-sm text-muted-foreground">
+        <div class="text-left align-top min-w-7">
+          <p class="font-mono text-sm text-muted-foreground truncate">
             {transaction.id}
           </p>
         </div>
 
         <!-- Center: Payee + Date -->
-        <div class="text-left col-span-3">
+        <div class="text-left overflow-hidden">
           {#if transaction.amount > 0}
             <p class="truncate font-medium">
               {transaction.payer}
@@ -34,16 +34,16 @@
               {transaction.payee}
             </p>
           {/if}
-          <p class="text-sm text-muted-foreground">
-            {transaction.booking_date}
-          </p>
+          <TagList tags={transaction.tags} multiline={false} />
         </div>
 
         <!-- Right: Label + Amount -->
-        <div class="text-right col-span-4">
-          <TagList tags={transaction.tags} multiline={false} />
-          <p class="font-mono">
+        <div class="text-right">
+          <p class="font-mono whitespace-nowrap">
             {formatAmountString(transaction.amount)}
+          </p>
+          <p class="text-sm text-muted-foreground">
+            {transaction.booking_date}
           </p>
         </div>
       </div>
