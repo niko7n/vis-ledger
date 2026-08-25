@@ -1,9 +1,9 @@
-import type { TransactionTagStagedBarDatum } from "$lib/types/Visualizations";
+import type { TransactionTagStackedBarDatum } from "$lib/types/Visualizations";
 
 export function transformTransactionTagStackedBar(
 	data: Transaction[],
 	expense: boolean,
-): TransactionTagStagedBarDatum[] {
+): TransactionTagStackedBarDatum[] {
 	if (!data || data.length === 0) return [];
 
 	const oldestDate = new Date(data[0].booking_date.split("T")[0]);
@@ -36,7 +36,7 @@ export function transformTransactionTagStackedBar(
 			.map(([tag, _]) => tag),
 	);
 
-	const aggregationMap = new Map<string, TransactionTagStagedBarDatum>();
+	const aggregationMap = new Map<string, TransactionTagStackedBarDatum>();
 	const uniqueDates = new Set<string>();
 	const uniqueActiveTags = new Set<string>();
 

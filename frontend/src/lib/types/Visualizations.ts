@@ -8,9 +8,9 @@ export type CalHeatmapDatum = {
 	dayOfWeek: number;
 } & Record<string | symbol, any>;
 
-export type TransactionTagStagedBarDatum = {
+export type TransactionTagStackedBarDatum = {
 	date: Date;
 	amount: number;
 	tag: string;
 	timeLabel: string;
-}
+};

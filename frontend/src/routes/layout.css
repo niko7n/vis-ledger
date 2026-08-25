@@ -39,6 +39,8 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
+  --positive: #3fb371;
+  --negative: #ff0000;
 }
 
 .dark {
@@ -74,6 +76,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+  --positive: #3fb371;
+  --negative: #ff0000;
 }
 
 @theme inline {
@@ -137,7 +141,7 @@
     @apply text-4xl font-extrabold tracking-tight text-balance mb-10;
   }
   h2 {
-    @apply text-lg font-bold text-balance mb-2
+    @apply text-lg font-bold text-balance mb-2;
   }
   h3 {
     @apply text-xs font-bold uppercase text-muted-foreground pb-1;

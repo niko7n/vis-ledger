@@ -1,7 +1,7 @@
 <script lang="ts">
-    let { children } = $props();
+  let { children, class: className = "" } = $props();
 </script>
 
-<div class="bg-card rounded-base p-2">
-    {@render children()}
+<div class="bg-card rounded-base p-2 {className}">
+  {@render children()}
 </div>

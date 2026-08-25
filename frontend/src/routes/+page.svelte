@@ -8,16 +8,26 @@
 
   let widgets = $derived([
     {
-      id: "yearly-heatmap",
-      title: "Yearly Activity",
-      description: "Net cash flow over the last 365 days",
+      id: "yearly-heatmap-income",
+      title: "Yearly Income Activity",
+      description:
+        "Your income over the last 365 days from your most recent transaction.",
       VisComponent: WidgetRegistry["cal-heatmap"].component,
       data: WidgetRegistry["cal-heatmap"].transformer(data.transactions, false),
-      className: "col-span-full",
     },
     {
-      id: "test",
-      title: "Test Stacked Bars",
+      id: "yearly-heatmap-expense",
+      title: "Yearly Expense Activity",
+      description:
+        "Your expenses over the last 365 days from your most recent transaction.",
+      VisComponent: WidgetRegistry["cal-heatmap"].component,
+      data: WidgetRegistry["cal-heatmap"].transformer(data.transactions, true),
+    },
+    {
+      id: "stacked-transactions",
+      title: "Stacked Transactions",
+      description:
+        "The transaction amounts grouped by their assigned tags over time.",
       VisComponent: WidgetRegistry["stacked-bars"].component,
       data: WidgetRegistry["stacked-bars"].transformer(data.transactions, true),
     },
@@ -29,6 +39,13 @@
         data.transactions.slice(40, 80),
         true,
       ),
+    },
+    {
+      id: "waterfall-all-time",
+      title: "All-Time Waterfall",
+      description: "Aggregated income and expenses across all available transaction data.",
+      VisComponent: WidgetRegistry["month-waterfall"].component,
+      data: WidgetRegistry["month-waterfall"].transformer(data.transactions),
     },
   ]);
 </script>

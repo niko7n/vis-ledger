@@ -8,6 +8,12 @@
 
   let selectedData = $state<any>(null);
 
+  // Find color scheme
+  let colorVariant = $derived.by(() => {
+    const firstNonZero = data.find((d) => d.amount !== 0);
+    return firstNonZero && firstNonZero.amount > 0 ? "Greens" : "Reds";
+  });
+
   let weekDomain = $derived.by(() => {
     const maxWeek = data.reduce((max, d) => Math.max(max, d.weekOffset), 52);
     return Array.from({ length: maxWeek + 1 }, (_, i) => i);
@@ -80,7 +86,7 @@
           ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d as number],
       }}
       color={{
-        scheme: "Reds",
+        scheme: colorVariant,
         type: "threshold",
         domain: [30, 60, 200, 1000],
         legend: true,
@@ -93,10 +99,10 @@
         fill={(d) => Math.abs(d.amount / 100)}
         stroke={(d) =>
           selectedData?.date.getTime() === d.date.getTime()
-            ? "#fff"
+            ? "var(--primary)"
             : "transparent"}
         strokeWidth={(d) =>
-          selectedData?.date.getTime() === d.date.getTime() ? 2 : 0}
+          selectedData?.date.getTime() === d.date.getTime() ? 5 : 0}
         inset={0.2}
         onclick={handleCellClick}
       />
@@ -105,10 +111,13 @@
 </div>
 
 {#if selectedData}
-  <Card>
+  <Card class="mt-5">
     <p class="font-bold">
       {selectedData.date.toLocaleDateString()}
     </p>
-    <p>Expense: {formatAmountString(Math.abs(selectedData.amount))}</p>
+    <p>
+      {selectedData.amount > 0 ? "Income" : "Expense"}:
+      {formatAmountString(Math.abs(selectedData.amount))}
+    </p>
   </Card>
 {/if}
