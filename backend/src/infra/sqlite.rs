@@ -158,6 +158,21 @@ pub async fn update_transaction_tags(
     Ok(())
 }
 
+/// Update the transaction category
+#[tracing::instrument(skip(pool, category))]
+pub async fn update_transaction_category(
+    tx_id: i64,
+    category: Option<transaction::TxnCategory>,
+    pool: &DbPool,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE transactions SET category = ? WHERE id = ?")
+        .bind(category.map(|c| c as i32)) // set column to NULL when no valid category is given
+        .bind(tx_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 /// Fetch a single transaction by its unique ID.
 pub async fn fetch_transaction_by_id(
     tx_id: i64,
@@ -169,6 +184,7 @@ pub async fn fetch_transaction_by_id(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -196,6 +212,7 @@ pub async fn fetch_untagged_transactions(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -237,6 +254,7 @@ pub async fn fetch_transactions_by_date_range(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -299,7 +317,8 @@ async fn create_tables(pool: &DbPool) -> Result<(), sqlx::Error> {
             mandate_ref TEXT,
             customer_ref TEXT,
             transaction_hash TEXT NOT NULL UNIQUE,
-            embedding_status TEXT
+            embedding_status TEXT,
+            category INTEGER
         );",
     )
     .execute(pool)

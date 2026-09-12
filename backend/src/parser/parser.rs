@@ -114,6 +114,7 @@ pub fn parse_csv_txn_to_domain_txn(
         customer_ref: Some(input.customer_ref.clone()),
         transaction_hash: calculate_csv_txn_hash(input),
         tags: None,
+        category: None,
         embedding_status: None,
     })
 }

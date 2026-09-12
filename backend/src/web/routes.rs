@@ -38,6 +38,10 @@ pub fn create_app(state: AppState) -> Router {
             put(handlers::transactions_handlers::update_transaction_tags_handler),
         )
         .route(
+            "/{name}/transactions/{tx_id}/category",
+            put(handlers::transactions_handlers::update_transaction_category_handler),
+        )
+        .route(
             "/{name}/transactions/{tx_id}/similar-tags",
             get(handlers::transactions_handlers::find_similar_tags_handler),
         )

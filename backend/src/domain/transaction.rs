@@ -18,6 +18,28 @@ pub enum TxnType {
     Debit = 1,
 }
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[repr(i32)]
+pub enum TxnCategory {
+    // Expenses Group 10-17
+    Housing = 10,
+    Utilities = 11,
+    Food = 12,
+    Transportation = 13,
+    Health = 14,
+    Discretionary = 15,
+    DebtRepayment = 16,
+    Savings = 17,
+
+    // Income Group 50-55
+    PrimaryEmployment = 50,
+    SecondaryFreelance = 51,
+    Bonuses = 52,
+    InvestmentIncome = 53,
+    Government = 54,
+    Gifts = 55,
+}
+
 /// Internal, canonical transaction model
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct DomainTransaction {
@@ -35,6 +57,7 @@ pub struct DomainTransaction {
     pub mandate_ref: Option<String>,
     pub customer_ref: Option<String>,
     pub transaction_hash: String,
+    pub category: Option<TxnCategory>,
     pub tags: Option<Json<Vec<String>>>,
     pub embedding_status: Option<String>,
 }
@@ -55,5 +78,15 @@ impl fmt::Display for TxnType {
             TxnType::Credit => write!(f, "Credit"),
             TxnType::Debit => write!(f, "Debit"),
         }
+    }
+}
+
+impl TxnCategory {
+    pub fn is_income(&self) -> bool {
+        (*self as i32) >= 50
+    }
+
+    pub fn is_expense(&self) -> bool {
+        (*self as i32) < 50
     }
 }

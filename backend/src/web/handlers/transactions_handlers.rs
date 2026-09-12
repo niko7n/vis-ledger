@@ -1,6 +1,6 @@
 use crate::web::routes::AppState;
 use crate::{
-    domain::error::ApiError,
+    domain::{error::ApiError, transaction},
     infra::sqlite::{
         fetch_transaction_by_id, fetch_transactions_by_date_range, fetch_untagged_transactions,
         insert_transaction, update_transaction_tags,
@@ -79,6 +79,11 @@ pub struct TagDistanceCount {
     pub tag: String,
     pub distance: f32,
     pub occurrences: usize,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct UpdateCategoryRequest {
+    pub category: Option<transaction::TxnCategory>,
 }
 
 // === Handlers  ===
@@ -223,6 +228,46 @@ pub async fn update_transaction_tags_handler(
         .map_err(log_db_err)?;
 
     update_transaction_tags(tx_id, payload.tags, &pool)
+        .await
+        .map_err(|e| {
+            tracing::error!("DB Update Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    Ok(Json(serde_json::json!({
+        "status": "success",
+    })))
+}
+
+pub async fn update_transaction_category_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+    Json(payload): Json<UpdateCategoryRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    let tx = fetch_transaction_by_id(tx_id, &pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::NotFound
+    })?;
+
+    if let Some(category) = &payload.category {
+        let is_valid_match = match tx.transaction_type {
+            transaction::TxnType::Credit => category.is_income(),
+            transaction::TxnType::Debit => category.is_expense(),
+        };
+        if !is_valid_match {
+            return Err(ApiError::Conflict(
+                "Category type (income/expense) does not match the transaction type".into(),
+            ));
+        }
+    }
+
+    crate::infra::sqlite::update_transaction_category(tx_id, payload.category, &pool)
         .await
         .map_err(|e| {
             tracing::error!("DB Update Error: {}", e);
