@@ -31,8 +31,8 @@ export const evaluateTransaction = async (tx: Transaction) => {
 	const suggested_tags = data.tags || [];
 	const suggested_category = data.category;
 
-	let auto_tags: string[] = [];
-	let review_tags: string[] = [];
+	const auto_tags: string[] = [];
+	const review_tags: string[] = [];
 	let best_category: string = "";
 
 	// eval tag api suggestions

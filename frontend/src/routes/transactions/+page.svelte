@@ -51,7 +51,7 @@
     }
   });
 
-  function loadMore() {
+  const loadMore = () => {
     if (!data.nextCursor) return;
 
     const query = new URLSearchParams(page.url.searchParams);

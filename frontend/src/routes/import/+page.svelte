@@ -17,7 +17,7 @@
   let isUploading = $state(false);
   let fileSelected = $state(false);
 
-  function handleFileChange(e: Event) {
+  const handleFileChange = (e: Event) => {
     const target = e.target as HTMLInputElement;
     fileSelected = !!(target.files && target.files.length > 0);
     console.log(fileSelected);

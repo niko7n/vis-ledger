@@ -14,7 +14,7 @@ export async function fetchTransactions(
 
 	const baseUrl = env.BACKEND_INTERNAL_URL || "http://localhost:3000";
 
-	let allTxs = [];
+	const allTxs = [];
 	let nextCursor = null;
 	let hasMore = true;
 
