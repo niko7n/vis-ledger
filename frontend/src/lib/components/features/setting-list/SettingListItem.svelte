@@ -46,7 +46,8 @@
       <div class="mx-auto w-full max-w-sm">
         <Drawer.Header>
           <Drawer.Title>{label}</Drawer.Title>
-          {#if description}<Drawer.Description>{description}</Drawer.Description
+          {#if description}<Drawer.Description class="text-left"
+              >{description}</Drawer.Description
             >{/if}
         </Drawer.Header>
 

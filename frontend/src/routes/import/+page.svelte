@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "$lib/components/ui/button/button.svelte";
-  import AutoTagging from "$lib/components/features/auto-tagging/AutoTagging.svelte";
+  import AutoCategorization from "$lib/components/features/auto-categorization/AutoCategorization.svelte";
   import Section from "$lib/components/ui/section/Section.svelte";
   import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
   import Spinner from "$lib/components/ui/spinner/spinner.svelte";
@@ -93,6 +93,9 @@
   {/if}
 </Section>
 
-<Section title="Auto-Tagging" description="Let the App auto tag your transactions. For every transaction where it is unsure, you will be aksed to review it.">
-  <AutoTagging />
+<Section
+  title="Auto-Tagging"
+  description="Let the App auto tag your transactions. For every transaction where it is unsure, you will be aksed to review it."
+>
+  <AutoCategorization />
 </Section>

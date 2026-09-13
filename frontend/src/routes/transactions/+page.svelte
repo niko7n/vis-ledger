@@ -1,5 +1,6 @@
 <script lang="ts">
   import TransactionList from "$lib/components/features/transactions/TransactionList.svelte";
+  import { onMount } from "svelte";
   import TransactionFilter from "$lib/components/features/transactions/TransactionFilter.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
@@ -12,6 +13,21 @@
   }>();
 
   let allTxns = $state<Transaction[]>([]);
+  let unCategorized: number | null = $state(null);
+  let needCategorization = $derived(
+    unCategorized !== null && unCategorized > 0,
+  );
+
+  onMount(async () => {
+    try {
+      const response = await fetch(`/api/transactions/untagged`);
+      const data = await response.json();
+      unCategorized = data.data.length;
+    } catch (err) {
+      console.error("Failed to fetch untagged count", err);
+      unCategorized = 0;
+    }
+  });
 
   $effect(() => {
     if (!data.transactions) return;
@@ -50,6 +66,10 @@
 </script>
 
 <PageTitle>Transactions</PageTitle>
+
+{#if needCategorization}
+Categorization <!-- TODO: Move the auto categorization to here-->
+{/if}
 
 <TransactionFilter />
 <TransactionList bind:transactions={allTxns} />

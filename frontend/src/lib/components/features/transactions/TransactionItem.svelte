@@ -2,6 +2,7 @@
   import * as Drawer from "$lib/components/ui/drawer/index.js";
   import Separator from "$lib/components/ui/separator/separator.svelte";
   import TagList from "../tags/TagList.svelte";
+  import Category from "../category/Category.svelte";
   import TransactionDetail from "./TransactionDetail.svelte";
   import { formatAmountString } from "$lib/utils/formatting";
 
@@ -34,7 +35,10 @@
               {transaction.payee}
             </p>
           {/if}
-          <TagList tags={transaction.tags} multiline={false} />
+          <div class="inline-flex gap-2">
+            <Category category={transaction.category} />
+            <TagList tags={transaction.tags} multiline={false} />
+          </div>
         </div>
 
         <!-- Right: Label + Amount -->

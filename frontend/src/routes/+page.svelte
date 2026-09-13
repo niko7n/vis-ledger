@@ -43,7 +43,8 @@
     {
       id: "waterfall-all-time",
       title: "All-Time Waterfall",
-      description: "Aggregated income and expenses across all available transaction data.",
+      description:
+        "Aggregated income and expenses across all available transaction data.",
       VisComponent: WidgetRegistry["month-waterfall"].component,
       data: WidgetRegistry["month-waterfall"].transformer(data.transactions),
     },
@@ -51,9 +52,13 @@
 </script>
 
 <PageTitle>Overview</PageTitle>
-<Section
-  title="Current Status"
-  description="This is your financial situation over the last 365 days from your latest transaction. "
->
-  <WidgetGrid {widgets} />
-</Section>
+{#if data.transactions.length === 0}
+  <p>No Transactions found.</p>
+{:else}
+  <Section
+    title="Current Status"
+    description="This is your financial situation over the last 365 days from your latest transaction. "
+  >
+    <WidgetGrid {widgets} />
+  </Section>
+{/if}

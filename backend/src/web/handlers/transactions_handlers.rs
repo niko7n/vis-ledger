@@ -1,3 +1,4 @@
+use crate::domain::transaction::TxnCategory;
 use crate::web::routes::AppState;
 use crate::{
     domain::{error::ApiError, transaction},
@@ -14,7 +15,7 @@ use axum::{
     response::IntoResponse,
 };
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::HashSet;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
@@ -75,10 +76,21 @@ pub struct TagFilterParams {
 }
 
 #[derive(Deserialize, Serialize)]
-pub struct TagDistanceCount {
+pub struct TagDistance {
     pub tag: String,
     pub distance: f32,
-    pub occurrences: usize,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct CategoryDistance {
+    pub category: TxnCategory,
+    pub distance: f32,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct SimilarTransactionsResponse {
+    pub category: Option<CategoryDistance>,
+    pub tags: Vec<TagDistance>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -315,7 +327,7 @@ pub async fn find_similar_tags_handler(
         return Err(ApiError::NotFound);
     };
 
-    let similar_vectors = state
+    let mut similar_vectors = state
         .lance_registry
         .search(&db_name, query_vector, 20)
         .await
@@ -324,9 +336,13 @@ pub async fn find_similar_tags_handler(
             ApiError::InternalError
         })?;
 
-    // HashMap to count occurrences (the float is converted to a binary representation as floats
-    // are NaN)
-    let mut tag_counts: HashMap<(String, u32), usize> = HashMap::new();
+    // Sort vectors from closest to furthest
+    similar_vectors.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(Ordering::Equal));
+
+    let mut closest_category: Option<CategoryDistance> = None;
+    let mut seen_tags = HashSet::new();
+    let mut result_tags = Vec::new();
+
     for (sim_tx_id, distance) in similar_vectors {
         let sim_tx = fetch_transaction_by_id(sim_tx_id, &pool)
             .await
@@ -335,32 +351,31 @@ pub async fn find_similar_tags_handler(
                 ApiError::InternalError
             })?;
 
-        let dist_bits = distance.to_bits();
+        // get the closest category (since its sorted the first one)
+        if let Some(cat) = sim_tx.category
+            && closest_category.is_none()
+            && sim_tx_id != tx_id
+        {
+            closest_category = Some(CategoryDistance {
+                category: cat,
+                distance,
+            });
+        }
 
+        // keep only the closest distance for each tag
         if let Some(tags_json) = sim_tx.tags {
             for tag in tags_json.0 {
-                let key = (tag, dist_bits);
-                *tag_counts.entry(key).or_insert(0) += 1;
+                if seen_tags.insert(tag.clone()) {
+                    result_tags.push(TagDistance { tag, distance });
+                }
             }
         }
     }
 
-    let mut result: Vec<TagDistanceCount> = tag_counts
-        .into_iter()
-        .map(|((tag, dist_bits), occurrences)| TagDistanceCount {
-            tag,
-            distance: f32::from_bits(dist_bits),
-            occurrences,
-        })
-        .collect();
-
-    result.sort_by(|a, b| {
-        a.distance
-            .partial_cmp(&b.distance)
-            .unwrap_or(Ordering::Equal)
-    });
-
-    Ok(Json(result))
+    Ok(Json(SimilarTransactionsResponse {
+        category: closest_category,
+        tags: result_tags,
+    }))
 }
 
 // === Helpers ===

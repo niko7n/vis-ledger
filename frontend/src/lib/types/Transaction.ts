@@ -6,4 +6,5 @@ interface Transaction {
   payer: string;
   purpose: string;
   tags?: string[];
+  category?: string;
 }

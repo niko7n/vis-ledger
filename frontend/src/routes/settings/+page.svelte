@@ -12,9 +12,9 @@
   import Button from "$lib/components/ui/button/button.svelte";
   import DrawerClose from "$lib/components/ui/drawer/drawer-close.svelte";
 
-  let { data, form } = $props();
+  let { data } = $props();
 
-  let currentDb = $derived(data.dbName);
+  let currentDb = $derived(data.dbName.toLocaleLowerCase());
 </script>
 
 <PageTitle>Settings</PageTitle>
@@ -51,7 +51,7 @@
     <SettingListItem
       label="Database Name"
       icon={DatabaseIcon}
-      description="The database name specifies which database you are working on."
+      description="The database name specifies which database you are working on. Only lowercase letters, numbers, hyphens, and underscores are allowed."
       value={currentDb}
     >
       {#snippet children()}
@@ -77,19 +77,18 @@
               type="text"
               value={currentDb}
               required
-              class="w-full rounded-base border bg-popover cursor-pointer"
+              pattern="[a-z0-9-_]+"
+              title="Only lowercase letters, numbers, hyphens, and underscores are allowed."
+              oninput={(e) => {
+                const target = e.currentTarget;
+                target.value = target.value
+                  .toLocaleLowerCase()
+                  .replace(/[^a-z0-9-_]/g, "");
+              }}
+              class="w-full rounded-base border bg-popover cursor-pointer px-3 py-2"
             />
           </div>
 
-          <!-- {#if form?.success} -->
-          <!--   <p class="text-xs text-green-500 font-medium flex items-center gap-1"> -->
-          <!--      Successfully updated! -->
-          <!--   </p> -->
-          <!-- {/if} -->
-          <!---->
-          <!-- {#if form?.message} -->
-          <!--   <p class="text-xs text-red-500">{form.message}</p> -->
-          <!-- {/if} -->
           <DrawerClose>
             <Button class="w-full justify-start cursor-pointer" type="submit">
               Apply

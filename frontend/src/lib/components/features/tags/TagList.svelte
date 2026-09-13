@@ -37,11 +37,13 @@
       ? ''
       : 'mask-[linear-gradient(to_right,black_85%,transparent)]'}"
   >
-    <div class="flex w-full gap-1.5 {multiline ? 'flex-wrap' : 'flex-nowrap'}">
+    <div
+      class="flex items-start gap-1.5 {multiline ? 'flex-wrap' : 'flex-nowrap'}"
+    >
       {#each tags as tag}
         {#if editable}
           <Tag onclick={() => removeTag(tag)}>
-            <span class="flex items-center gap-1">
+            <span class="flex items-center gap-1 cursor-pointer">
               {tag}
               <HugeiconsIcon icon={Cancel01Icon} class="size-3" />
             </span>
@@ -52,8 +54,6 @@
       {/each}
     </div>
   </div>
-{:else}
-  <p class="text-xs text-muted-foreground">None</p>
 {/if}
 
 {#if editable}

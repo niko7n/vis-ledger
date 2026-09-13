@@ -29,7 +29,7 @@ export const PUT: RequestHandler = async ({
         const result = await response.json();
         return json(result);
     } catch (err) {
-        console.error(`Updating transactions tags failed`);
+        console.error(`Updating transaction tags failed`);
         throw error(500, "Internal server error");
     }
 };
