@@ -1,7 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "$lib/components/ui/button/button.svelte";
-  import AutoCategorization from "$lib/components/features/auto-categorization/AutoCategorization.svelte";
   import Section from "$lib/components/ui/section/Section.svelte";
   import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
   import Spinner from "$lib/components/ui/spinner/spinner.svelte";
@@ -20,7 +19,6 @@
   const handleFileChange = (e: Event) => {
     const target = e.target as HTMLInputElement;
     fileSelected = !!(target.files && target.files.length > 0);
-    console.log(fileSelected);
   }
 </script>
 
@@ -91,11 +89,4 @@
       <Alert.Title>{form.error}</Alert.Title>
     </Alert.Root>
   {/if}
-</Section>
-
-<Section
-  title="Auto-Tagging"
-  description="Let the App auto tag your transactions. For every transaction where it is unsure, you will be aksed to review it."
->
-  <AutoCategorization />
 </Section>

@@ -1,9 +1,9 @@
-import type { TransactionTagStackedBarDatum } from "$lib/types/Visualizations";
+import type { TransactionCategoryStackedBarDatum } from "$lib/types/Visualizations";
 
-export function transformTransactionTagStackedBar(
+export function transformTransactionCategoryStackedBar(
 	data: Transaction[],
 	expense: boolean,
-): TransactionTagStackedBarDatum[] {
+): TransactionCategoryStackedBarDatum[] {
 	if (!data || data.length === 0) return [];
 
 	const oldestDate = new Date(data[0].booking_date.split("T")[0]);
@@ -19,33 +19,13 @@ export function transformTransactionTagStackedBar(
 		(tx) => !(expense ? tx.amount >= 0 : tx.amount <= 0),
 	);
 
-	// Count tag frequency
-	const tagCounts = new Map<string, number>();
-	for (const tx of validTxs) {
-		if (tx.tags) {
-			for (const tag of tx.tags) {
-				tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-			}
-		}
-	}
-
-	const MIN_OCCURRENCES = 2;
-	const validTags = new Set(
-		[...tagCounts.entries()]
-			.filter(([_, count]) => count >= MIN_OCCURRENCES)
-			.map(([tag, _]) => tag),
-	);
-
-	const aggregationMap = new Map<string, TransactionTagStackedBarDatum>();
+	const aggregationMap = new Map<
+		string,
+		TransactionCategoryStackedBarDatum
+	>();
 	const uniqueDates = new Set<string>();
-	const uniqueActiveTags = new Set<string>();
 
-	for (const tx of data) {
-		const txValidTags = tx.tags?.filter((t) => validTags.has(t)) || [];
-
-		const tag = txValidTags.length > 0 ? txValidTags[0] : "Other";
-		uniqueActiveTags.add(tag);
-
+	for (const tx of validTxs) {
 		// Date grouping
 		let dateString: string;
 		let timeLabel: string;
@@ -64,8 +44,10 @@ export function transformTransactionTagStackedBar(
 			});
 		}
 
+		const category = tx.category || "Uncategorized";
+
 		uniqueDates.add(dateString);
-		const compositeKey = `${dateString}_${tag}`;
+		const compositeKey = `${dateString}_${category}`;
 		const existingEntry = aggregationMap.get(compositeKey);
 
 		if (existingEntry) {
@@ -74,7 +56,7 @@ export function transformTransactionTagStackedBar(
 			aggregationMap.set(compositeKey, {
 				date: new Date(dateString),
 				amount: tx.amount,
-				tag: tag,
+				category: category,
 				timeLabel: timeLabel,
 			});
 		}

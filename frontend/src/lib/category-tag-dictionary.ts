@@ -4,17 +4,25 @@ export interface Rule {
 	keywords: string[];
 }
 
-export const rules: Rule[] = [
+export const incomeRules: Rule[] = [
+	{
+		category: "InvestmentIncome",
+		tags: ["depo"],
+		keywords: ["dkb ag"],
+	},
+];
+
+export const expenseRules: Rule[] = [
 	{
 		category: "Food",
-		tags: ["groceries"],
+		tags: ["groceries", "supermarket"],
 		keywords: [
 			"lidl",
 			"edeka",
 			"rewe",
 			"tegut",
 			"aldi",
-			"denn",
+			"biomarkt",
 			"kaufland",
 		],
 	},
@@ -29,9 +37,9 @@ export const rules: Rule[] = [
 		keywords: ["miete"],
 	},
 	{
-		category: "Discretionary",
-		tags: ["household"],
-		keywords: ["dm", "mueller", "sostrene"],
+		category: "Household",
+		tags: ["toiletries"],
+		keywords: ["dm", "mueller"],
 	},
 	{
 		category: "Transportation",
@@ -39,9 +47,9 @@ export const rules: Rule[] = [
 		keywords: ["db", "deutsche bahn"],
 	},
 	{
-		category: "InvestmentIncome",
-		tags: ["depo"],
-		keywords: ["dkb ag"],
+		category: "Health",
+		tags: ["pharmacy"],
+		keywords: ["apotheke"],
 	},
 ];
 
@@ -51,9 +59,10 @@ export const expenseCategories = [
 	"Food",
 	"Transportation",
 	"Health",
-	"Discretionary",
-	"DeptRepayment",
+	"Entertainment",
+	"Household",
 	"Savings",
+	"OtherExpense",
 ];
 
 export const incomeCategories = [
@@ -62,4 +71,5 @@ export const incomeCategories = [
 	"InvestmentIncome",
 	"Government",
 	"Gift",
+	"OtherIncome",
 ];

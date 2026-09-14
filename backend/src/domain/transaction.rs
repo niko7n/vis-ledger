@@ -27,17 +27,18 @@ pub enum TxnCategory {
     Food = 12,
     Transportation = 13,
     Health = 14,
-    Discretionary = 15,
-    DebtRepayment = 16,
+    Entertainment = 15,
+    Household = 16,
     Savings = 17,
+    OtherExpense = 18,
 
     // Income Group 50-55
     PrimaryEmployment = 50,
     SecondaryFreelance = 51,
-    Bonuses = 52,
-    InvestmentIncome = 53,
-    Government = 54,
-    Gifts = 55,
+    InvestmentIncome = 52,
+    Government = 53,
+    Gifts = 54,
+    OtherIncome = 55,
 }
 
 /// Internal, canonical transaction model

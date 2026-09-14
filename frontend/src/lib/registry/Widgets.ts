@@ -1,10 +1,10 @@
 // Central registry to map IDs to components and transforms (for LLM later)
 import CalHeatmapVis from "$lib/components/visualizations/CalHeatmapVis.svelte";
-import TransactionTagStackedBarVis from "$lib/components/visualizations/TransactionTagStackedBarVis.svelte";
+import TransactionCategoryStackedBarVis from "$lib/components/visualizations/TransactionCategoryStackedBarVis.svelte";
 import MonthWaterfallVis from "$lib/components/visualizations/MonthWaterfallVis.svelte";
 import { transformToCalHeatmap } from "$lib/transformers/CalHeatmap";
 import { transformToMonthWaterfall } from "$lib/transformers/MonthWaterfall";
-import { transformTransactionTagStackedBar } from "$lib/transformers/TransactionTagStackedBar";
+import { transformTransactionCategoryStackedBar } from "$lib/transformers/TransactionCategoryStackedBar";
 
 export const WidgetRegistry = {
 	"cal-heatmap": {
@@ -12,8 +12,8 @@ export const WidgetRegistry = {
 		transformer: transformToCalHeatmap,
 	},
 	"stacked-bars": {
-		component: TransactionTagStackedBarVis,
-		transformer: transformTransactionTagStackedBar,
+		component: TransactionCategoryStackedBarVis,
+		transformer: transformTransactionCategoryStackedBar,
 	},
 	"month-waterfall": {
 		component: MonthWaterfallVis,

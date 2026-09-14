@@ -1,0 +1,168 @@
+<script lang="ts">
+	import FullPageLayover from "$lib/components/ui/layover/FullPageLayover.svelte";
+	import Button from "$lib/components/ui/button/button.svelte";
+	import Spinner from "$lib/components/ui/spinner/spinner.svelte";
+	import TagList from "../tags/TagList.svelte";
+	import Card from "$lib/components/ui/card/Card.svelte";
+	import { onMount } from "svelte";
+	import { fade } from "svelte/transition";
+	import { formatAmountString } from "$lib/utils/formatting";
+	import { incomeCategories, expenseCategories } from "$lib/category-tag-dictionary";
+	import { createQueue } from "./categorizationQueue.svelte";
+
+	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
+	const queue = createQueue();
+
+	let selected_tags: string[] = $state([]);
+	let selected_category: string = $state("");
+
+	let isIncome = $derived(queue.items.length > 0 && queue.items[0].amount > 0);
+	let availableCategories = $derived(isIncome ? incomeCategories : expenseCategories);
+
+	let totalProcessed = $derived(queue.done);
+	let autoCategorized = $derived(queue.total_auto_categorized);
+	let manualCategorized = $derived(totalProcessed - autoCategorized);
+	let totalInQueue = $derived(queue.total_in_queue || pendingCount);
+
+	const handleNext = (
+		suggestions: {
+			auto_tags: string[];
+			review_tags: string[];
+			category: string;
+		} | null
+	) => {
+		if (suggestions) {
+			selected_tags = [...new Set([...suggestions.auto_tags, ...suggestions.review_tags])];
+			selected_category = suggestions.category;
+		}
+	};
+
+	const handleStart = async () => handleNext(await queue.start());
+	const handleSave = async () => handleNext(await queue.save(selected_tags, selected_category));
+	const handleSkip = async () => handleNext(await queue.skip());
+
+	onMount(() => {
+		handleStart();
+	});
+</script>
+
+<FullPageLayover bind:open={isLayoverOpen}>
+	{#snippet header()}
+		<h2>Automatic Categorization</h2>
+	{/snippet}
+	{#snippet body()}
+		<p class="text-muted-foreground pb-4">
+			The model is now categorizing and tagging your transactions. For every transaction where it is
+			unsure, you will be aksed to review it.
+		</p>
+		<div class="space-y-3" in:fade>
+			<div class="flex justify-between items-end text-sm">
+				<span class="text-md text-muted-foreground">Processing Queue</span>
+				<span class="text-md text-muted-foreground"
+					>{totalProcessed} / {totalInQueue} completed</span
+				>
+			</div>
+
+			<!-- Segmented Progress Bar -->
+			<div class="h-3 w-full bg-secondary/50 overflow-hidden rounded-full flex">
+				<div
+					class="bg-primary h-full transition-all duration-500 ease-out border-r border-background/20"
+					style="width: {(autoCategorized / totalInQueue) * 100}%"
+				></div>
+				<!-- Manually Processed (Orange/Amber) -->
+				<div
+					class="bg-amber-500 h-full transition-all duration-500 ease-out"
+					style="width: {(manualCategorized / totalInQueue) * 100}%"
+				></div>
+			</div>
+
+			<!-- Legend -->
+			<div class="flex gap-4 text-sm text-muted-foreground pt-1">
+				<div class="flex items-center gap-1.5">
+					<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+					Automatic ({autoCategorized})
+				</div>
+				<div class="flex items-center gap-1.5">
+					<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+					Supervised ({manualCategorized})
+				</div>
+			</div>
+
+			<!-- Dynamic Content Area -->
+			<div class="relative flex-1 mt-5">
+				{#if queue.status === "analyzing"}
+					<div class="flex flex-row fade-in">
+						<Spinner class="mt-1 mr-2 text-muted-foreground" />
+						<p class="text-muted-foreground text-md">Working on transactions...</p>
+					</div>
+				{/if}
+
+				{#if queue.status === "reviewing" && queue.items.length > 0}
+					<div
+						class="absolute inset-0 space-y-8 bg-background"
+						in:fade={{ delay: 200, duration: 300 }}
+						out:fade={{ duration: 200 }}
+					>
+						<Card>
+							<div class="flex justify-between items-start">
+								<div class="overflow-hidden">
+									{#if queue.items[0].amount > 0}
+										<h4 class="font-medium text-md wrap-break-word">
+											{queue.items[0].payer}
+										</h4>
+									{:else}
+										<h4 class="font-medium text-md wrap-break-word">
+											{queue.items[0].payee}
+										</h4>
+									{/if}
+									<em class="text-muted-foreground text-sm mt-1">
+										{queue.items[0].booking_date}
+									</em>
+								</div>
+								<div class="text-right whitespace-nowrap">
+									<p class="font-mono text-md">
+										{formatAmountString(queue.items[0].amount)}
+									</p>
+								</div>
+							</div>
+							<p class="pt-4 text-muted-foreground leading-relaxed text-md">
+								{queue.items[0].purpose}
+							</p>
+						</Card>
+
+						<!-- Form -->
+						<div>
+							<div class="pb-4">
+								<h3>Category <span class="text-destructive">*</span></h3>
+								<select
+									bind:value={selected_category}
+									class="w-full rounded-base border border-border bg-popover px-3 py-2 text-sm cursor-pointer"
+								>
+									<option value="" disabled>Select a category...</option>
+									{#each availableCategories as category}
+										<option value={category}>{category}</option>
+									{/each}
+								</select>
+							</div>
+							<div class="pb-4">
+								<h3>Tags</h3>
+								<TagList bind:tags={selected_tags} editable={true} />
+							</div>
+						</div>
+
+						<div class="flex gap-4 justify-end">
+							<Button variant="outline" onclick={handleSkip}>Skip</Button>
+							<Button disabled={!selected_category} onclick={handleSave}>Save & Continue</Button>
+						</div>
+					</div>
+				{/if}
+
+				{#if queue.status === "error"}
+					<div class="flex flex-row fade-in">
+						<p class="text-destructive text-md">Failed to save the category.</p>
+					</div>
+				{/if}
+			</div>
+		</div>
+	{/snippet}
+</FullPageLayover>

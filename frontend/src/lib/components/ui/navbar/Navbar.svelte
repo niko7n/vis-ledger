@@ -16,7 +16,7 @@
   };
 </script>
 
-<footer class="pt-2 border-t border-border">
+<footer class="pt-2 border-t border-border z-100">
   <div class="flex items-center justify-around">
     <a href="/transactions" onclick={(e) => navigate(e, "/transactions")}>
       <NavbarItem

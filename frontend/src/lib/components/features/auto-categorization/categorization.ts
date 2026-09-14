@@ -1,13 +1,20 @@
-import { rules } from "$lib/category-tag-dictionary";
+import { expenseRules, incomeRules } from "$lib/category-tag-dictionary";
 
 const AUTO_TAG_THRESHOLD = 0.05;
 const UNCERTAIN_THRESHOLD = 0.3;
 
 // Check the rules file for quick categorization
-const getRuleMatches = (payee: string | null, purpose: string | null) => {
+const getRuleMatches = (
+	payee: string | null,
+	purpose: string | null,
+	expense: boolean,
+) => {
 	const combinedText = `${payee || ""} ${purpose || ""}`.toLocaleLowerCase();
 	const foundTags = new Set<string>();
 	let foundCategory = "";
+
+	let rules;
+	expense ? (rules = expenseRules) : (rules = incomeRules);
 
 	for (const rule of rules) {
 		for (const keyword of rule.keywords) {
@@ -52,7 +59,7 @@ export const evaluateTransaction = async (tx: Transaction) => {
 		best_category = suggested_category.category;
 	}
 
-	const ruleMatch = getRuleMatches(tx.payee, tx.purpose);
+	const ruleMatch = getRuleMatches(tx.payee, tx.purpose, tx.amount < 0);
 	auto_tags.push(...ruleMatch.tags);
 	if (!best_category) best_category = ruleMatch.category;
 
