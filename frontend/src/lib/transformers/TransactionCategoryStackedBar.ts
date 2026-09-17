@@ -2,27 +2,20 @@ import type { TransactionCategoryStackedBarDatum } from "$lib/types/Visualizatio
 
 export function transformTransactionCategoryStackedBar(
 	data: Transaction[],
-	expense: boolean,
+	expense: boolean
 ): TransactionCategoryStackedBarDatum[] {
 	if (!data || data.length === 0) return [];
 
 	const oldestDate = new Date(data[0].booking_date.split("T")[0]);
-	const newestDate = new Date(
-		data[data.length - 1].booking_date.split("T")[0],
-	);
+	const newestDate = new Date(data[data.length - 1].booking_date.split("T")[0]);
 
 	const ONE_DAY_MS = 1000 * 60 * 60 * 24;
 	const timeSpand = Math.abs(oldestDate.getTime() - newestDate.getTime());
 	const spanInDays = timeSpand / ONE_DAY_MS;
 
-	const validTxs = data.filter(
-		(tx) => !(expense ? tx.amount >= 0 : tx.amount <= 0),
-	);
+	const validTxs = data.filter((tx) => !(expense ? tx.amount >= 0 : tx.amount <= 0));
 
-	const aggregationMap = new Map<
-		string,
-		TransactionCategoryStackedBarDatum
-	>();
+	const aggregationMap = new Map<string, TransactionCategoryStackedBarDatum>();
 	const uniqueDates = new Set<string>();
 
 	for (const tx of validTxs) {
@@ -33,14 +26,14 @@ export function transformTransactionCategoryStackedBar(
 			dateString = tx.booking_date.split("T")[0];
 			timeLabel = new Date(dateString).toLocaleString("default", {
 				month: "short",
-				day: "numeric",
+				day: "numeric"
 			});
 		} else {
 			const parts = tx.booking_date.split("-");
 			dateString = `${parts[0]}-${parts[1]}-01`;
 			timeLabel = new Date(dateString).toLocaleString("default", {
 				month: "short",
-				year: "numeric",
+				year: "numeric"
 			});
 		}
 
@@ -57,12 +50,10 @@ export function transformTransactionCategoryStackedBar(
 				date: new Date(dateString),
 				amount: tx.amount,
 				category: category,
-				timeLabel: timeLabel,
+				timeLabel: timeLabel
 			});
 		}
 	}
 
-	return Array.from(aggregationMap.values()).sort(
-		(a, b) => a.date.getTime() - b.date.getTime(),
-	);
+	return Array.from(aggregationMap.values()).sort((a, b) => a.date.getTime() - b.date.getTime());
 }

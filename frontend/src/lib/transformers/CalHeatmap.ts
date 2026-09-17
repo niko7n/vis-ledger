@@ -1,10 +1,7 @@
 import type { CalHeatmapDatum } from "$lib/types/Visualizations";
 
 // Always just the last 365 days
-export function transformToCalHeatmap(
-	data: Transaction[],
-	expense: boolean,
-): CalHeatmapDatum[] {
+export function transformToCalHeatmap(data: Transaction[], expense: boolean): CalHeatmapDatum[] {
 	if (!data || data.length === 0) return [];
 
 	const dailyTotals = new Map();
@@ -36,7 +33,7 @@ export function transformToCalHeatmap(
 			date: d,
 			amount,
 			weekOffset,
-			dayOfWeek: d.getUTCDay(),
+			dayOfWeek: d.getUTCDay()
 		};
 	});
 }

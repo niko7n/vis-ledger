@@ -1,28 +1,23 @@
-import { expenseRules, incomeRules } from "$lib/category-tag-dictionary";
+import { EXPENSE_RULES, INCOME_RULES } from "$lib/category-tag-dictionary";
 
 const AUTO_TAG_THRESHOLD = 0.05;
 const UNCERTAIN_THRESHOLD = 0.3;
 
 // Check the rules file for quick categorization
-const getRuleMatches = (
-	payee: string | null,
-	purpose: string | null,
-	expense: boolean,
-) => {
+const getRuleMatches = (payee: string | null, purpose: string | null, expense: boolean) => {
 	const combinedText = `${payee || ""} ${purpose || ""}`.toLocaleLowerCase();
 	const foundTags = new Set<string>();
 	let foundCategory = "";
 
 	let rules;
-	expense ? (rules = expenseRules) : (rules = incomeRules);
+	expense ? (rules = EXPENSE_RULES) : (rules = INCOME_RULES);
 
 	for (const rule of rules) {
 		for (const keyword of rule.keywords) {
 			const regex = new RegExp(`\\b${keyword}\\b`, "i");
 			if (regex.test(combinedText)) {
 				rule.tags?.forEach((item) => foundTags.add(item));
-				if (rule.category && !foundCategory)
-					foundCategory = rule.category;
+				if (rule.category && !foundCategory) foundCategory = rule.category;
 				break;
 			}
 		}
@@ -52,10 +47,7 @@ export const evaluateTransaction = async (tx: Transaction) => {
 	}
 
 	// eval if suggested category is closer than threshold
-	if (
-		suggested_category != null &&
-		suggested_category.distance < AUTO_TAG_THRESHOLD
-	) {
+	if (suggested_category != null && suggested_category.distance < AUTO_TAG_THRESHOLD) {
 		best_category = suggested_category.category;
 	}
 
@@ -66,20 +58,16 @@ export const evaluateTransaction = async (tx: Transaction) => {
 	return {
 		auto_tags: [...new Set(auto_tags)],
 		review_tags: [...new Set(review_tags)],
-		category: best_category,
+		category: best_category
 	};
 };
 
-export const saveTagAndCategory = async (
-	txId: number,
-	tags: string[],
-	category: string,
-) => {
+export const saveTagAndCategory = async (txId: number, tags: string[], category: string) => {
 	// Save Tags
 	const tagRes = await fetch(`/api/transactions/${txId}/tags`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ tags }),
+		body: JSON.stringify({ tags })
 	});
 	if (!tagRes.ok) throw new Error("Tag save failed");
 
@@ -88,7 +76,7 @@ export const saveTagAndCategory = async (
 		const catRes = await fetch(`/api/transactions/${txId}/category`, {
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ category }),
+			body: JSON.stringify({ category })
 		});
 		if (!catRes.ok) throw new Error("Category save failed");
 	}

@@ -7,7 +7,11 @@
 	import { onMount } from "svelte";
 	import { fade } from "svelte/transition";
 	import { formatAmountString } from "$lib/utils/formatting";
-	import { incomeCategories, expenseCategories } from "$lib/category-tag-dictionary";
+	import {
+		INCOME_CATEGORIES,
+		EXPENSE_CATEGORIES,
+		formatCategoryLabel
+	} from "$lib/category-tag-dictionary";
 	import { createQueue } from "./categorizationQueue.svelte";
 
 	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
@@ -17,7 +21,7 @@
 	let selected_category: string = $state("");
 
 	let isIncome = $derived(queue.items.length > 0 && queue.items[0].amount > 0);
-	let availableCategories = $derived(isIncome ? incomeCategories : expenseCategories);
+	let availableCategories = $derived(isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
 
 	let totalProcessed = $derived(queue.done);
 	let autoCategorized = $derived(queue.total_auto_categorized);
@@ -52,8 +56,8 @@
 	{/snippet}
 	{#snippet body()}
 		<p class="text-muted-foreground pb-4">
-			The model is now categorizing and tagging your transactions. For every transaction where it is
-			unsure, you will be aksed to review it.
+			The model now tries to categorize and tag your transactions. For every unsure transaction, you
+			will be aksed to review it.
 		</p>
 		<div class="space-y-3" in:fade>
 			<div class="flex justify-between items-end text-sm">
@@ -140,7 +144,7 @@
 								>
 									<option value="" disabled>Select a category...</option>
 									{#each availableCategories as category}
-										<option value={category}>{category}</option>
+										<option value={category}>{formatCategoryLabel(category)}</option>
 									{/each}
 								</select>
 							</div>
@@ -150,7 +154,7 @@
 							</div>
 						</div>
 
-						<div class="flex gap-4 justify-end">
+						<div class="flex gap-4 justify-end pb-24">
 							<Button variant="outline" onclick={handleSkip}>Skip</Button>
 							<Button disabled={!selected_category} onclick={handleSave}>Save & Continue</Button>
 						</div>

@@ -6,11 +6,9 @@ export function transformToMonthWaterfall(transactions: any[]) {
 	for (const tx of transactions) {
 		const category = tx.category || "Uncategorized";
 		if (tx.amount > 0) {
-			incomeByCategory[category] =
-				(incomeByCategory[category] || 0) + tx.amount;
+			incomeByCategory[category] = (incomeByCategory[category] || 0) + tx.amount;
 		} else {
-			expenseByCategory[category] =
-				(expenseByCategory[category] || 0) + tx.amount;
+			expenseByCategory[category] = (expenseByCategory[category] || 0) + tx.amount;
 		}
 	}
 
