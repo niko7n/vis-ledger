@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Tag from "./Tag.svelte";
-	import Button from "$lib/components/ui/button/button.svelte";
-	import { HugeiconsIcon } from "@hugeicons/svelte";
-	import { Cancel01Icon } from "@hugeicons/core-free-icons";
+	import Tag from './Tag.svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import { Cancel01Icon } from '@hugeicons/core-free-icons';
 
 	interface Props {
 		tags?: string[];
@@ -12,7 +12,7 @@
 
 	let { tags = $bindable([]), editable = false, multiline = true }: Props = $props();
 
-	let newTagValue = $state("");
+	let newTagValue = $state('');
 
 	const removeTag = (tagToRemove: string) => {
 		tags = tags.filter((t) => t !== tagToRemove);
@@ -22,7 +22,7 @@
 		const trimmed = newTagValue.trim().toLowerCase();
 		if (trimmed && !tags.includes(trimmed)) {
 			tags = [...tags, trimmed];
-			newTagValue = "";
+			newTagValue = '';
 		}
 	};
 </script>
@@ -59,7 +59,7 @@
 			type="text"
 			placeholder="Add a new tag"
 			bind:value={newTagValue}
-			onkeydown={(e) => e.key === "Enter" && addTag()}
+			onkeydown={(e) => e.key === 'Enter' && addTag()}
 			required
 			class="w-full rounded-base border bg-popover cursor-pointer"
 		/>

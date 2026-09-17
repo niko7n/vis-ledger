@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
-	import Button from "../button/button.svelte";
-	import { HugeiconsIcon } from "@hugeicons/svelte";
-	import { Cancel01Icon } from "@hugeicons/core-free-icons";
-	import type { Snippet } from "svelte";
+	import { cn } from '$lib/utils.js';
+	import Button from '../button/button.svelte';
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import { Cancel01Icon } from '@hugeicons/core-free-icons';
+	import type { Snippet } from 'svelte';
 
 	let {
 		open = $bindable(false),
@@ -11,7 +11,7 @@
 		header,
 		body,
 		footer,
-		class: className = ""
+		class: className = ''
 	}: {
 		open?: boolean;
 		trigger?: Snippet;
@@ -36,7 +36,7 @@
 {#if open}
 	<div
 		class={cn(
-			"fixed inset-0 z-99 flex h-dvh w-full flex-col overflow-hidden bg-background animate-in fade-in slide-in-from-bottom-4 duration-200",
+			'fixed inset-0 z-99 flex h-dvh w-full flex-col overflow-hidden bg-background animate-in fade-in slide-in-from-bottom-4 duration-200',
 			className
 		)}
 	>

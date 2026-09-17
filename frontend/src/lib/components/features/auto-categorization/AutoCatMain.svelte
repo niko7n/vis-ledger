@@ -1,24 +1,24 @@
 <script lang="ts">
-	import FullPageLayover from "$lib/components/ui/layover/FullPageLayover.svelte";
-	import Button from "$lib/components/ui/button/button.svelte";
-	import Spinner from "$lib/components/ui/spinner/spinner.svelte";
-	import TagList from "../tags/TagList.svelte";
-	import Card from "$lib/components/ui/card/Card.svelte";
-	import { onMount } from "svelte";
-	import { fade } from "svelte/transition";
-	import { formatAmountString } from "$lib/utils/formatting";
+	import FullPageLayover from '$lib/components/ui/layover/FullPageLayover.svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
+	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+	import TagList from '../tags/TagList.svelte';
+	import Card from '$lib/components/ui/card/Card.svelte';
+	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
+	import { formatAmountString } from '$lib/utils/formatting';
 	import {
 		INCOME_CATEGORIES,
 		EXPENSE_CATEGORIES,
 		formatCategoryLabel
-	} from "$lib/category-tag-dictionary";
-	import { createQueue } from "./categorizationQueue.svelte";
+	} from '$lib/category-tag-dictionary';
+	import { createQueue } from './categorizationQueue.svelte';
 
 	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
 	const queue = createQueue();
 
 	let selected_tags: string[] = $state([]);
-	let selected_category: string = $state("");
+	let selected_category: string = $state('');
 
 	let isIncome = $derived(queue.items.length > 0 && queue.items[0].amount > 0);
 	let availableCategories = $derived(isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
@@ -94,14 +94,14 @@
 
 			<!-- Dynamic Content Area -->
 			<div class="relative flex-1 mt-5">
-				{#if queue.status === "analyzing"}
+				{#if queue.status === 'analyzing'}
 					<div class="flex flex-row fade-in">
 						<Spinner class="mt-1 mr-2 text-muted-foreground" />
 						<p class="text-muted-foreground text-md">Working on transactions...</p>
 					</div>
 				{/if}
 
-				{#if queue.status === "reviewing" && queue.items.length > 0}
+				{#if queue.status === 'reviewing' && queue.items.length > 0}
 					<div
 						class="absolute inset-0 space-y-8 bg-background"
 						in:fade={{ delay: 200, duration: 300 }}
@@ -161,7 +161,7 @@
 					</div>
 				{/if}
 
-				{#if queue.status === "error"}
+				{#if queue.status === 'error'}
 					<div class="flex flex-row fade-in">
 						<p class="text-destructive text-md">Failed to save the category.</p>
 					</div>

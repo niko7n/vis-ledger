@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { HugeiconsIcon } from "@hugeicons/svelte";
-	import TransactionItem from "./TransactionItem.svelte";
-	import { InformationCircleIcon } from "@hugeicons/core-free-icons";
-	import Card from "$lib/components/ui/card/Card.svelte";
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import TransactionItem from './TransactionItem.svelte';
+	import { InformationCircleIcon } from '@hugeicons/core-free-icons';
+	import Card from '$lib/components/ui/card/Card.svelte';
 
 	interface Props {
 		transactions: Transaction[];

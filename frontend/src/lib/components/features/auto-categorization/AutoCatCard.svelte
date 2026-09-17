@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Card from "$lib/components/ui/card/Card.svelte";
-	import Button from "$lib/components/ui/button/button.svelte";
-	import { HugeiconsIcon } from "@hugeicons/svelte";
-	import { WandSparkles } from "@hugeicons/core-free-icons";
+	import Card from '$lib/components/ui/card/Card.svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import { WandSparkles } from '@hugeicons/core-free-icons';
 
 	let { missing, onOpen }: { missing: number; onOpen: () => void } = $props();
 </script>

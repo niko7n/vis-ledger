@@ -6,86 +6,86 @@ export interface Rule {
 
 export const INCOME_RULES: Rule[] = [
 	{
-		category: "InvestmentIncome",
-		tags: ["depo"],
-		keywords: ["dkb ag"]
+		category: 'InvestmentIncome',
+		tags: ['depo'],
+		keywords: ['dkb ag']
 	}
 ];
 
 export const EXPENSE_RULES: Rule[] = [
 	{
-		category: "Food",
-		tags: ["groceries", "supermarket"],
-		keywords: ["lidl", "edeka", "rewe", "tegut", "aldi", "biomarkt", "kaufland"]
+		category: 'Food',
+		tags: ['groceries', 'supermarket'],
+		keywords: ['lidl', 'edeka', 'rewe', 'tegut', 'aldi', 'biomarkt', 'kaufland']
 	},
 	{
-		category: "Food",
-		tags: ["fast food"],
-		keywords: ["imbiss"]
+		category: 'Food',
+		tags: ['fast food'],
+		keywords: ['imbiss']
 	},
 	{
-		category: "Housing",
-		tags: ["rent"],
-		keywords: ["miete"]
+		category: 'Housing',
+		tags: ['rent'],
+		keywords: ['miete']
 	},
 	{
-		category: "Household",
-		tags: ["toiletries"],
-		keywords: ["dm", "mueller"]
+		category: 'Household',
+		tags: ['toiletries'],
+		keywords: ['dm', 'mueller']
 	},
 	{
-		category: "Transportation",
-		tags: ["train"],
-		keywords: ["db", "deutsche bahn"]
+		category: 'Transportation',
+		tags: ['train'],
+		keywords: ['db', 'deutsche bahn']
 	},
 	{
-		category: "Health",
-		tags: ["pharmacy"],
-		keywords: ["apotheke"]
+		category: 'Health',
+		tags: ['pharmacy'],
+		keywords: ['apotheke']
 	}
 ];
 
 export const EXPENSE_CATEGORIES = [
-	"Housing",
-	"Utilities",
-	"Food",
-	"Transportation",
-	"Health",
-	"Entertainment",
-	"Household",
-	"Savings",
-	"OtherExpense"
+	'Housing',
+	'Utilities',
+	'Food',
+	'Transportation',
+	'Health',
+	'Entertainment',
+	'Household',
+	'Savings',
+	'OtherExpense'
 ];
 
 export const INCOME_CATEGORIES = [
-	"PrimaryEmployment",
-	"SecondaryFreelance",
-	"InvestmentIncome",
-	"Government",
-	"Gifts",
-	"OtherIncome"
+	'PrimaryEmployment',
+	'SecondaryFreelance',
+	'InvestmentIncome',
+	'Government',
+	'Gifts',
+	'OtherIncome'
 ];
 
 export const CATEGORY_COLORS: Record<string, string> = {
-	Housing: "#6366F1",
-	Utilities: "#3B82F6",
-	Food: "#14B8A6",
-	Transportation: "#EAB308",
-	Health: "#F97316",
-	Entertainment: "#A855F7",
-	Household: "#EC4899",
-	Savings: "#22C55E",
-	OtherExpense: "#64748B"
+	Housing: '#6366F1',
+	Utilities: '#3B82F6',
+	Food: '#14B8A6',
+	Transportation: '#EAB308',
+	Health: '#F97316',
+	Entertainment: '#A855F7',
+	Household: '#EC4899',
+	Savings: '#22C55E',
+	OtherExpense: '#64748B'
 };
 
 export const PLOT_CATEGORY_DOMAIN = Object.keys(CATEGORY_COLORS);
 export const PLOT_CATEGORY_RANGE = Object.values(CATEGORY_COLORS);
 
 export const getCategoryColor = (category: string): string => {
-	return CATEGORY_COLORS[category] || CATEGORY_COLORS["OtherExpense"];
+	return CATEGORY_COLORS[category] || CATEGORY_COLORS['OtherExpense'];
 };
 
 export const formatCategoryLabel = (category: string): string => {
-	if (!category) return "";
-	return category.replace(/([A-Z])/g, " $1").trim();
+	if (!category) return '';
+	return category.replace(/([A-Z])/g, ' $1').trim();
 };

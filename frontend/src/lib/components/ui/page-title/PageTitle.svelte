@@ -1,7 +1,7 @@
 <script lang="ts">
-  let { children } = $props();
+	let { children } = $props();
 </script>
 
 <h1>
-  {@render children()}
+	{@render children()}
 </h1>

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { HugeiconsIcon } from "@hugeicons/svelte";
-	import { Folder01Icon } from "@hugeicons/core-free-icons";
-	import { getCategoryColor, formatCategoryLabel } from "$lib/category-tag-dictionary";
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import { Folder01Icon } from '@hugeicons/core-free-icons';
+	import { getCategoryColor, formatCategoryLabel } from '$lib/category-tag-dictionary';
 
 	interface Props {
 		category?: string;

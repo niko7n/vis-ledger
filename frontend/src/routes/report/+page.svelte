@@ -1,6 +1,6 @@
 <script>
-	import Button from "$lib/components/ui/button/button.svelte";
-	import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
+	import Button from '$lib/components/ui/button/button.svelte';
+	import PageTitle from '$lib/components/ui/page-title/PageTitle.svelte';
 </script>
 
 <PageTitle>Report</PageTitle>

@@ -1,4 +1,4 @@
-import type { TransactionCategoryStackedBarDatum } from "$lib/types/Visualizations";
+import type { TransactionCategoryStackedBarDatum } from '$lib/types/Visualizations';
 
 export function transformTransactionCategoryStackedBar(
 	data: Transaction[],
@@ -6,8 +6,8 @@ export function transformTransactionCategoryStackedBar(
 ): TransactionCategoryStackedBarDatum[] {
 	if (!data || data.length === 0) return [];
 
-	const oldestDate = new Date(data[0].booking_date.split("T")[0]);
-	const newestDate = new Date(data[data.length - 1].booking_date.split("T")[0]);
+	const oldestDate = new Date(data[0].booking_date.split('T')[0]);
+	const newestDate = new Date(data[data.length - 1].booking_date.split('T')[0]);
 
 	const ONE_DAY_MS = 1000 * 60 * 60 * 24;
 	const timeSpand = Math.abs(oldestDate.getTime() - newestDate.getTime());
@@ -23,21 +23,21 @@ export function transformTransactionCategoryStackedBar(
 		let dateString: string;
 		let timeLabel: string;
 		if (spanInDays <= 35) {
-			dateString = tx.booking_date.split("T")[0];
-			timeLabel = new Date(dateString).toLocaleString("default", {
-				month: "short",
-				day: "numeric"
+			dateString = tx.booking_date.split('T')[0];
+			timeLabel = new Date(dateString).toLocaleString('default', {
+				month: 'short',
+				day: 'numeric'
 			});
 		} else {
-			const parts = tx.booking_date.split("-");
+			const parts = tx.booking_date.split('-');
 			dateString = `${parts[0]}-${parts[1]}-01`;
-			timeLabel = new Date(dateString).toLocaleString("default", {
-				month: "short",
-				year: "numeric"
+			timeLabel = new Date(dateString).toLocaleString('default', {
+				month: 'short',
+				year: 'numeric'
 			});
 		}
 
-		const category = tx.category || "Uncategorized";
+		const category = tx.category || 'Uncategorized';
 
 		uniqueDates.add(dateString);
 		const compositeKey = `${dateString}_${category}`;

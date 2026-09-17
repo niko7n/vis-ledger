@@ -1,9 +1,9 @@
 <script lang="ts">
-	import "./layout.css";
-	import favicon from "$lib/assets/favicon.svg";
-	import { ModeWatcher } from "mode-watcher";
-	import Navbar from "$lib/components/ui/navbar/Navbar.svelte";
-	import Topbar from "$lib/components/ui/topbar/Topbar.svelte";
+	import './layout.css';
+	import favicon from '$lib/assets/favicon.svg';
+	import { ModeWatcher } from 'mode-watcher';
+	import Navbar from '$lib/components/ui/navbar/Navbar.svelte';
+	import Topbar from '$lib/components/ui/topbar/Topbar.svelte';
 
 	let { children } = $props();
 	let mainScrollY = $state(0);

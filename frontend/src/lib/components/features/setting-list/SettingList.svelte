@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Card from "$lib/components/ui/card/Card.svelte";
+	import Card from '$lib/components/ui/card/Card.svelte';
 
-  let { children } = $props();
+	let { children } = $props();
 </script>
 
 <Card>
-  <ul class="flex flex-col">
-    {@render children()}
-  </ul>
+	<ul class="flex flex-col">
+		{@render children()}
+	</ul>
 </Card>

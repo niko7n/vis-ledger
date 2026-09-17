@@ -1,20 +1,20 @@
-import { EXPENSE_RULES, INCOME_RULES } from "$lib/category-tag-dictionary";
+import { EXPENSE_RULES, INCOME_RULES } from '$lib/category-tag-dictionary';
 
 const AUTO_TAG_THRESHOLD = 0.05;
 const UNCERTAIN_THRESHOLD = 0.3;
 
 // Check the rules file for quick categorization
 const getRuleMatches = (payee: string | null, purpose: string | null, expense: boolean) => {
-	const combinedText = `${payee || ""} ${purpose || ""}`.toLocaleLowerCase();
+	const combinedText = `${payee || ''} ${purpose || ''}`.toLocaleLowerCase();
 	const foundTags = new Set<string>();
-	let foundCategory = "";
+	let foundCategory = '';
 
 	let rules;
 	expense ? (rules = EXPENSE_RULES) : (rules = INCOME_RULES);
 
 	for (const rule of rules) {
 		for (const keyword of rule.keywords) {
-			const regex = new RegExp(`\\b${keyword}\\b`, "i");
+			const regex = new RegExp(`\\b${keyword}\\b`, 'i');
 			if (regex.test(combinedText)) {
 				rule.tags?.forEach((item) => foundTags.add(item));
 				if (rule.category && !foundCategory) foundCategory = rule.category;
@@ -35,7 +35,7 @@ export const evaluateTransaction = async (tx: Transaction) => {
 
 	const auto_tags: string[] = [];
 	const review_tags: string[] = [];
-	let best_category: string = "";
+	let best_category: string = '';
 
 	// eval tag api suggestions
 	for (const suggestion of suggested_tags) {
@@ -65,19 +65,19 @@ export const evaluateTransaction = async (tx: Transaction) => {
 export const saveTagAndCategory = async (txId: number, tags: string[], category: string) => {
 	// Save Tags
 	const tagRes = await fetch(`/api/transactions/${txId}/tags`, {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
+		method: 'PUT',
+		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ tags })
 	});
-	if (!tagRes.ok) throw new Error("Tag save failed");
+	if (!tagRes.ok) throw new Error('Tag save failed');
 
 	// Save Category
 	if (category) {
 		const catRes = await fetch(`/api/transactions/${txId}/category`, {
-			method: "PUT",
-			headers: { "Content-Type": "application/json" },
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ category })
 		});
-		if (!catRes.ok) throw new Error("Category save failed");
+		if (!catRes.ok) throw new Error('Category save failed');
 	}
 };

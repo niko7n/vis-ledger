@@ -1,12 +1,12 @@
 <script lang="ts">
-	import TransactionList from "$lib/components/features/transactions/TransactionList.svelte";
-	import TransactionFilter from "$lib/components/features/transactions/TransactionFilter.svelte";
-	import { untrack } from "svelte";
-	import { page } from "$app/state";
-	import { goto } from "$app/navigation";
-	import Button from "$lib/components/ui/button/button.svelte";
-	import PageTitle from "$lib/components/ui/page-title/PageTitle.svelte";
-	import AutoCatWrapper from "$lib/components/features/auto-categorization/AutoCatWrapper.svelte";
+	import TransactionList from '$lib/components/features/transactions/TransactionList.svelte';
+	import TransactionFilter from '$lib/components/features/transactions/TransactionFilter.svelte';
+	import { untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import Button from '$lib/components/ui/button/button.svelte';
+	import PageTitle from '$lib/components/ui/page-title/PageTitle.svelte';
+	import AutoCatWrapper from '$lib/components/features/auto-categorization/AutoCatWrapper.svelte';
 
 	let { data } = $props<{
 		data: { transactions: Transaction[]; nextCursor: string | null };
@@ -17,7 +17,7 @@
 	$effect(() => {
 		if (!data.transactions) return;
 
-		const isFirstPage = !page.url.searchParams.has("cursor");
+		const isFirstPage = !page.url.searchParams.has('cursor');
 
 		if (isFirstPage) {
 			// Reset the list when filters change or the user is on page 1
@@ -40,7 +40,7 @@
 		if (!data.nextCursor) return;
 
 		const query = new URLSearchParams(page.url.searchParams);
-		query.set("cursor", data.nextCursor);
+		query.set('cursor', data.nextCursor);
 
 		goto(`?${query.toString()}`, {
 			replaceState: true,

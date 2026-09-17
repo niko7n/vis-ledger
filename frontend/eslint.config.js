@@ -1,45 +1,45 @@
-import eslint from "@eslint/js";
-import svelte from "eslint-plugin-svelte";
-import tseslint from "typescript-eslint";
+import eslint from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-	{ ignores: [".svelte-kit/", "build/", "dist/", "node_modules/"] },
+	{ ignores: ['.svelte-kit/', 'build/', 'dist/', 'node_modules/'] },
 
 	eslint.configs.recommended,
 	...tseslint.configs.recommended,
-	...svelte.configs["flat/recommended"],
+	...svelte.configs['flat/recommended'],
 
 	{
 		languageOptions: {
 			parserOptions: {
 				projectService: true,
 				tsconfigRootDir: import.meta.dirname,
-				extraFileExtensions: [".svelte"],
-			},
-		},
+				extraFileExtensions: ['.svelte']
+			}
+		}
 	},
 
 	{
-		files: ["**/*.svelte"],
+		files: ['**/*.svelte'],
 		languageOptions: {
 			parserOptions: {
-				parser: tseslint.parser,
-			},
-		},
+				parser: tseslint.parser
+			}
+		}
 	},
 
 	// 4. Your custom rules
 	{
-		files: ["**/*.ts", "**/*.js", "**/*.svelte"],
+		files: ['**/*.ts', '**/*.js', '**/*.svelte'],
 		rules: {
-			"func-style": ["error", "expression"],
-			"@typescript-eslint/naming-convention": [
-				"error",
+			'func-style': ['error', 'expression'],
+			'@typescript-eslint/naming-convention': [
+				'error',
 				{
-					selector: "variableLike",
-					format: ["camelCase", "UPPER_CASE"],
-				},
-			],
-		},
-	},
+					selector: 'variableLike',
+					format: ['camelCase', 'UPPER_CASE']
+				}
+			]
+		}
+	}
 );

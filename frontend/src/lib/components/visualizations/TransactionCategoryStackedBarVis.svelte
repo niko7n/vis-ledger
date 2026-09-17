@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { TransactionCategoryStackedBarDatum } from "$lib/types/Visualizations";
-	import { Plot, BarY } from "svelteplot";
-	import Card from "../ui/card/Card.svelte";
+	import type { TransactionCategoryStackedBarDatum } from '$lib/types/Visualizations';
+	import { Plot, BarY } from 'svelteplot';
+	import Card from '../ui/card/Card.svelte';
 	import {
 		PLOT_CATEGORY_DOMAIN,
 		PLOT_CATEGORY_RANGE,
 		formatCategoryLabel
-	} from "$lib/category-tag-dictionary";
+	} from '$lib/category-tag-dictionary';
 
 	let { data = [] }: { data: TransactionCategoryStackedBarDatum[] } = $props();
 
@@ -15,8 +15,8 @@
 
 <div class="w-full overflow-x-auto overflow-y-hidden">
 	<Plot
-		x={{ type: "band", grid: true, tickRotate: -45 }}
-		y={{ axis: "left", grid: true }}
+		x={{ type: 'band', grid: true, tickRotate: -45 }}
+		y={{ axis: 'left', grid: true }}
 		color={{
 			legend: true,
 			domain: PLOT_CATEGORY_DOMAIN,
@@ -26,7 +26,7 @@
 		<BarY
 			{data}
 			x="timeLabel"
-			sort={{ x: "date" }}
+			sort={{ x: 'date' }}
 			y={(d) => Math.abs(d.amount / 100)}
 			fill="category"
 			title={(d) => `${d.category}: €${Math.abs(d.amount / 100).toFixed(2)}`}

@@ -1,18 +1,18 @@
-import { env } from "$env/dynamic/private";
-import { error } from "@sveltejs/kit";
+import { env } from '$env/dynamic/private';
+import { error } from '@sveltejs/kit';
 
 export async function fetchTransactions(
 	fetch: any,
 	url: URL,
 	locals: App.Locals,
-	fetchAll: boolean = false,
+	fetchAll: boolean = false
 ) {
-	const from = url.searchParams.get("from") || "";
-	const to = url.searchParams.get("to") || "";
-	let cursor = url.searchParams.get("cursor") || "";
+	const from = url.searchParams.get('from') || '';
+	const to = url.searchParams.get('to') || '';
+	let cursor = url.searchParams.get('cursor') || '';
 	const dbName = locals.dbName;
 
-	const baseUrl = env.BACKEND_INTERNAL_URL || "http://localhost:3000";
+	const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
 
 	const allTxs = [];
 	let nextCursor = null;
@@ -25,7 +25,7 @@ export async function fetchTransactions(
 
 			if (!response.ok) {
 				console.error(`Backend error: ${response.status} at ${apiURL}`);
-				throw error(response.status, "Backend request failed");
+				throw error(response.status, 'Backend request failed');
 			}
 
 			const result = await response.json();
@@ -42,6 +42,6 @@ export async function fetchTransactions(
 		return { transactions: allTxs, nextCursor: nextCursor };
 	} catch (err) {
 		console.error(`Fetching transactions failed`);
-		throw error(500, "Internal Server Error");
+		throw error(500, 'Internal Server Error');
 	}
 }

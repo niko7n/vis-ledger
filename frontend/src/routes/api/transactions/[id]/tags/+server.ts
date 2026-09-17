@@ -1,35 +1,30 @@
-import { env } from "$env/dynamic/private";
-import { error, json } from "@sveltejs/kit";
-import type { RequestHandler } from "@sveltejs/kit";
+import { env } from '$env/dynamic/private';
+import { error, json } from '@sveltejs/kit';
+import type { RequestHandler } from '@sveltejs/kit';
 
-export const PUT: RequestHandler = async ({
-    request,
-    params,
-    locals,
-    fetch,
-}) => {
-    const dbName = locals.dbName;
-    const baseUrl = env.BACKEND_INTERNAL_URL || "http://localhost:3000";
+export const PUT: RequestHandler = async ({ request, params, locals, fetch }) => {
+	const dbName = locals.dbName;
+	const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
 
-    const apiURL = `${baseUrl}/api/${dbName}/transactions/${params.id}/tags`;
+	const apiURL = `${baseUrl}/api/${dbName}/transactions/${params.id}/tags`;
 
-    try {
-        const body = await request.json();
-        const response = await fetch(apiURL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-        });
+	try {
+		const body = await request.json();
+		const response = await fetch(apiURL, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(body)
+		});
 
-        if (!response.ok) {
-            console.error(`Backend Error: ${response.status} at ${apiURL}`);
-            throw error(response.status, "Backend request failed.");
-        }
+		if (!response.ok) {
+			console.error(`Backend Error: ${response.status} at ${apiURL}`);
+			throw error(response.status, 'Backend request failed.');
+		}
 
-        const result = await response.json();
-        return json(result);
-    } catch (err) {
-        console.error(`Updating transaction tags failed`);
-        throw error(500, "Internal server error");
-    }
+		const result = await response.json();
+		return json(result);
+	} catch (err) {
+		console.error(`Updating transaction tags failed`);
+		throw error(500, 'Internal server error');
+	}
 };

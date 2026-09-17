@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Plot, Cell } from "svelteplot";
-	import type { CalHeatmapDatum } from "$lib/types/Visualizations";
-	import Card from "../ui/card/Card.svelte";
-	import { formatAmountString } from "$lib/utils/formatting";
+	import { Plot, Cell } from 'svelteplot';
+	import type { CalHeatmapDatum } from '$lib/types/Visualizations';
+	import Card from '../ui/card/Card.svelte';
+	import { formatAmountString } from '$lib/utils/formatting';
 
 	let { data = [] }: { data: CalHeatmapDatum[] } = $props();
 
@@ -11,7 +11,7 @@
 	// Find color scheme
 	let colorVariant = $derived.by(() => {
 		const firstNonZero = data.find((d) => d.amount !== 0);
-		return firstNonZero && firstNonZero.amount > 0 ? "Greens" : "Reds";
+		return firstNonZero && firstNonZero.amount > 0 ? 'Greens' : 'Reds';
 	});
 
 	let weekDomain = $derived.by(() => {
@@ -45,7 +45,7 @@
 	// Print short month name for y-axis
 	const formatMonth = (weekOffset: any) => {
 		const datum = data.find((d) => d.weekOffset === weekOffset);
-		return datum ? datum.date.toLocaleString("default", { month: "short" }) : "";
+		return datum ? datum.date.toLocaleString('default', { month: 'short' }) : '';
 	};
 
 	const handleCellClick = (event: Event, datum: CalHeatmapDatum) => {
@@ -65,21 +65,21 @@
 			width={800}
 			height={130}
 			x={{
-				type: "band",
-				axis: "top",
+				type: 'band',
+				axis: 'top',
 				domain: weekDomain,
 				ticks: monthTicks,
 				tickFormat: formatMonth
 			}}
 			y={{
-				type: "band",
-				axis: "left",
+				type: 'band',
+				axis: 'left',
 				domain: [0, 1, 2, 3, 4, 5, 6],
-				tickFormat: (d: any) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d as number]
+				tickFormat: (d: any) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d as number]
 			}}
 			color={{
 				scheme: colorVariant,
-				type: "threshold",
+				type: 'threshold',
 				domain: [30, 60, 200, 1000],
 				legend: true
 			}}
@@ -90,7 +90,7 @@
 				y={(d) => d.dayOfWeek}
 				fill={(d) => Math.abs(d.amount / 100)}
 				stroke={(d) =>
-					selectedData?.date.getTime() === d.date.getTime() ? "var(--primary)" : "transparent"}
+					selectedData?.date.getTime() === d.date.getTime() ? 'var(--primary)' : 'transparent'}
 				strokeWidth={(d) => (selectedData?.date.getTime() === d.date.getTime() ? 5 : 0)}
 				inset={0.2}
 				onclick={handleCellClick}
@@ -105,7 +105,7 @@
 			{selectedData.date.toLocaleDateString()}
 		</p>
 		<p>
-			{selectedData.amount > 0 ? "Income" : "Expense"}:
+			{selectedData.amount > 0 ? 'Income' : 'Expense'}:
 			{formatAmountString(Math.abs(selectedData.amount))}
 		</p>
 	</Card>

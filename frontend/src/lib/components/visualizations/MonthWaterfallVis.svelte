@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plot, BarY } from "svelteplot";
+	import { Plot, BarY } from 'svelteplot';
 
 	let { data = [] }: { data: any[] } = $props();
 
@@ -9,7 +9,7 @@
 
 			// Fallback to d.value if d.change is undefined.
 			const rawAmount = (d.change ?? d.value) / 100;
-			const step = d.type === "income" ? Math.abs(rawAmount) : -Math.abs(rawAmount);
+			const step = d.type === 'income' ? Math.abs(rawAmount) : -Math.abs(rawAmount);
 
 			acc.push({
 				...d,
@@ -23,7 +23,7 @@
 
 <Plot
 	x={{
-		tickFormat: (d) => waterfallData[Number(d)]?.tag ?? "",
+		tickFormat: (d) => waterfallData[Number(d)]?.tag ?? '',
 		label: false,
 		tickRotate: -45
 	}}
@@ -35,6 +35,6 @@
 		x={(d, i) => i}
 		y1="y1"
 		y2="y2"
-		fill={(d) => (d.type === "income" ? "var(--positive)" : "var(--negative)")}
+		fill={(d) => (d.type === 'income' ? 'var(--positive)' : 'var(--negative)')}
 	/>
 </Plot>

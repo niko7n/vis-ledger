@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onMount } from "svelte";
-	import AutoCatCard from "$lib/components/features/auto-categorization/AutoCatCard.svelte";
-	import AutoCatMain from "./AutoCatMain.svelte";
+	import { onMount } from 'svelte';
+	import AutoCatCard from '$lib/components/features/auto-categorization/AutoCatCard.svelte';
+	import AutoCatMain from './AutoCatMain.svelte';
 
 	let unCategorized: number = $state(0);
 	let needCategorization = $derived(unCategorized !== null && unCategorized > 0);
@@ -13,7 +13,7 @@
 			const data = await response.json();
 			unCategorized = data.data.length;
 		} catch (err) {
-			console.error("Failed to fetch untagged count", err);
+			console.error('Failed to fetch untagged count', err);
 			unCategorized = 0;
 		}
 	});
