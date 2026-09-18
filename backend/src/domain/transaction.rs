@@ -1,6 +1,5 @@
-use serde::{Deserialize, Serialize};
-use sqlx::types::Json;
-use sqlx::{FromRow, Type};
+use serde::{Deserialize, Serialize, Serializer};
+use sqlx::{FromRow, Type, types::Json};
 use std::fmt;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
@@ -63,6 +62,29 @@ pub struct DomainTransaction {
     pub embedding_status: Option<String>,
 }
 
+/// Simplified transaction used for the report generation to reduce token usage
+#[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
+pub struct ReportTransaction {
+    pub booking_date: chrono::NaiveDate,
+    pub payee: String,
+    pub payer: String,
+    #[serde(serialize_with = "serialize_euro_amount")]
+    pub amount: f64,
+    #[serde(serialize_with = "serialize_tags_csv")]
+    pub tags: Option<Json<Vec<String>>>,
+    pub category: Option<TxnCategory>,
+}
+
+// TODO: Add aggregated Information
+// Aggregated information used for the report generation flow
+// #[derive(Deserialize, Serialize, Debug)]
+// pub struct ReportAggregates {
+//     pub total_spend_euros: f64,
+//     pub total_income_euros: f64,
+//     pub spend_by_category_euros: BTreeMap<String, f64>,
+//     pub income_by_category_euros: BTreeMap<String, f64>,
+// }
+
 /// Transaction model specific for the embedding phase
 #[derive(sqlx::FromRow)]
 pub struct EmbeddingTransaction {
@@ -89,5 +111,37 @@ impl TxnCategory {
 
     pub fn is_expense(&self) -> bool {
         (*self as i32) < 50
+    }
+}
+
+// impl ReportAggregates {
+// }
+
+fn serialize_euro_amount<S>(amount_euro: &f64, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+{
+    serializer.serialize_str(&format!("{:.2}", amount_euro))
+}
+
+fn serialize_tags_csv<S>(tags: &Option<Json<Vec<String>>>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: Serializer,
+{
+    match tags {
+        Some(Json(list)) if !list.is_empty() => serializer.serialize_str(&list.join(";")),
+        _ => serializer.serialize_str(""),
+    }
+}
+
+impl ReportTransaction {
+    pub fn into_csv_string(transactions: &[Self]) -> Result<String, Box<dyn std::error::Error>> {
+        let mut wtr = csv::WriterBuilder::new()
+            .has_headers(true)
+            .from_writer(vec![]);
+        for txn in transactions {
+            wtr.serialize(txn)?;
+        }
+        Ok(String::from_utf8(wtr.into_inner()?)?)
     }
 }
