@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AutoCatCard from '$lib/components/features/auto-categorization/AutoCatCard.svelte';
-	import AutoCatMain from './AutoCatMain.svelte';
+	import AutoCatBody from './AutoCatBody.svelte';
 
 	let unCategorized: number = $state(0);
 	let needCategorization = $derived(unCategorized !== null && unCategorized > 0);
@@ -22,6 +22,6 @@
 {#if needCategorization}
 	<div class="mb-5">
 		<AutoCatCard missing={unCategorized} onOpen={() => (layoverOpen = true)} />
-		<AutoCatMain bind:isLayoverOpen={layoverOpen} pendingCount={unCategorized} />
+		<AutoCatBody bind:isLayoverOpen={layoverOpen} pendingCount={unCategorized} />
 	</div>
 {/if}

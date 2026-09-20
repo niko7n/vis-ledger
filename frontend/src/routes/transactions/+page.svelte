@@ -1,6 +1,6 @@
 <script lang="ts">
 	import TransactionList from '$lib/components/features/transactions/TransactionList.svelte';
-	import TransactionFilter from '$lib/components/features/transactions/TransactionFilter.svelte';
+	import DateRangeSelector from '$lib/components/ui/date-range/DateRangeSelector.svelte';
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -13,6 +13,8 @@
 	}>();
 
 	let allTxns = $state<Transaction[]>([]);
+	let startDate = $state('');
+	let endDate = $state('');
 
 	$effect(() => {
 		if (!data.transactions) return;
@@ -36,6 +38,27 @@
 		}
 	});
 
+	$effect(() => {
+		const currentFrom = page.url.searchParams.get('from') || '';
+		const currentTo = page.url.searchParams.get('to') || '';
+
+		if (startDate !== currentFrom || endDate !== currentTo) {
+			// Copy current params but untrack them so the effect doesn't re-run on URL changes
+			const query = new URLSearchParams(untrack(() => page.url.searchParams));
+
+			if (startDate) query.set('from', startDate);
+			else query.delete('from');
+
+			if (endDate) query.set('to', endDate);
+			else query.delete('to');
+
+			// Reset cursor when filter is changed
+			query.delete('cursor');
+
+			goto(`?${query.toString()}`, { keepFocus: true, noScroll: true, replaceState: true });
+		}
+	});
+
 	const loadMore = () => {
 		if (!data.nextCursor) return;
 
@@ -53,7 +76,8 @@
 <PageTitle>Transactions</PageTitle>
 <AutoCatWrapper />
 
-<TransactionFilter />
+<h3>Filter</h3>
+<DateRangeSelector bind:startDate bind:endDate />
 <TransactionList bind:transactions={allTxns} />
 
 {#if data.nextCursor}
