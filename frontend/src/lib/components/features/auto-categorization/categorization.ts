@@ -30,35 +30,35 @@ export const evaluateTransaction = async (tx: Transaction) => {
 	const res = await fetch(`/api/transactions/${tx.id}/similar-tags`);
 	const data = await res.json();
 
-	const suggested_tags = data.tags || [];
-	const suggested_category = data.category;
+	const suggestedTags = data.tags || [];
+	const suggestedCategory = data.category;
 
-	const auto_tags: string[] = [];
-	const review_tags: string[] = [];
-	let best_category: string = '';
+	const autoTags: string[] = [];
+	const reviewTags: string[] = [];
+	let bestCategory: string = '';
 
 	// eval tag api suggestions
-	for (const suggestion of suggested_tags) {
+	for (const suggestion of suggestedTags) {
 		if (suggestion.distance < AUTO_TAG_THRESHOLD) {
-			auto_tags.push(suggestion.tag);
+			autoTags.push(suggestion.tag);
 		} else if (suggestion.distance < UNCERTAIN_THRESHOLD) {
-			review_tags.push(suggestion.tag);
+			reviewTags.push(suggestion.tag);
 		}
 	}
 
 	// eval if suggested category is closer than threshold
-	if (suggested_category != null && suggested_category.distance < AUTO_TAG_THRESHOLD) {
-		best_category = suggested_category.category;
+	if (suggestedCategory != null && suggestedCategory.distance < AUTO_TAG_THRESHOLD) {
+		bestCategory = suggestedCategory.category;
 	}
 
 	const ruleMatch = getRuleMatches(tx.payee, tx.purpose, tx.amount < 0);
-	auto_tags.push(...ruleMatch.tags);
-	if (!best_category) best_category = ruleMatch.category;
+	autoTags.push(...ruleMatch.tags);
+	if (!bestCategory) bestCategory = ruleMatch.category;
 
 	return {
-		auto_tags: [...new Set(auto_tags)],
-		review_tags: [...new Set(review_tags)],
-		category: best_category
+		auto_tags: [...new Set(autoTags)],
+		review_tags: [...new Set(reviewTags)],
+		category: bestCategory
 	};
 };
 

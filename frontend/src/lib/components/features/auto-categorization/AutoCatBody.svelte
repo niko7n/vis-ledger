@@ -4,7 +4,6 @@
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import TagList from '../tags/TagList.svelte';
 	import Card from '$lib/components/ui/card/Card.svelte';
-	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { formatAmountString } from '$lib/utils/formatting';
 	import {
@@ -17,8 +16,8 @@
 	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
 	const queue = createQueue();
 
-	let selected_tags: string[] = $state([]);
-	let selected_category: string = $state('');
+	let selectedTags: string[] = $state([]);
+	let selectedCategory: string = $state('');
 
 	let isIncome = $derived(queue.items.length > 0 && queue.items[0].amount > 0);
 	let availableCategories = $derived(isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
@@ -36,13 +35,13 @@
 		} | null
 	) => {
 		if (suggestions) {
-			selected_tags = [...new Set([...suggestions.auto_tags, ...suggestions.review_tags])];
-			selected_category = suggestions.category;
+			selectedTags = [...new Set([...suggestions.auto_tags, ...suggestions.review_tags])];
+			selectedCategory = suggestions.category;
 		}
 	};
 
 	const handleStart = async () => handleNext(await queue.start());
-	const handleSave = async () => handleNext(await queue.save(selected_tags, selected_category));
+	const handleSave = async () => handleNext(await queue.save(selectedTags, selectedCategory));
 	const handleSkip = async () => handleNext(await queue.skip());
 
 	$effect(() => {
@@ -141,7 +140,7 @@
 							<div class="pb-4">
 								<h3>Category <span class="text-destructive">*</span></h3>
 								<select
-									bind:value={selected_category}
+									bind:value={selectedCategory}
 									class="w-full rounded-base border border-border bg-popover px-3 py-2 text-sm cursor-pointer"
 								>
 									<option value="" disabled>Select a category...</option>
@@ -152,13 +151,13 @@
 							</div>
 							<div class="pb-4">
 								<h3>Tags</h3>
-								<TagList bind:tags={selected_tags} editable={true} />
+								<TagList bind:tags={selectedTags} editable={true} />
 							</div>
 						</div>
 
 						<div class="flex gap-4 justify-end pb-24">
 							<Button variant="outline" onclick={handleSkip}>Skip</Button>
-							<Button disabled={!selected_category} onclick={handleSave}>Save & Continue</Button>
+							<Button disabled={!selectedCategory} onclick={handleSave}>Save & Continue</Button>
 						</div>
 					</div>
 				{/if}

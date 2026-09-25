@@ -4,29 +4,34 @@ import type { CalHeatmapDatum } from '$lib/types/Visualizations';
 export function transformToCalHeatmap(data: Transaction[], expense: boolean): CalHeatmapDatum[] {
 	if (!data || data.length === 0) return [];
 
-	const dailyTotals = new Map();
-	const startDate = new Date(data[0].booking_date.split('T')[0]);
-	const oneYearAgo = new Date(startDate);
-	oneYearAgo.setDate(startDate.getDate() - 365);
-	oneYearAgo.setHours(0, 0, 0, 0);
+	// filter income/expense
+	const validTxs = data.filter((tx) => (expense ? tx.amount < 0 : tx.amount > 0));
+	if (validTxs.length === 0) return [];
 
-	for (const tx of data) {
-		if (expense ? tx.amount >= 0 : tx.amount <= 0) continue;
-
-		const dateString = tx.booking_date.split('T')[0];
-		const txDate = new Date(dateString);
-
-		if (txDate >= oneYearAgo) {
-			const current = dailyTotals.get(dateString) || 0;
-			dailyTotals.set(dateString, current + tx.amount);
+	// Find actual oldest date
+	let oldestDateStr = validTxs[0].booking_date;
+	for (const tx of validTxs) {
+		if (tx.booking_date < oldestDateStr) {
+			oldestDateStr = tx.booking_date;
 		}
+	}
+
+	const startDate = new Date(oldestDateStr.split('T')[0]);
+	startDate.setHours(0, 0, 0, 0);
+
+	const dailyTotals = new Map<string, number>();
+
+	for (const tx of validTxs) {
+		const dateString = tx.booking_date.split('T')[0];
+		const current = dailyTotals.get(dateString) || 0;
+		dailyTotals.set(dateString, current + tx.amount);
 	}
 
 	return Array.from(dailyTotals, ([date, amount]) => {
 		const d = new Date(date);
 
 		// Calculate which week column this day belongs to (0 to ~52)
-		const diffTime = d.getTime() - oneYearAgo.getTime();
+		const diffTime = d.getTime() - startDate.getTime();
 		const weekOffset = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
 
 		return {

@@ -15,7 +15,7 @@
 	});
 
 	let weekDomain = $derived.by(() => {
-		const maxWeek = data.reduce((max, d) => Math.max(max, d.weekOffset), 52);
+		const maxWeek = data.length > 0 ? data.reduce((max, d) => Math.max(max, d.weekOffset), 0) : 0;
 		return Array.from({ length: maxWeek + 1 }, (_, i) => i);
 	});
 

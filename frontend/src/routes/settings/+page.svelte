@@ -31,15 +31,9 @@
 			{#snippet children()}
 				<!-- TODO: This needs heavy refactor -->
 				<div class="flex flex-col gap-2">
-					<Button class="text-left p-2 hover:bg-secondary rounded" onclick={() => setMode('light')}
-						>Light</Button
-					>
-					<Button class="text-left p-2 hover:bg-secondary rounded" onclick={() => setMode('dark')}
-						>Dark</Button
-					>
-					<Button class="text-left p-2 hover:bg-secondary rounded" onclick={() => resetMode()}
-						>System Default</Button
-					>
+					<Button onclick={() => setMode('light')}>Light</Button>
+					<Button onclick={() => setMode('dark')}>Dark</Button>
+					<Button onclick={() => resetMode()}>System Default</Button>
 				</div>
 			{/snippet}
 		</SettingListItem>

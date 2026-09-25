@@ -26,7 +26,7 @@ export const EXPENSE_RULES: Rule[] = [
 	{
 		category: 'Food',
 		tags: ['bakery'],
-		keywords: ['bäcker', 'backwerk', 'baecker', 'backer', 'konditorei']
+		keywords: ['bäcker', 'baeckerei', 'backwerk', 'baecker', 'backer', 'konditorei']
 	},
 	{
 		category: 'Housing',
@@ -72,6 +72,7 @@ export const INCOME_CATEGORIES = [
 ];
 
 export const CATEGORY_COLORS: Record<string, string> = {
+	// Expenses
 	Housing: '#6366F1',
 	Utilities: '#3B82F6',
 	Food: '#14B8A6',
@@ -80,7 +81,18 @@ export const CATEGORY_COLORS: Record<string, string> = {
 	Entertainment: '#A855F7',
 	Household: '#EC4899',
 	Savings: '#22C55E',
-	OtherExpense: '#64748B'
+	OtherExpense: '#64748B',
+
+	// Income
+	PrimaryEmployment: '#10B981',
+	SecondaryFreelance: '#059669',
+	InvestmentIncome: '#34D399',
+	Government: '#6EE7B7',
+	Gifts: '#A7F3D0',
+	OtherIncome: '#047857',
+
+	// Fallback
+	Uncategorized: '#9CA3AF'
 };
 
 export const PLOT_CATEGORY_DOMAIN = Object.keys(CATEGORY_COLORS);

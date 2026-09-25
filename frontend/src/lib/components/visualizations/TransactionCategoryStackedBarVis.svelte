@@ -2,15 +2,13 @@
 	import type { TransactionCategoryStackedBarDatum } from '$lib/types/Visualizations';
 	import { Plot, BarY } from 'svelteplot';
 	import Card from '../ui/card/Card.svelte';
-	import {
-		PLOT_CATEGORY_DOMAIN,
-		PLOT_CATEGORY_RANGE,
-		formatCategoryLabel
-	} from '$lib/category-tag-dictionary';
+	import { getCategoryColor, formatCategoryLabel } from '$lib/category-tag-dictionary';
 
 	let { data = [] }: { data: TransactionCategoryStackedBarDatum[] } = $props();
-
 	let selectedData = $state<TransactionCategoryStackedBarDatum | null>(null);
+
+	let activeCategories = $derived(Array.from(new Set(data.map((d) => d.category))));
+	let activeColors = $derived(activeCategories.map((cat) => getCategoryColor(cat)));
 </script>
 
 <div class="w-full overflow-x-auto overflow-y-hidden">
@@ -19,8 +17,8 @@
 		y={{ axis: 'left', grid: true }}
 		color={{
 			legend: true,
-			domain: PLOT_CATEGORY_DOMAIN,
-			range: PLOT_CATEGORY_RANGE
+			domain: activeCategories,
+			range: activeColors
 		}}
 	>
 		<BarY
