@@ -45,8 +45,10 @@
 	const handleSave = async () => handleNext(await queue.save(selected_tags, selected_category));
 	const handleSkip = async () => handleNext(await queue.skip());
 
-	onMount(() => {
-		handleStart();
+	$effect(() => {
+		if (isLayoverOpen) {
+			handleStart();
+		}
 	});
 </script>
 
@@ -73,9 +75,9 @@
 					class="bg-primary h-full transition-all duration-500 ease-out border-r border-background/20"
 					style="width: {(autoCategorized / totalInQueue) * 100}%"
 				></div>
-				<!-- Manually Processed (Orange/Amber) -->
+				<!-- Manually Processed -->
 				<div
-					class="bg-amber-500 h-full transition-all duration-500 ease-out"
+					class="bg-primary saturate-50 h-full transition-all duration-500 ease-out"
 					style="width: {(manualCategorized / totalInQueue) * 100}%"
 				></div>
 			</div>
@@ -87,7 +89,7 @@
 					Automatic ({autoCategorized})
 				</div>
 				<div class="flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+					<span class="w-2.5 h-2.5 rounded-full bg-primary saturate-50"></span>
 					Supervised ({manualCategorized})
 				</div>
 			</div>

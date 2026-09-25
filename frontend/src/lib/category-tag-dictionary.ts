@@ -16,12 +16,17 @@ export const EXPENSE_RULES: Rule[] = [
 	{
 		category: 'Food',
 		tags: ['groceries', 'supermarket'],
-		keywords: ['lidl', 'edeka', 'rewe', 'tegut', 'aldi', 'biomarkt', 'kaufland']
+		keywords: ['lidl', 'edeka', 'rewe', 'tegut', 'aldi', 'biomarkt', 'kaufland', 'nahkauf']
 	},
 	{
 		category: 'Food',
 		tags: ['fast food'],
-		keywords: ['imbiss']
+		keywords: ['imbiss', 'mcdonald', 'doener', 'döner']
+	},
+	{
+		category: 'Food',
+		tags: ['bakery'],
+		keywords: ['bäcker', 'backwerk', 'baecker', 'backer', 'konditorei']
 	},
 	{
 		category: 'Housing',
