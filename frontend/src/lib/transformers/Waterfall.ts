@@ -1,4 +1,6 @@
-export function transformToMonthWaterfall(transactions: any[]) {
+import type { WaterfallDatum } from '$lib/types/Visualizations';
+
+export function transformToWaterfall(transactions: any[]) {
 	const incomeByCategory: Record<string, number> = {};
 	const expenseByCategory: Record<string, number> = {};
 
@@ -12,19 +14,29 @@ export function transformToMonthWaterfall(transactions: any[]) {
 		}
 	}
 
-	const data = [];
+	const data: WaterfallDatum[] = [];
 	let cumulative = 0;
 
 	// Sum up all income per category
 	for (const [category, amount] of Object.entries(incomeByCategory)) {
 		cumulative += amount;
-		data.push({ category, value: cumulative, change: amount, type: 'income' });
+		data.push({
+			amount: cumulative,
+			change: amount,
+			category,
+			type: 'income'
+		});
 	}
 
 	// Reduce it per expense category
 	for (const [category, amount] of Object.entries(expenseByCategory)) {
 		cumulative -= amount;
-		data.push({ category, value: cumulative, change: -amount, type: 'expense' });
+		data.push({
+			amount: cumulative,
+			change: -amount,
+			category,
+			type: 'expense'
+		});
 	}
 
 	return data;

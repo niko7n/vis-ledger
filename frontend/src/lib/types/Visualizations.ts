@@ -6,11 +6,18 @@ export type CalHeatmapDatum = {
 	amount: number;
 	weekOffset: number;
 	dayOfWeek: number;
-} & Record<string | symbol, any>;
+};
 
 export type TransactionCategoryStackedBarDatum = {
 	date: Date;
 	amount: number;
 	category: string;
 	timeLabel: string;
+};
+
+export type WaterfallDatum = {
+	amount: number;
+	change: number;
+	category: string;
+	type: string;
 };

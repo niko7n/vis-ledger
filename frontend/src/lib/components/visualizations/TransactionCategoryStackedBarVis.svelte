@@ -11,26 +11,50 @@
 	let activeColors = $derived(activeCategories.map((cat) => getCategoryColor(cat)));
 </script>
 
-<div class="w-full overflow-x-auto overflow-y-hidden">
-	<Plot
-		x={{ type: 'band', grid: true, tickRotate: -45 }}
-		y={{ axis: 'left', grid: true }}
-		color={{
-			legend: true,
-			domain: activeCategories,
-			range: activeColors
-		}}
-	>
-		<BarY
-			{data}
-			x="timeLabel"
-			sort={{ x: 'date' }}
-			y={(d) => Math.abs(d.amount / 100)}
-			fill="category"
-			title={(d) => `${d.category}: €${Math.abs(d.amount / 100).toFixed(2)}`}
-			onclick={(e, d) => (selectedData = d)}
-		/>
-	</Plot>
+<div class="w-full">
+	<!-- Custom Legend -->
+	<div class="flex flex-wrap gap-2 mb-4 mt-2 px-2">
+		{#each activeCategories as category, i}
+			<div class="flex items-center gap-1.5">
+				<span class="w-3 h-3" style="background-color: {activeColors[i]};"> </span>
+				<span class="text-xs">
+					{formatCategoryLabel(category)}
+				</span>
+			</div>
+		{/each}
+	</div>
+
+	<!-- Plot -->
+	<div class="overflow-x-auto overflow-y-hidden">
+		<Plot
+			x={{ type: 'band', grid: true, label: false, tickRotate: -45 }}
+			y={{ axis: 'left', grid: true }}
+		>
+			<BarY
+				{data}
+				x="timeLabel"
+				sort={{ x: 'date' }}
+				y={(d: TransactionCategoryStackedBarDatum) => Math.abs(d.amount / 100)}
+				{...{ z: 'category' } as any}
+				fill={(d: TransactionCategoryStackedBarDatum) => {
+					const baseColor = getCategoryColor(d.category);
+					if (!selectedData) return baseColor;
+
+					if (selectedData.category !== d.category) {
+						return `color-mix(in srgb, ${baseColor} 30%, transparent)`;
+					}
+
+					if (selectedData.timeLabel !== d.timeLabel) {
+						return `color-mix(in srgb, ${baseColor} 75%, transparent)`;
+					}
+
+					return baseColor;
+				}}
+				onclick={(e, d: TransactionCategoryStackedBarDatum) =>
+					(selectedData = selectedData?.category === d.category ? null : d)}
+			/>
+		</Plot>
+	</div>
 </div>
 
 {#if selectedData}

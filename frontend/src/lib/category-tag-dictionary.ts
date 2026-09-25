@@ -26,7 +26,7 @@ export const EXPENSE_RULES: Rule[] = [
 	{
 		category: 'Food',
 		tags: ['bakery'],
-		keywords: ['bäcker', 'baeckerei', 'backwerk', 'baecker', 'backer', 'konditorei']
+		keywords: ['bäcker', 'BAECKEREI', 'baeckerei', 'backwerk', 'baecker', 'backer', 'konditorei']
 	},
 	{
 		category: 'Housing',

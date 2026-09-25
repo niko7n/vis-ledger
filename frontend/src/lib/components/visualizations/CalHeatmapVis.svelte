@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Plot, Cell } from 'svelteplot';
+	import { Plot, Cell, setPlotDefaults } from 'svelteplot';
 	import type { CalHeatmapDatum } from '$lib/types/Visualizations';
 	import Card from '../ui/card/Card.svelte';
 	import { formatAmountString } from '$lib/utils/formatting';
 
 	let { data = [] }: { data: CalHeatmapDatum[] } = $props();
 
-	let selectedData = $state<any>(null);
+	let selectedData: CalHeatmapDatum = $state<any>(null);
 
 	// Find color scheme
 	let colorVariant = $derived.by(() => {
@@ -57,6 +57,12 @@
 			selectedData = datum;
 		}
 	};
+
+	setPlotDefaults({
+		cell: {
+			borderRadius: 2
+		}
+	});
 </script>
 
 <div class="w-full overflow-x-auto overflow-y-hidden" style="touch-action: pan-x pan-y;">
@@ -88,7 +94,7 @@
 				{data}
 				x={(d) => d.weekOffset}
 				y={(d) => d.dayOfWeek}
-				fill={(d) => Math.abs(d.amount / 100)}
+				fill={(d: CalHeatmapDatum) => Math.abs(d.amount / 100)}
 				stroke={(d) =>
 					selectedData?.date.getTime() === d.date.getTime() ? 'var(--primary)' : 'transparent'}
 				strokeWidth={(d) => (selectedData?.date.getTime() === d.date.getTime() ? 5 : 0)}

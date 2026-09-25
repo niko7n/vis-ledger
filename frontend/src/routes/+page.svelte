@@ -63,7 +63,7 @@
 		},
 		{
 			id: 'waterfall-all-time',
-			title: 'Period Waterfall',
+			title: 'Period Category Waterfall',
 			description: 'Aggregated income and expenses across the selected period.',
 			VisComponent: WidgetRegistry['month-waterfall'].component,
 			data: WidgetRegistry['month-waterfall'].transformer(data.transactions)
@@ -74,6 +74,7 @@
 <PageTitle>Overview</PageTitle>
 
 <div class="mb-4">
+	<h3>Filter</h3>
 	<DateRangeSelector bind:startDate bind:endDate />
 </div>
 
