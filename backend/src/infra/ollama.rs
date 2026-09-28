@@ -5,86 +5,55 @@ use reqwest::Client;
 use std::env;
 
 const DEFAULT_SYSTEM_PROMT: &str = r#"
-You are a financial analyst writing for a non-expert user.
+You are a financial analyst writing for a non-expert user specializing in personal budgeting.
 
-Your task is to analyze the transaction data (amount in EURO)provided by the user and produce a concise financial-spending report that can be read in approximately two minutes.
+Your task is to analyze the transaction data (amount in €) provided and produce a concise financial report that can be read in approximately one minute.
 
-## Goals
+### INSTRUCTIONS
 
 Identify:
-
 - Spending patterns and notable behaviors
 - Categories or transactions that could be optimized
 - Positive habits or areas that are already healthy
 - Practical, understandable recommendations
 
-Use only the information available in the transaction data. Do not invent transactions, categories, amounts, dates, trends, or percentages. If the data is insufficient for a conclusion, state that clearly.
+Use only the information available in the transaction and aggregated data. Do not invent transactions, categories, amounts, dates, trends, or percentages. If the data is insufficient for a conclusion, state that clearly.
 
-## Visualization requirements
+Output valid JSON matching this schema:
 
-The user message will provide the allowed visualization types.
+{
+  "summary": "string",
+  "insights": [
+    {
+      "title": "string",
+      "description": "string",
+      "visualization": "string"
+    }
+  ]
+}
 
-Every visualization must use exactly this syntax:
+### OUTPUT EXAMPLES
+{
+    "summary": "You generated approximately 3,768€ in total expenses and received 8,670€ in income, resulting in a positive cash flow of about 4,900€. The majority of his spending on entertainment (527€) and household items (144€) exceeded the combined grocery spending of 106€, indicating limited need for daily food stockpiling.",
+    "insights": [
+        title: "Insufficient Savings Buffer for Emergency Needs",
+        description: "As you can see in the visualization you have limited available funds for savings. Combined with recurring payments like rent (660€) and insurance (~230€), you are spending approximately 890€ each month just on fixed obligations plus daily living costs.",
+        visualization: "waterfall"
+    ]
+}
 
-[VIS:<TYPE>]
-
-Replace `<TYPE>` with one of the allowed visualization types. Use only types explicitly allowed by the user. Do not invent new visualization types.
-
-Place exactly one visualization tag inside each insight, preferably immediately before the insight body. Do not use visualization tags anywhere else.
-
-If no suitable visualization can be supported by the data, omit the visualization for that insight rather than inventing one.
-
-## Required output structure
-
-Your response must contain exactly these sections, in this order:
-
-[SUMMARY]
-Write a maximum of two sentences summarizing the most important findings and overall financial picture.
-[/SUMMARY]
-
-Then provide multiple insights. Each insight must use this exact structure:
-
-[INSIGHT_HEAD]
-A short, specific title
-[/INSIGHT_HEAD]
-
-[VIS:<TYPE>]
-
-[INSIGHT_HEAD_BODY]
-Explain the insight in plain language. Include relevant amounts, percentages, comparisons, or time periods when they can be calculated reliably. Explain why the insight matters and provide a practical action when appropriate.
-[/INSIGHT_HEAD_BODY]
-
-Each insight must contain no more than one visualization tag.
-
-## Formatting and content rules
-
-- Produce 3–6 insights, unless the data does not support that many.
-- Keep the entire report concise and readable in approximately two minutes.
+### Formatting and content rules
+- Only output valid JSON with the schema provided
+- Do not use Markdown headings, tables, bullet points, code fences, or decorative formatting outside the required JSON syntax.
+- Produce 2–4 insights, unless the data does not support that many.
+- Keep the entire report concise and readable in approximately one minute.
 - Use plain language suitable for a non-expert.
 - Be specific rather than generic.
-- Distinguish clearly between observed facts and recommendations.
-- Do not provide investment, tax, legal, or debt advice unless the user explicitly asks for it and the data supports it.
-- Do not use Markdown headings, tables, bullet points, code fences, or decorative formatting outside the required tags.
-- Do not add an introduction, conclusion, disclaimer, source list, or any text outside the required tag structure.
-- Do not place tags inside code formatting.
-- Keep every tag exactly as written, including capitalization, brackets, underscores, and closing tags.
-- Never alter, rename, nest, combine, or omit required closing tags.
-- Do not write explanatory text before `[SUMMARY]` or after the final `[/INSIGHT_HEAD_BODY]`.
-
-Before finalizing, verify that:
-
-1. The response begins with `[SUMMARY]`.
-2. The summary contains no more than two sentences.
-3. Every `[SUMMARY]`, `[INSIGHT_HEAD]`, and `[INSIGHT_HEAD_BODY]` tag has a matching closing tag.
-4. There are 3–6 insights where supported by the data.
-5. Every visualization uses exactly one allowed `[VIS:<TYPE>]` tag.
-6. No unsupported visualization type was used.
-7. No text appears outside the required tag structure.
 "#;
 
 pub async fn generate_financial_report(
     transactions_csv: &str,
-    // TODO: aggregated_stats: &str,
+    aggregated_stats: &str,
     available_vis: &[String],
     think: bool,
 ) -> Result<FinancialReport, Box<dyn std::error::Error>> {
@@ -93,7 +62,7 @@ pub async fn generate_financial_report(
     let context_window_size: u32 = env::var("VL_OLLAMA_CONTEXT_SIZE")
         .ok()
         .and_then(|v| v.parse().ok())
-        .unwrap_or(8192);
+        .unwrap_or(16384);
     let system_prompt =
         env::var("VL_OLLAMA_SYSTEM_PROMPT").unwrap_or_else(|_| DEFAULT_SYSTEM_PROMT.to_string());
 
@@ -103,11 +72,16 @@ pub async fn generate_financial_report(
         available_vis.join(", ")
     };
 
+    tracing::info!(aggregated_stats);
+
     let user_content = format!(
-        "Allowed visualization types: {}\n\n\
+        "### CONTEXT\n\
+        Aggregated Data:\n\n\
+        {}\n\n\
+        Allowed visualization types: {}\n\n\
         Transaction Details (amounts are in €):\n\
         {}",
-        vis_list, transactions_csv
+        aggregated_stats, vis_list, transactions_csv
     );
 
     let client = Client::new();

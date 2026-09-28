@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize, Serializer};
 use sqlx::{FromRow, Type, types::Json};
+use std::collections::BTreeMap;
 use std::fmt;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
@@ -17,7 +18,9 @@ pub enum TxnType {
     Debit = 1,
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[derive(
+    Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Type, Serialize, Deserialize,
+)]
 #[repr(i32)]
 pub enum TxnCategory {
     // Expenses Group 10-17
@@ -75,15 +78,14 @@ pub struct ReportTransaction {
     pub category: Option<TxnCategory>,
 }
 
-// TODO: Add aggregated Information
 // Aggregated information used for the report generation flow
-// #[derive(Deserialize, Serialize, Debug)]
-// pub struct ReportAggregates {
-//     pub total_spend_euros: f64,
-//     pub total_income_euros: f64,
-//     pub spend_by_category_euros: BTreeMap<String, f64>,
-//     pub income_by_category_euros: BTreeMap<String, f64>,
-// }
+#[derive(Deserialize, Serialize, Debug)]
+pub struct ReportAggregates {
+    pub total_spend_euros: String,
+    pub total_income_euros: String,
+    pub spend_by_category_euros: BTreeMap<String, String>,
+    pub income_by_category_euros: BTreeMap<String, String>,
+}
 
 /// Transaction model specific for the embedding phase
 #[derive(sqlx::FromRow)]
@@ -113,9 +115,6 @@ impl TxnCategory {
         (*self as i32) < 50
     }
 }
-
-// impl ReportAggregates {
-// }
 
 fn serialize_euro_amount<S>(amount_euro: &f64, serializer: S) -> Result<S::Ok, S::Error>
 where
