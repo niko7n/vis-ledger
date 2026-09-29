@@ -1,4 +1,4 @@
-interface Transaction {
+export interface Transaction {
 	id: number;
 	amount: number;
 	booking_date: string;

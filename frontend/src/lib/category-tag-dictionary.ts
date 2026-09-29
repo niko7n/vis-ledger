@@ -104,5 +104,5 @@ export const getCategoryColor = (category: string): string => {
 
 export const formatCategoryLabel = (category: string): string => {
 	if (!category) return '';
-	return category.replace(/([A-Z])/g, ' $1').trim();
+	return category.replace(/([A-Z])/g, '\u00A0$1').trim();
 };

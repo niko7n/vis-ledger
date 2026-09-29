@@ -11,7 +11,7 @@
 
 {#if !reportStore.reportData && !reportStore.isGenerating}
 	<div class="mb-6">
-		<p class="text-muted-foreground text-sm mt-1">
+		<p class="text-muted-foreground">
 			AI-driven analysis of your financial data. Processd entirely on your device for complete
 			privacy.
 		</p>

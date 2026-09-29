@@ -1,4 +1,4 @@
-interface SuggestedTag {
+export interface SuggestedTag {
 	tag: string;
 	distance: number;
 }

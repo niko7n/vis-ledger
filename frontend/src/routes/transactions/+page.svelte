@@ -7,6 +7,7 @@
 	import Button from '$lib/components/ui/button/button.svelte';
 	import PageTitle from '$lib/components/ui/page-title/PageTitle.svelte';
 	import AutoCatWrapper from '$lib/components/features/auto-categorization/AutoCatWrapper.svelte';
+	import type { Transaction } from '$lib/types/Transaction';
 
 	let { data } = $props<{
 		data: { transactions: Transaction[]; nextCursor: string | null };

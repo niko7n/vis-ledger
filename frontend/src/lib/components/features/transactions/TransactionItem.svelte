@@ -5,6 +5,7 @@
 	import Category from '../category/Category.svelte';
 	import TransactionDetail from './TransactionDetail.svelte';
 	import { formatAmountString } from '$lib/utils/formatting';
+	import type { Transaction } from '$lib/types/Transaction';
 
 	interface Props {
 		transaction: Transaction;

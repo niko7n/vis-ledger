@@ -50,9 +50,10 @@
 
 	<Plot
 		x={{
-			tickFormat: (d) => waterfallData[Number(d)]?.category ?? '',
+			tickFormat: (d) => formatCategoryLabel(waterfallData[Number(d)]?.category) ?? '',
 			label: false,
-			tickRotate: -45
+			tickRotate: -75,
+			grid: true
 		}}
 		y={{ grid: true }}
 	>

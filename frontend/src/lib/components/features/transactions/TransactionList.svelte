@@ -3,6 +3,7 @@
 	import TransactionItem from './TransactionItem.svelte';
 	import { InformationCircleIcon } from '@hugeicons/core-free-icons';
 	import Card from '$lib/components/ui/card/Card.svelte';
+	import type { Transaction } from '$lib/types/Transaction';
 
 	interface Props {
 		transactions: Transaction[];

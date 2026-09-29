@@ -5,6 +5,7 @@
 	import TagList from '../tags/TagList.svelte';
 	import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '$lib/category-tag-dictionary';
 	import { formatAmountString } from '$lib/utils/formatting';
+	import type { Transaction } from '$lib/types/Transaction';
 
 	interface Props {
 		transaction: Transaction;
@@ -24,7 +25,7 @@
 		draftTags = [...(transaction.tags || [])];
 	});
 
-	async function saveTransactions() {
+	const saveTransactions = async () => {
 		isSaving = true;
 		try {
 			// Save Tag
@@ -54,7 +55,7 @@
 		} finally {
 			isSaving = false;
 		}
-	}
+	};
 </script>
 
 <Drawer.Content>

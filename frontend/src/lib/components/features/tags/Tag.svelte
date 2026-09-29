@@ -11,7 +11,7 @@
 
 <div
 	{...rest}
-	class="inline-flex items-center rounded-md bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground {rest.class ||
+	class="inline-flex items-center rounded-md bg-secondary px-2.5 py-1 text-xs text-secondary-foreground {rest.class ||
 		''}"
 >
 	{@render children()}

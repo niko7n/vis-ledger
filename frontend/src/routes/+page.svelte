@@ -34,37 +34,33 @@
 
 	let widgets = $derived([
 		{
-			id: 'heatmap-income',
-			title: 'Income Activity',
-			description: 'Your income over the selected period.',
-			VisComponent: WidgetRegistry['cal-heatmap'].component,
-			data: WidgetRegistry['cal-heatmap'].transformer(data.transactions, false)
-		},
-		{
 			id: 'heatmap-expense',
-			title: 'Expense Activity',
-			description: 'Your expenses over the selected period.',
+			title: 'Daily Spending',
+			description:
+				'A daily view of your expenses. Each cell represents your total spending for that day.',
 			VisComponent: WidgetRegistry['cal-heatmap'].component,
 			data: WidgetRegistry['cal-heatmap'].transformer(data.transactions, true)
 		},
 		{
-			id: 'stacked-transactions-income',
-			title: 'Stacked Income Categories',
-			description: 'The transaction amounts grouped by their assigned category over time.',
-			VisComponent: WidgetRegistry['stacked-bars'].component,
-			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, false)
-		},
-		{
 			id: 'stacked-transactions-expense',
-			title: 'Stacked Expenses Categories',
-			description: 'The transaction amounts grouped by their assigned category over time.',
+			title: 'Expenses by Category',
+			description: 'A breakdown of your spending over time. Select a category for more details.',
 			VisComponent: WidgetRegistry['stacked-bars'].component,
 			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, true)
 		},
 		{
+			id: 'stacked-transactions-income',
+			title: 'Income by Category',
+			description:
+				'A breakdown of your income sources over time. Select a category for more details.',
+			VisComponent: WidgetRegistry['stacked-bars'].component,
+			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, false)
+		},
+		{
 			id: 'waterfall-all-time',
-			title: 'Period Category Waterfall',
-			description: 'Aggregated income and expenses across the selected period.',
+			title: 'Cash Flow',
+			description:
+				'A summary of your income and expenses. A positive balance means you earned more than you spent.',
 			VisComponent: WidgetRegistry['month-waterfall'].component,
 			data: WidgetRegistry['month-waterfall'].transformer(data.transactions)
 		}
@@ -73,21 +69,18 @@
 
 <PageTitle>Overview</PageTitle>
 
-<div class="mb-4">
-	<h3>Filter</h3>
-	<DateRangeSelector bind:startDate bind:endDate />
-</div>
-
 {#if data.transactions.length === 0}
 	<div class="flex pt-4 items-center gap-3">
 		<HugeiconsIcon size={20} icon={InformationCircleIcon} />
-		<p>No transactions found.</p>
+		<p>No transactions available for this period.</p>
 	</div>
 {:else}
-	<Section
-		title="Current Status"
-		description="This is your financial situation over the last 365 days from your latest transaction."
-	>
+	<Section title="Activity" description="A summary of your recent finances.">
+		<div class="mb-4">
+			<h3>Filter</h3>
+			<DateRangeSelector bind:startDate bind:endDate />
+		</div>
+
 		<WidgetGrid {widgets} />
 	</Section>
 {/if}
