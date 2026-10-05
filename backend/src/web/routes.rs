@@ -6,7 +6,8 @@ use axum::{
     extract::DefaultBodyLimit,
     routing::{get, post, put},
 };
-use tower_http::trace::TraceLayer;
+use tower_http::trace::{DefaultOnResponse, TraceLayer};
+use tracing::Level;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -43,7 +44,7 @@ pub fn create_app(state: AppState) -> Router {
         )
         .route(
             "/{name}/transactions/{tx_id}/similar-tags",
-            get(handlers::transactions_handlers::find_similar_tags_handler),
+            get(handlers::transactions_handlers::find_similar_category_and_tags_handler),
         )
         .route(
             "/{name}/generate-report",
@@ -51,8 +52,11 @@ pub fn create_app(state: AppState) -> Router {
         )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
+    let trace_layer =
+        TraceLayer::new_for_http().on_response(DefaultOnResponse::new().level(Level::INFO));
+
     Router::new()
         .nest("/api/", routes)
-        .layer(TraceLayer::new_for_http())
+        .layer(trace_layer)
         .with_state(state)
 }

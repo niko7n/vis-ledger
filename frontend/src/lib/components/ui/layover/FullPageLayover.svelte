@@ -24,6 +24,8 @@
 	const close = () => {
 		open = false;
 	};
+
+	const content = 'mx-auto w-full max-w-3xl px-4';
 </script>
 
 <!-- Trigger -->
@@ -36,38 +38,39 @@
 {#if open}
 	<div
 		class={cn(
-			'fixed inset-0 z-99 flex h-dvh w-full flex-col overflow-hidden bg-background animate-in fade-in slide-in-from-bottom-4 duration-200',
+			'fixed inset-0 z-80 mt-5 flex h-dvh w-full flex-col overflow-hidden bg-background animate-in fade-in slide-in-from-bottom-4 duration-200',
 			className
 		)}
 	>
-		<!-- Header-->
-		<header
-			class="flex shrink-0 items-center gap-3 py-2 pt-[calc(0.75rem+env(safe-area-inset-top))]"
-		>
-			<div class="mx-auto flex w-full max-w-3xl items-center gap-3">
-				<Button variant="ghost" size="icon" onclick={close}>
-					<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-					<span class="sr-only">Close</span>
-				</Button>
-				<div>
-					{#if header}{@render header()}{/if}
+		<!-- Close button -->
+		<div class="flex shrink-0 justify-start px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
+			<Button variant="ghost" size="icon" onclick={close}>
+				<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+				<span class="sr-only">Close</span>
+			</Button>
+		</div>
+
+		{#if header}
+			<div class="shrink-0 pb-3">
+				<div class={content}>
+					{@render header()}
 				</div>
 			</div>
-		</header>
+		{/if}
 
-		<!-- Body (Scrollable area, centered content wrapper) -->
-		<main class="touch-scroll flex-1 overflow-y-auto px-3">
-			<div class="mx-auto w-full max-w-3xl">
+		<!-- Body (Scrollable area) -->
+		<main class="touch-scroll flex-1 overflow-y-auto">
+			<div class={content}>
 				{#if body}{@render body()}{/if}
 			</div>
 		</main>
 
-		<!-- Footer (Full width background bar, centered content) -->
+		<!-- Footer (Full width background bar -->
 		{#if footer}
 			<footer
 				class="shrink-0 border-t border-border bg-popover px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
 			>
-				<div class="mx-auto w-full max-w-3xl">
+				<div class={content}>
 					{@render footer()}
 				</div>
 			</footer>

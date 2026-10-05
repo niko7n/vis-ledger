@@ -25,6 +25,7 @@
 	let totalProcessed = $derived(queue.done);
 	let autoCategorized = $derived(queue.total_auto_categorized);
 	let manualCategorized = $derived(totalProcessed - autoCategorized);
+	let skipped = $derived(queue.total_skipped);
 	let totalInQueue = $derived(queue.total_in_queue || pendingCount);
 
 	const handleNext = (
@@ -36,7 +37,7 @@
 	) => {
 		if (suggestions) {
 			selectedTags = [...new Set([...suggestions.auto_tags, ...suggestions.review_tags])];
-			selectedCategory = suggestions.category;
+			selectedCategory = queue.items[0]?.category || suggestions.category || '';
 		}
 	};
 
@@ -53,43 +54,53 @@
 
 <FullPageLayover bind:open={isLayoverOpen}>
 	{#snippet header()}
-		<h2>Automatic Categorization</h2>
+		<h2>Sorting Your Transactions</h2>
 	{/snippet}
 	{#snippet body()}
 		<p class="text-muted-foreground pb-4">
-			The model now tries to categorize and tag your transactions. For every unsure transaction, you
-			will be aksed to review it.
+			Categories and tags are being added to your transactions automatically after the model learned
+			enough. If something isn't clear, it will ask you to take a quick look.
 		</p>
 		<div class="space-y-3" in:fade>
 			<div class="flex justify-between items-end text-sm">
-				<span class="text-md text-muted-foreground">Processing Queue</span>
-				<span class="text-md text-muted-foreground"
-					>{totalProcessed} / {totalInQueue} completed</span
+				<span class="text-base text-muted-foreground">Progress</span>
+				<span class="text-base text-muted-foreground tabular-nums"
+					>{totalProcessed} of {totalInQueue} done</span
 				>
 			</div>
 
 			<!-- Segmented Progress Bar -->
-			<div class="h-3 w-full bg-secondary/50 overflow-hidden rounded-full flex">
+			<div class="h-3 w-full bg-progress-track overflow-hidden rounded-full flex">
+				<!-- Automatic -->
 				<div
-					class="bg-primary h-full transition-all duration-500 ease-out border-r border-background/20"
-					style="width: {(autoCategorized / totalInQueue) * 100}%"
+					class="bg-progress-auto h-full transition-all duration-500 ease-out"
+					style="width: {totalInQueue ? (autoCategorized / totalInQueue) * 100 : 0}%"
 				></div>
-				<!-- Manually Processed -->
+				<!-- Reviewed -->
 				<div
-					class="bg-primary saturate-50 h-full transition-all duration-500 ease-out"
-					style="width: {(manualCategorized / totalInQueue) * 100}%"
+					class="bg-progress-reviewed h-full transition-all duration-500 ease-out"
+					style="width: {totalInQueue ? (manualCategorized / totalInQueue) * 100 : 0}%"
+				></div>
+				<!-- Skipped -->
+				<div
+					class="bg-muted-foreground h-full transition-all duration-500 ease-out"
+					style="width: {totalInQueue ? (skipped / totalInQueue) * 100 : 0}%"
 				></div>
 			</div>
 
 			<!-- Legend -->
 			<div class="flex gap-4 text-sm text-muted-foreground pt-1">
 				<div class="flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-					Automatic ({autoCategorized})
+					<span class="w-2.5 h-2.5 rounded-full bg-progress-auto"></span>
+					Auto · {autoCategorized}
 				</div>
 				<div class="flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-full bg-primary saturate-50"></span>
-					Supervised ({manualCategorized})
+					<span class="w-2.5 h-2.5 rounded-full bg-progress-reviewed"></span>
+					Reviewed by you · {manualCategorized}
+				</div>
+				<div class="flex items-center gap-1.5">
+					<span class="w-2.5 h-2.5 rounded-full bg-muted-foreground"></span>
+					Skipped · {skipped}
 				</div>
 			</div>
 
@@ -98,7 +109,7 @@
 				{#if queue.status === 'analyzing'}
 					<div class="flex flex-row fade-in">
 						<Spinner class="mt-1 mr-2 text-muted-foreground" />
-						<p class="text-muted-foreground text-md">Working on transactions...</p>
+						<p class="text-muted-foreground text-md">Sorting your transactions...</p>
 					</div>
 				{/if}
 

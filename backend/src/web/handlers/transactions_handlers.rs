@@ -21,7 +21,7 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
-const DEFAULT_PAGE_SIZE: i64 = 15;
+const DEFAULT_PAGE_SIZE: i64 = 30;
 
 // === Data Structures ===
 
@@ -291,7 +291,7 @@ pub async fn update_transaction_category_handler(
     })))
 }
 
-pub async fn find_similar_tags_handler(
+pub async fn find_similar_category_and_tags_handler(
     Path((db_name, tx_id)): Path<(String, i64)>,
     State(state): State<AppState>,
 ) -> Result<impl IntoResponse, ApiError> {
@@ -336,7 +336,7 @@ pub async fn find_similar_tags_handler(
             ApiError::InternalError
         })?;
 
-    // Sort vectors from closest to furthest
+    // Sort similar vectors from closest to furthest
     similar_vectors.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(Ordering::Equal));
 
     let mut closest_category: Option<CategoryDistance> = None;
