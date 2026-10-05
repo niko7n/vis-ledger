@@ -39,14 +39,14 @@
 			description:
 				'A daily view of your expenses. Each cell represents your total spending for that day.',
 			VisComponent: WidgetRegistry['cal-heatmap'].component,
-			data: WidgetRegistry['cal-heatmap'].transformer(data.transactions, true)
+			data: WidgetRegistry['cal-heatmap'].transformer(data.transactions, { expense: true })
 		},
 		{
 			id: 'stacked-transactions-expense',
 			title: 'Expenses by Category',
 			description: 'A breakdown of your spending over time. Select a category for more details.',
 			VisComponent: WidgetRegistry['stacked-bars'].component,
-			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, true)
+			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, { expense: true })
 		},
 		{
 			id: 'stacked-transactions-income',
@@ -54,7 +54,7 @@
 			description:
 				'A breakdown of your income sources over time. Select a category for more details.',
 			VisComponent: WidgetRegistry['stacked-bars'].component,
-			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, false)
+			data: WidgetRegistry['stacked-bars'].transformer(data.transactions, { expense: false })
 		},
 		{
 			id: 'waterfall-all-time',

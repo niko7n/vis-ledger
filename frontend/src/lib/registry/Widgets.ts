@@ -1,23 +1,40 @@
-// Central registry to map IDs to components and transforms (for LLM later)
-import CalHeatmapVis from '$lib/components/visualizations/CalHeatmapVis.svelte';
-import TransactionCategoryStackedBarVis from '$lib/components/visualizations/TransactionCategoryStackedBarVis.svelte';
-import WaterfallVis from '$lib/components/visualizations/WaterfallVis.svelte';
-import { transformToCalHeatmap } from '$lib/transformers/CalHeatmap';
-import { transformToWaterfall } from '$lib/transformers/Waterfall';
-import { transformTransactionCategoryStackedBar } from '$lib/transformers/TransactionCategoryStackedBar';
+import type { Component } from "svelte";
+import type { Transaction } from "$lib/types/Transaction";
+import CalHeatmapVis from "$lib/components/visualizations/CalHeatmapVis.svelte";
+import TransactionCategoryStackedBarVis from "$lib/components/visualizations/TransactionCategoryStackedBarVis.svelte";
+import WaterfallVis from "$lib/components/visualizations/WaterfallVis.svelte";
+import { transformToCalHeatmap } from "$lib/transformers/CalHeatmap";
+import { transformToWaterfall } from "$lib/transformers/Waterfall";
+import { transformTransactionCategoryStackedBar } from "$lib/transformers/TransactionCategoryStackedBar";
 
-export const WidgetRegistry = {
-	'cal-heatmap': {
+export type WidgetConfig = { expense?: boolean; [key: string]: any };
+export type WidgetTransformer = (
+	data: Transaction[],
+	config?: WidgetConfig,
+) => any[];
+
+export interface WidgetDefinition {
+	component: Component<any>;
+	transformer: WidgetTransformer;
+}
+
+// Record<string, WidgetDefinition>
+export const WidgetRegistry: Record<string, WidgetDefinition> = {
+	"cal-heatmap": {
 		component: CalHeatmapVis,
-		transformer: transformToCalHeatmap
+		transformer: (data, config) =>
+			transformToCalHeatmap(data, config?.expense ?? true),
 	},
-	'stacked-bars': {
+	"stacked-bars": {
 		component: TransactionCategoryStackedBarVis,
-		transformer: transformTransactionCategoryStackedBar
+		transformer: (data, config) =>
+			transformTransactionCategoryStackedBar(
+				data,
+				config?.expense ?? true,
+			),
 	},
-	'month-waterfall': {
+	"month-waterfall": {
 		component: WaterfallVis,
-		transformer: transformToWaterfall
-	}
-	// "bar-chart": { component: BarChartVis, transformer: transformToBarData },
+		transformer: (data) => transformToWaterfall(data),
+	},
 } as const;

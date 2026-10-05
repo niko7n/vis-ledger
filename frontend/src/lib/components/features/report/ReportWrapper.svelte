@@ -12,7 +12,7 @@
 {#if !reportStore.reportData && !reportStore.isGenerating}
 	<div class="mb-6">
 		<p class="text-muted-foreground">
-			AI-driven analysis of your financial data. Processd entirely on your device for complete
+			AI-driven analysis of your financial data. Processd entirely in the backend for complete self-hosted
 			privacy.
 		</p>
 	</div>
@@ -29,7 +29,7 @@
 	</div>
 {:else if reportStore.reportData}
 	<ReportBody data={reportStore.reportData} />
-	<h2>Generate a new report</h2>
+	<h2 class="mt-10">Generate a new report</h2>
 	<ReportSetup {onGenerate} />
 {:else}
 	<ReportSetup {onGenerate} />

@@ -21,6 +21,8 @@ pub struct OllamaChatRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub think: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub keep_alive: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub options: Option<OllamaOptions>,
 }
 
@@ -28,11 +30,13 @@ pub struct OllamaChatRequest {
 pub struct OllamaChatResponse {
     pub model: String,
     pub message: ChatMessage,
+    pub done_reason: String,
     pub total_duration: u64,
 }
 
 #[derive(Deserialize, Serialize, Debug)]
 pub struct FinancialReport {
     pub total_duration: u64,
+    pub done_reason: String,
     pub report: String,
 }

@@ -27,7 +27,9 @@ Output valid JSON matching this schema:
     {
       "title": "string",
       "description": "string",
-      "visualization": "string"
+      "visualization": "string",
+      "from": "string",
+      "to": "string"
     }
   ]
 }
@@ -37,8 +39,10 @@ Output valid JSON matching this schema:
     "summary": "You generated approximately 3,768€ in total expenses and received 8,670€ in income, resulting in a positive cash flow of about 4,900€. The majority of his spending on entertainment (527€) and household items (144€) exceeded the combined grocery spending of 106€, indicating limited need for daily food stockpiling.",
     "insights": [
         title: "Insufficient Savings Buffer for Emergency Needs",
-        description: "As you can see in the visualization you have limited available funds for savings. Combined with recurring payments like rent (660€) and insurance (~230€), you are spending approximately 890€ each month just on fixed obligations plus daily living costs.",
-        visualization: "waterfall"
+        description: "As you can see in the visualization you have limited available funds for savings. Combined with recurring payments like rent (660€) and insurance (~230€), you are spending approximately 890€ each month/year just on fixed obligations plus daily living costs.",
+        visualization: "waterfall",
+        from: "2026-05-01",
+        to: "2026-05-30"
     ]
 }
 
@@ -72,8 +76,6 @@ pub async fn generate_financial_report(
         available_vis.join(", ")
     };
 
-    tracing::info!(aggregated_stats);
-
     let user_content = format!(
         "### CONTEXT\n\
         Aggregated Data:\n\n\
@@ -100,6 +102,7 @@ pub async fn generate_financial_report(
         stream: false,
         format: "json".to_string(),
         think: Some(think),
+        keep_alive: Some("10m".to_string()),
         options: Some(OllamaOptions {
             num_ctx: context_window_size,
             num_predict: -1,
@@ -141,6 +144,7 @@ pub async fn generate_financial_report(
 
     let report = FinancialReport {
         total_duration: ollama_res.total_duration,
+        done_reason: ollama_res.done_reason,
         report: ollama_res.message.content.to_string(),
     };
     Ok(report)
