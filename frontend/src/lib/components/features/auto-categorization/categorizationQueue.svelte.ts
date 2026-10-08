@@ -1,5 +1,5 @@
-import type { Transaction } from "$lib/types/Transaction";
-import { evaluateTransaction, saveTagAndCategory } from "./categorization";
+import type { Transaction } from '$lib/types/Transaction';
+import { evaluateTransaction, saveTagAndCategory } from './categorization';
 
 export function createQueue() {
 	let queue: Transaction[] = $state([]);
@@ -7,26 +7,20 @@ export function createQueue() {
 	let total_in_queue: number = $state(0);
 	let total_auto_categorized: number = $state(0);
 	let total_skipped: number = $state(0);
-	let status: "idle" | "analyzing" | "reviewing" | "finished" | "error" =
-		$state("idle");
+	let status: 'idle' | 'analyzing' | 'reviewing' | 'finished' | 'error' = $state('idle');
 
 	let full_check_timer: number = $state(0);
 
 	// Loop through all open transactions
 	async function loop_check() {
-		status = "analyzing";
+		status = 'analyzing';
 		let items_to_keep: Transaction[] = [];
 
 		for (const tx of queue) {
 			try {
-				const { auto_tags, review_tags, category } =
-					await evaluateTransaction(tx);
+				const { auto_tags, review_tags, category } = await evaluateTransaction(tx);
 
-				if (
-					category &&
-					auto_tags.length > 0 &&
-					review_tags.length === 0
-				) {
+				if (category && auto_tags.length > 0 && review_tags.length === 0) {
 					await saveTagAndCategory(tx.id, auto_tags, category);
 					done += 1;
 					total_auto_categorized += 1;
@@ -43,23 +37,23 @@ export function createQueue() {
 
 	async function process() {
 		if (queue.length === 0) {
-			status = "finished";
+			status = 'finished';
 			return null;
 		}
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			const suggestions = await evaluateTransaction(queue[0]);
-			status = "reviewing";
+			status = 'reviewing';
 			return suggestions;
 		} catch (err) {
 			console.error(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	}
 
 	async function start() {
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			const response = await fetch(`/api/transactions/untagged`);
 			let data = await response.json();
@@ -72,13 +66,13 @@ export function createQueue() {
 			return await process();
 		} catch (err) {
 			console.error(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	}
 
 	async function save(tags: string[], category: string) {
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			await saveTagAndCategory(queue[0].id, tags, category);
 			done += 1;
@@ -93,7 +87,7 @@ export function createQueue() {
 			return await process();
 		} catch (err) {
 			console.error(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	}
@@ -126,6 +120,6 @@ export function createQueue() {
 		},
 		start,
 		save,
-		skip,
+		skip
 	};
 }

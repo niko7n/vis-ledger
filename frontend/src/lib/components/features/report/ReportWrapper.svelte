@@ -12,8 +12,8 @@
 {#if !reportStore.reportData && !reportStore.isGenerating}
 	<div class="mb-6">
 		<p class="text-muted-foreground">
-			AI-driven analysis of your financial data. Processd entirely in the backend for complete self-hosted
-			privacy.
+			AI-driven analysis of your financial data. Processd entirely in the backend for complete
+			self-hosted privacy.
 		</p>
 	</div>
 {/if}

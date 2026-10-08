@@ -4,10 +4,11 @@ use crate::web::handlers;
 use axum::{
     Router,
     extract::DefaultBodyLimit,
+    http::Request,
     routing::{get, post, put},
 };
-use tower_http::trace::{DefaultOnResponse, TraceLayer};
-use tracing::Level;
+use tower_http::trace::TraceLayer;
+use tracing::Span;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -52,8 +53,9 @@ pub fn create_app(state: AppState) -> Router {
         )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
-    let trace_layer =
-        TraceLayer::new_for_http().on_response(DefaultOnResponse::new().level(Level::INFO));
+    let trace_layer = TraceLayer::new_for_http().on_request(|req: &Request<_>, _span: &Span| {
+        tracing::info!(method = %req.method(), path = %req.uri(), "request");
+    });
 
     Router::new()
         .nest("/api/", routes)

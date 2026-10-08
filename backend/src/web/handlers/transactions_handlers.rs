@@ -22,6 +22,7 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
 const DEFAULT_PAGE_SIZE: i64 = 30;
+const MAX_PAGE_SIZE: i64 = 1000;
 
 // === Data Structures ===
 
@@ -32,6 +33,7 @@ pub struct TransactionParams {
     #[serde(default, deserialize_with = "deserialize_url_date")]
     pub to: Option<NaiveDate>,
     pub cursor: Option<String>,
+    pub limit: Option<i64>,
 }
 
 impl TransactionParams {
@@ -113,18 +115,19 @@ pub async fn get_transactions(
         .await
         .map_err(log_db_err)?;
 
-    let transactions = fetch_transactions_by_date_range(
-        &params.from,
-        &params.to,
-        cursor_id,
-        DEFAULT_PAGE_SIZE,
-        &pool,
-    )
-    .await
-    .map_err(|e| {
-        tracing::error!("DB Fetch Error: {}", e);
-        ApiError::InternalError
-    })?;
+    let limit = params
+        .limit
+        .filter(|&l| l > 0)
+        .unwrap_or(DEFAULT_PAGE_SIZE)
+        .min(MAX_PAGE_SIZE);
+
+    let transactions =
+        fetch_transactions_by_date_range(&params.from, &params.to, cursor_id, limit, &pool)
+            .await
+            .map_err(|e| {
+                tracing::error!("DB Fetch Error: {}", e);
+                ApiError::InternalError
+            })?;
 
     // Generate next cursor if the limit is hit
     let next_cursor = (transactions.len() == DEFAULT_PAGE_SIZE as usize)

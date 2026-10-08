@@ -1,17 +1,14 @@
-import type { Component } from "svelte";
-import type { Transaction } from "$lib/types/Transaction";
-import CalHeatmapVis from "$lib/components/visualizations/CalHeatmapVis.svelte";
-import TransactionCategoryStackedBarVis from "$lib/components/visualizations/TransactionCategoryStackedBarVis.svelte";
-import WaterfallVis from "$lib/components/visualizations/WaterfallVis.svelte";
-import { transformToCalHeatmap } from "$lib/transformers/CalHeatmap";
-import { transformToWaterfall } from "$lib/transformers/Waterfall";
-import { transformTransactionCategoryStackedBar } from "$lib/transformers/TransactionCategoryStackedBar";
+import type { Component } from 'svelte';
+import type { Transaction } from '$lib/types/Transaction';
+import CalHeatmapVis from '$lib/components/visualizations/CalHeatmapVis.svelte';
+import TransactionCategoryStackedBarVis from '$lib/components/visualizations/TransactionCategoryStackedBarVis.svelte';
+import WaterfallVis from '$lib/components/visualizations/WaterfallVis.svelte';
+import { transformToCalHeatmap } from '$lib/transformers/CalHeatmap';
+import { transformToWaterfall } from '$lib/transformers/Waterfall';
+import { transformTransactionCategoryStackedBar } from '$lib/transformers/TransactionCategoryStackedBar';
 
 export type WidgetConfig = { expense?: boolean; [key: string]: any };
-export type WidgetTransformer = (
-	data: Transaction[],
-	config?: WidgetConfig,
-) => any[];
+export type WidgetTransformer = (data: Transaction[], config?: WidgetConfig) => any[];
 
 export interface WidgetDefinition {
 	component: Component<any>;
@@ -20,21 +17,17 @@ export interface WidgetDefinition {
 
 // Record<string, WidgetDefinition>
 export const WidgetRegistry: Record<string, WidgetDefinition> = {
-	"cal-heatmap": {
+	'cal-heatmap': {
 		component: CalHeatmapVis,
-		transformer: (data, config) =>
-			transformToCalHeatmap(data, config?.expense ?? true),
+		transformer: (data, config) => transformToCalHeatmap(data, config?.expense ?? true)
 	},
-	"stacked-bars": {
+	'stacked-bars': {
 		component: TransactionCategoryStackedBarVis,
 		transformer: (data, config) =>
-			transformTransactionCategoryStackedBar(
-				data,
-				config?.expense ?? true,
-			),
+			transformTransactionCategoryStackedBar(data, config?.expense ?? true)
 	},
-	"month-waterfall": {
+	'month-waterfall': {
 		component: WaterfallVis,
-		transformer: (data) => transformToWaterfall(data),
-	},
+		transformer: (data) => transformToWaterfall(data)
+	}
 } as const;

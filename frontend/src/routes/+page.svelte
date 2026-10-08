@@ -69,18 +69,22 @@
 
 <PageTitle>Overview</PageTitle>
 
+<div class="mb-4">
+	<h3>Filter</h3>
+	<DateRangeSelector bind:startDate bind:endDate />
+</div>
+
 {#if data.transactions.length === 0}
 	<div class="flex pt-4 items-center gap-3">
 		<HugeiconsIcon size={20} icon={InformationCircleIcon} />
 		<p>No transactions available for this period.</p>
 	</div>
 {:else}
-	<Section title="Activity" description="A summary of your recent finances.">
-		<div class="mb-4">
-			<h3>Filter</h3>
-			<DateRangeSelector bind:startDate bind:endDate />
-		</div>
-
+	<Section
+		title="Activity"
+		description="An overview of your recent finances, including {data.transactions
+			.length} transactions."
+	>
 		<WidgetGrid {widgets} />
 	</Section>
 {/if}
