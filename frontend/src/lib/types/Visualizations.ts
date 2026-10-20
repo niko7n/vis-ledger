@@ -15,9 +15,12 @@ export type TransactionCategoryStackedBarDatum = {
 	timeLabel: string;
 };
 
-export type WaterfallDatum = {
-	amount: number;
-	change: number;
+export type WaterfallType = 'income' | 'expense';
+
+export interface WaterfallDatum {
 	category: string;
-	type: string;
-};
+	type: WaterfallType;
+	change: number;
+	start: number;
+	end: number;
+}
