@@ -35,7 +35,7 @@
 </script>
 
 <div class="flex items-center gap-2 pb-2">
-	<Drawer.Root>
+	<Drawer.Root repositionInputs={false}>
 		<Drawer.Trigger
 			class={buttonVariants({ variant: 'secondary', class: 'cursor-pointer flex-1' })}
 		>

@@ -18,7 +18,7 @@
 </script>
 
 <li class="group relative flex flex-col px-1">
-	<Drawer.Root>
+	<Drawer.Root repositionInputs={false}>
 		<Drawer.Trigger>
 			<div
 				class="flex w-full items-center justify-between py-3 group-first:pt-0 group-last:pb-0 cursor-pointer"

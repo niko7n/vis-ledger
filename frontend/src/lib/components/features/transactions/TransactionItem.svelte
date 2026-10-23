@@ -15,7 +15,7 @@
 </script>
 
 <li class="group relative flex flex-col">
-	<Drawer.Root>
+	<Drawer.Root repositionInputs={false}>
 		<Drawer.Trigger>
 			<div class="grid grid-cols-[auto_1fr_auto] min-h-18 items-center gap-2">
 				<!-- Left: ID -->
