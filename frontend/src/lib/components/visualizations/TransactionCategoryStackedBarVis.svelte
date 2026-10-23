@@ -50,7 +50,8 @@
 
 					return baseColor;
 				}}
-				onclick={(e, d: TransactionCategoryStackedBarDatum) =>
+				cursor={"pointer"}
+				onclick={(_, d: TransactionCategoryStackedBarDatum) =>
 					(selectedData = selectedData?.category === d.category ? null : d)}
 			/>
 		</Plot>

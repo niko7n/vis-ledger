@@ -28,11 +28,6 @@
 		return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * pow;
 	};
 
-	let yDomain = $derived.by(() => {
-		const values = data.flatMap((d) => [toUnits(d.start), toUnits(d.end)]);
-		return [Math.min(0, ...values), Math.max(0, ...values)];
-	});
-
 	let yScale = $derived.by(() => {
 		const values = data.flatMap((d) => [toUnits(d.start), toUnits(d.end)]);
 		const min = Math.min(0, ...values);
@@ -92,6 +87,7 @@
 			y1={(d: WaterfallDatum) => toUnits(d.start)}
 			y2={(d: WaterfallDatum) => toUnits(d.end)}
 			fill={fillFor}
+			cursor={"pointer"}
 			onclick={(_, d: WaterfallDatum) => {
 				selectedCategory = selectedCategory === d.category ? null : d.category;
 			}}

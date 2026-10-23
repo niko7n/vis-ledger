@@ -15,7 +15,7 @@ export type TransactionCategoryStackedBarDatum = {
 	timeLabel: string;
 };
 
-export type WaterfallType = 'income' | 'expense';
+export type WaterfallType = "income" | "expense";
 
 export interface WaterfallDatum {
 	category: string;
@@ -24,3 +24,10 @@ export interface WaterfallDatum {
 	start: number;
 	end: number;
 }
+
+export type TagBeeswarmDatum = {
+	tag: string;
+	count: number;
+	avgAmount: number; // cents
+	category: string; // category this tag is most often assigned to
+};

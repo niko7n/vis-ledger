@@ -34,6 +34,14 @@
 
 	let widgets = $derived([
 		{
+			id: 'tag-beeswarm',
+			title: 'Expense Tags',
+			description:
+				'Your tags by average amount. Larger words are used more often, the colour shows their usual category.',
+			VisComponent: WidgetRegistry['tag-beeswarm'].component,
+			data: WidgetRegistry['tag-beeswarm'].transformer(data.transactions, { expense: true })
+		},
+		{
 			id: 'heatmap-expense',
 			title: 'Daily Spending',
 			description:
