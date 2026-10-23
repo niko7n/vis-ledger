@@ -3,8 +3,8 @@ use crate::web::routes::AppState;
 use crate::{
     domain::{error::ApiError, transaction},
     infra::sqlite::{
-        fetch_transaction_by_id, fetch_transactions_by_date_range, fetch_untagged_transactions,
-        insert_transaction, update_transaction_tags,
+        fetch_tags, fetch_transaction_by_id, fetch_transactions_by_date_range,
+        fetch_untagged_transactions, insert_transaction, update_transaction_tags,
     },
     parser::parser::{self, deserialize_url_date},
 };
@@ -292,6 +292,25 @@ pub async fn update_transaction_category_handler(
     Ok(Json(serde_json::json!({
         "status": "success",
     })))
+}
+
+/// Returns all used tags with their usage count for autocomplete
+pub async fn get_tags(
+    Path(db_name): Path<String>,
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    let tags = fetch_tags(&pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    Ok(Json(tags))
 }
 
 pub async fn find_similar_category_and_tags_handler(

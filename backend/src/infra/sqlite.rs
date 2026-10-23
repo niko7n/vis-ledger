@@ -158,6 +158,23 @@ pub async fn update_transaction_tags(
     Ok(())
 }
 
+/// Fetch all tags that are assigned to at least one transaction, most used first
+pub async fn fetch_tags(pool: &DbPool) -> Result<Vec<transaction::TagUsage>, sqlx::Error> {
+    let tags = sqlx::query_as::<_, transaction::TagUsage>(
+        r#"
+        SELECT tg.name, COUNT(tt.transaction_id) AS usage
+        FROM tags tg
+        JOIN transaction_tags tt ON tt.tag_id = tg.id
+        GROUP BY tg.id
+        ORDER BY usage DESC, tg.name ASC
+        "#,
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(tags)
+}
+
 /// Update the transaction category
 #[tracing::instrument(skip(pool, category))]
 pub async fn update_transaction_category(

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Tag from './Tag.svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
@@ -11,8 +12,25 @@
 	}
 
 	let { tags = $bindable([]), editable = false, multiline = true }: Props = $props();
-
 	let newTagValue = $state('');
+	let knownTags = $state<string[]>([]);
+
+	// Unique per instance, since several TagLists can be on one page
+	const uid = $props.id();
+	let suggestions = $derived(knownTags.filter((t) => !tags.includes(t)));
+
+	onMount(async () => {
+		if (!editable) return;
+
+		try {
+			const res = await fetch('/api/tags');
+			if (!res.ok) return;
+			const result: { name: string; usage: number }[] = await res.json();
+			knownTags = result.map((t) => t.name);
+		} catch {
+			/* optional */
+		}
+	});
 
 	const removeTag = (tagToRemove: string) => {
 		tags = tags.filter((t) => t !== tagToRemove);
@@ -52,17 +70,24 @@
 
 {#if editable}
 	<div class="flex flex-col gap-2 pt-3">
-		<label for="newTag"><h3 style="padding: 0">Add a new tag</h3></label>
+		<label for="newTag-{uid}"><h3 style="padding: 0">Add a new tag</h3></label>
 		<input
-			id="newTag"
+			id="newTag-{uid}"
 			name="newTag"
 			type="text"
+			list="tag-suggestions-{uid}"
+			autocomplete="off"
 			placeholder="Add a new tag"
 			bind:value={newTagValue}
 			onkeydown={(e) => e.key === 'Enter' && addTag()}
 			required
 			class="w-full rounded-base border bg-popover cursor-pointer"
 		/>
+		<datalist id="tag-suggestions-{uid}">
+			{#each suggestions as tag}
+				<option value={tag}></option>
+			{/each}
+		</datalist>
 		<Button onclick={addTag}>Add Tag</Button>
 	</div>
 {/if}

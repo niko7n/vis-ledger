@@ -78,7 +78,7 @@ pub struct ReportTransaction {
     pub category: Option<TxnCategory>,
 }
 
-// Aggregated information used for the report generation flow
+/// Aggregated information used for the report generation flow
 #[derive(Deserialize, Serialize, Debug)]
 pub struct ReportAggregates {
     pub total_spend_euros: String,
@@ -95,6 +95,13 @@ pub struct EmbeddingTransaction {
     pub payee: String,
     pub purpose: Option<String>,
     pub transaction_type: TxnType,
+}
+
+/// Existing tag with how often it is used
+#[derive(Debug, Clone, FromRow, Serialize)]
+pub struct TagUsage {
+    pub name: String,
+    pub usage: i64,
 }
 
 impl fmt::Display for TxnType {

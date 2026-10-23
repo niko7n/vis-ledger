@@ -32,6 +32,10 @@ pub fn create_app(state: AppState) -> Router {
             get(handlers::transactions_handlers::get_untagged_transactions),
         )
         .route(
+            "/{name}/tags",
+            get(handlers::transactions_handlers::get_tags),
+        )
+        .route(
             "/{name}/transactions/upload",
             post(handlers::transactions_handlers::upload_csv),
         )
