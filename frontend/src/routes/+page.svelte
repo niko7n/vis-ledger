@@ -61,8 +61,8 @@
 			title: 'Cash Flow',
 			description:
 				'A summary of your income and expenses. A positive balance means you earned more than you spent.',
-			VisComponent: WidgetRegistry['month-waterfall'].component,
-			data: WidgetRegistry['month-waterfall'].transformer(data.transactions)
+			VisComponent: WidgetRegistry['waterfall'].component,
+			data: WidgetRegistry['waterfall'].transformer(data.transactions)
 		}
 	]);
 </script>

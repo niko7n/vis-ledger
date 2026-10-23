@@ -1,5 +1,5 @@
-import { env } from '$env/dynamic/private';
 import { error, isHttpError } from '@sveltejs/kit';
+import { backendUrl } from './backend';
 
 const PAGE_LIMIT = 1000;
 
@@ -13,9 +13,6 @@ export async function fetchTransactions(
 	const from = url.searchParams.get('from') || '';
 	const to = url.searchParams.get('to') || '';
 	let cursor = url.searchParams.get('cursor') || '';
-	const dbName = locals.dbName;
-
-	const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
 
 	const allTxs = [];
 	let nextCursor: string | null = null;
@@ -28,7 +25,7 @@ export async function fetchTransactions(
 			if (cursor) query.set('cursor', cursor);
 			query.set('limit', String(limit));
 
-			const apiURL = `${baseUrl}/api/${dbName}/transactions?${query}`;
+			const apiURL = backendUrl(locals, `/transactions?${query}`);
 			const response = await fetch(apiURL);
 
 			if (!response.ok) {

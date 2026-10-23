@@ -1,11 +1,9 @@
-import { env } from '$env/dynamic/private';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import { backendUrl } from '$lib/server/backend';
 
 export const POST: RequestHandler = async ({ request, locals, fetch }) => {
-	const dbName = locals.dbName;
-	const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
-	const apiURL = `${baseUrl}/api/${dbName}/generate-report`;
+	const apiURL = backendUrl(locals, '/generate-report');
 
 	try {
 		const body = await request.json();

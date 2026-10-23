@@ -1,6 +1,6 @@
 import type { Actions } from '../import/$types';
-import { env } from '$env/dynamic/private';
 import { fail } from '@sveltejs/kit';
+import { backendUrl } from '$lib/server/backend';
 
 export const actions: Actions = {
 	upload: async ({ locals, request, fetch }) => {
@@ -11,9 +11,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'No file' });
 		}
 
-		const dbName = locals.dbName;
-		const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
-		const apiURL = `${baseUrl}/api/${dbName}/transactions/upload`;
+		const apiURL = backendUrl(locals, '/transactions/upload');
 
 		const uploadData = new FormData();
 		uploadData.append('file', file);

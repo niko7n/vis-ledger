@@ -8,7 +8,8 @@
 		'/': 'Overview',
 		'/transactions': 'Transactions',
 		'/settings': 'Settings',
-		'/import': 'Import'
+		'/import': 'Import',
+		'/report': 'Report'
 	};
 
 	let currentTitle = $derived(routeTitles[page.route.id ?? '']);
@@ -18,7 +19,7 @@
 	class="absolute top-0 left-0 w-full z-20 pt-[env(safe-area-inset-top)] border-transparent transition-all duration-100"
 	class:scrolled-header={isScrolled}
 >
-	<div class="flex items-center justify-center h-12 px-4">
+	<div class="flex items-center justify-center h-12 px-4 tracking-wide">
 		<h3
 			class="font-bold transition-opacity duration-200"
 			class:opacity-100={isScrolled}
@@ -33,7 +34,7 @@
 	.scrolled-header {
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
-		background-color: color-mix(in srgb, var(--background), transparent 20%);
+		background-color: color-mix(in srgb, var(--background), transparent 50%);
 		border-bottom: 1px solid var(--border);
 	}
 </style>

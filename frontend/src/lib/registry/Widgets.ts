@@ -10,6 +10,13 @@ import { transformTransactionCategoryStackedBar } from '$lib/transformers/Transa
 export type WidgetConfig = { expense?: boolean; [key: string]: any };
 export type WidgetTransformer = (data: Transaction[], config?: WidgetConfig) => any[];
 
+// Decides whether a widget should show expenses or income.
+export const resolveExpense = (data: Transaction[], config?: WidgetConfig): boolean => {
+	if (typeof config?.expense === 'boolean') return config.expense;
+	const net = data.reduce((sum, t) => sum + t.amount, 0);
+	return net <= 0;
+};
+
 export interface WidgetDefinition {
 	component: Component<any>;
 	transformer: WidgetTransformer;
@@ -26,7 +33,7 @@ export const WidgetRegistry: Record<string, WidgetDefinition> = {
 		transformer: (data, config) =>
 			transformTransactionCategoryStackedBar(data, config?.expense ?? true)
 	},
-	'month-waterfall': {
+	waterfall: {
 		component: WaterfallVis,
 		transformer: (data) => transformToWaterfall(data)
 	}

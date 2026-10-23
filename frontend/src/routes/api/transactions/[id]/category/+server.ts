@@ -1,12 +1,9 @@
-import { env } from '$env/dynamic/private';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import { backendUrl } from '$lib/server/backend';
 
 export const PUT: RequestHandler = async ({ request, params, locals, fetch }) => {
-	const dbName = locals.dbName;
-	const baseUrl = env.BACKEND_INTERNAL_URL || 'http://localhost:3000';
-
-	const apiURL = `${baseUrl}/api/${dbName}/transactions/${params.id}/category`;
+	const apiURL = backendUrl(locals, `/transactions/${params.id}/category`);
 
 	try {
 		const body = await request.json();

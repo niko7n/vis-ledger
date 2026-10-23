@@ -41,8 +41,8 @@ Output valid JSON matching this schema:
         title: "Insufficient Savings Buffer for Emergency Needs",
         description: "As you can see in the visualization you have limited available funds for savings. Combined with recurring payments like rent (660€) and insurance (~230€), you are spending approximately 890€ each month/year just on fixed obligations plus daily living costs.",
         visualization: "waterfall",
-        from: "2026-05-01",
-        to: "2026-05-30"
+        from: "YYYY-MM-DD",
+        to: "YYYY-MM-DD"
     ]
 }
 
@@ -53,6 +53,7 @@ Output valid JSON matching this schema:
 - Keep the entire report concise and readable in approximately one minute.
 - Use plain language suitable for a non-expert.
 - Be specific rather than generic.
+- from/to must lie within the requested report period.
 "#;
 
 pub async fn generate_financial_report(

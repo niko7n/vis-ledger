@@ -1,4 +1,7 @@
 <script lang="ts">
+	import * as Alert from '$lib/components/ui/alert';
+	import { HugeiconsIcon } from '@hugeicons/svelte';
+	import { Alert02Icon } from '@hugeicons/core-free-icons';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import ReportBody from './ReportBody.svelte';
 	import ReportSetup from './ReportSetup.svelte';
@@ -19,7 +22,13 @@
 {/if}
 
 {#if reportStore.errorMsg}
-	<p class="text-destructive mb-4 text-sm">{reportStore.errorMsg}</p>
+	<Alert.Root variant="destructive">
+		<HugeiconsIcon icon={Alert02Icon} />
+		<Alert.Title>Something went wrong</Alert.Title>
+		<Alert.Description>
+			{reportStore.errorMsg}
+		</Alert.Description>
+	</Alert.Root>
 {/if}
 
 {#if reportStore.isGenerating}
