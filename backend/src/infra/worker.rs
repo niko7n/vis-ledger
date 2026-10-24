@@ -1,4 +1,4 @@
-use crate::domain::transaction::EmbeddingTransaction;
+use crate::domain::transaction::{EmbeddingTransaction, TxnType};
 use crate::infra::embedder::LocalEmbedder;
 use crate::infra::lancedb::LanceRegistry;
 use crate::infra::sqlite::DbPool;
@@ -39,19 +39,7 @@ pub async fn run_embedding_worker(
         }
 
         // Prepare text and embed
-        let texts_to_embed: Vec<String> = pending_txs
-            .iter()
-            .map(|tx| {
-                format!(
-                    "{} to {} from {}; purpose: {}",
-                    tx.transaction_type,
-                    tx.payee,
-                    tx.payer,
-                    tx.purpose.as_deref().unwrap_or("")
-                )
-            })
-            .collect();
-
+        let texts_to_embed: Vec<String> = pending_txs.iter().map(embedding_text).collect();
         let ids: Vec<i64> = pending_txs.iter().map(|tx| tx.id).collect();
 
         // Generate embeddings
@@ -79,5 +67,86 @@ pub async fn run_embedding_worker(
             "Successfully embedded and synced {} transactions.",
             pending_txs.len()
         );
+    }
+}
+
+// Helper Functions
+
+/// Build the embedding text
+fn embedding_text(tx: &EmbeddingTransaction) -> String {
+    let counterparty = match tx.transaction_type {
+        TxnType::Debit => &tx.payee,
+        TxnType::Credit => &tx.payer,
+    };
+    let purpose = normalize(tx.purpose.as_deref().unwrap_or(""));
+    format!("{} {}", normalize(counterparty), purpose)
+        .trim()
+        .to_string()
+}
+
+/// Lowercases and drops tokens without meaning (dates, reference numbers, IBANs)
+fn normalize(text: &str) -> String {
+    text.split(|c: char| c.is_whitespace() || matches!(c, '/' | ',' | ';' | ':' | '+' | '*'))
+        .map(|t| t.trim_matches(|c: char| !c.is_alphanumeric()))
+        .filter(|t| {
+            let digits = t.chars().filter(|c| c.is_ascii_digit()).count();
+            digits < 3 && t.chars().any(char::is_alphabetic)
+        })
+        .map(str::to_lowercase)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// TEST
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_drops_dates_and_card_numbers() {
+        assert_eq!(
+            normalize("REWE Markt GmbH//DE 2024-03-01T12:00 Kartennr. 4871********1234"),
+            "rewe markt gmbh de kartennr"
+        );
+    }
+
+    #[test]
+    fn normalize_drops_ibans_and_reference_numbers() {
+        assert_eq!(
+            normalize("Miete Oktober 2026 DE5812345678910 Ref. 202345"),
+            "miete oktober ref"
+        );
+    }
+
+    #[test]
+    fn normalize_keeps_umlauts_and_short_codes() {
+        assert_eq!(normalize("Bäckerei Müller A1"), "bäckerei müller a1");
+    }
+
+    #[test]
+    fn normalize_handles_empty_input() {
+        assert_eq!(normalize(""), "");
+        assert_eq!(normalize("  //  2024-01-01 "), "");
+    }
+
+    #[test]
+    fn embedding_text_uses_counterparty() {
+        let debit = EmbeddingTransaction {
+            id: 1,
+            payer: "Max Mustermann".to_string(),
+            payee: "Watcher International B.V.".to_string(),
+            purpose: Some("Abo 2026-10".to_string()),
+            transaction_type: TxnType::Debit,
+        };
+        assert_eq!(embedding_text(&debit), "watcher international b.v abo");
+
+        let credit = EmbeddingTransaction {
+            id: 2,
+            payer: "Uni Muterstadt".to_string(),
+            payee: "Max Mustermann".to_string(),
+            purpose: None,
+            transaction_type: TxnType::Credit,
+        };
+        assert_eq!(embedding_text(&credit), "uni musterstadt");
     }
 }

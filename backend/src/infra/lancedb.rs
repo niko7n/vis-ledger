@@ -134,14 +134,22 @@ impl LanceRegistry {
         &self,
         db_name: &str,
         query_vector: Vec<f32>,
+        candidate_ids: &[i64],
         limit: usize,
     ) -> Result<Vec<(i64, f32)>, Box<dyn std::error::Error>> {
         let conn = self.get_or_create(db_name).await?;
         let table = conn.open_table(TABLE_NAME).execute().await?;
 
+        let id_list = candidate_ids
+            .iter()
+            .map(i64::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+
         let batches = table
             .query()
             .nearest_to(query_vector)?
+            .only_if(format!("id IN ({})", id_list))
             .limit(limit)
             .execute()
             .await?

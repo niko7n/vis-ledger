@@ -335,6 +335,28 @@ pub async fn find_similar_category_and_tags_handler(
         ));
     }
 
+    // Only transactions with a category or tag can contribute suggestions
+    let candidate_ids: Vec<i64> = sqlx::query_scalar(
+        "SELECT id FROM transactions WHERE category IS NOT NULL AND id != ?1
+         UNION
+         SELECT transaction_id FROM transaction_tags WHERE transaction_id != ?1",
+    )
+    .bind(tx_id)
+    .fetch_all(&pool)
+    .await
+    .map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    if candidate_ids.is_empty() {
+        return Ok(Json(SimilarTransactionsResponse {
+            category: None,
+            tags: Vec::new(),
+        }));
+    }
+
+    // Get the vector we search similar vectors for by id
     let query_vector_opt = state
         .lance_registry
         .get_vector_by_id(&db_name, tx_id)
@@ -349,9 +371,10 @@ pub async fn find_similar_category_and_tags_handler(
         return Err(ApiError::NotFound);
     };
 
+    // Search
     let mut similar_vectors = state
         .lance_registry
-        .search(&db_name, query_vector, 20)
+        .search(&db_name, query_vector, &candidate_ids, 20)
         .await
         .map_err(|e| {
             tracing::error!("LanceDB Search Error: {}", e);
