@@ -1,9 +1,10 @@
 import type { TransactionCategoryStackedBarDatum } from '$lib/types/Visualizations';
+import type { Transaction } from '$lib/types/Transaction';
 
-export function transformTransactionCategoryStackedBar(
+export const transformTransactionCategoryStackedBar = (
 	data: Transaction[],
 	expense: boolean
-): TransactionCategoryStackedBarDatum[] {
+): TransactionCategoryStackedBarDatum[] => {
 	if (!data || data.length === 0) return [];
 
 	const oldestDate = new Date(data[0].booking_date.split('T')[0]);
@@ -56,4 +57,4 @@ export function transformTransactionCategoryStackedBar(
 	}
 
 	return Array.from(aggregationMap.values()).sort((a, b) => a.date.getTime() - b.date.getTime());
-}
+};

@@ -11,6 +11,8 @@
 		EXPENSE_CATEGORIES,
 		formatCategoryLabel
 	} from '$lib/category-tag-dictionary';
+	import type { Evaluation, ScoreEntry, Tier } from '$lib/types/AutoCat';
+
 	import { createQueue } from './categorizationQueue.svelte';
 
 	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
@@ -28,16 +30,20 @@
 	let skipped = $derived(queue.total_skipped);
 	let totalInQueue = $derived(queue.total_in_queue || pendingCount);
 
-	const handleNext = (
-		suggestions: {
-			auto_tags: string[];
-			review_tags: string[];
-			category: string;
-		} | null
-	) => {
+	let scores: ScoreEntry[] = $state([]);
+
+	const tierDot: Record<Tier, string> = {
+		auto: 'bg-progress-auto',
+		review: 'bg-progress-reviewed',
+		none: 'bg-muted-foreground/40'
+	};
+
+	const handleNext = (suggestions: Evaluation | null) => {
 		if (suggestions) {
 			selectedTags = [...new Set([...suggestions.auto_tags, ...suggestions.review_tags])];
-			selectedCategory = queue.items[0]?.category || suggestions.category || '';
+			selectedCategory =
+				queue.items[0]?.category || suggestions.auto_category || suggestions.review_category || '';
+			scores = suggestions.scores;
 		}
 	};
 
@@ -131,7 +137,7 @@
 											{queue.items[0].payee}
 										</h4>
 									{/if}
-									<em class="text-muted-foreground text-sm mt-1">
+									<em class="text-muted-foreground tabular-nums text-sm mt-1">
 										{queue.items[0].booking_date}
 									</em>
 								</div>
@@ -141,10 +147,24 @@
 									</p>
 								</div>
 							</div>
-							<p class="pt-4 text-muted-foreground leading-relaxed text-md">
+							<p class="pt-2 text-muted-foreground leading-relaxed text-md">
 								{queue.items[0].purpose}
 							</p>
 						</Card>
+						{#if scores.length > 0}
+							<div
+								class="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 font-mono text-xs text-muted-foreground tabular-nums"
+							>
+								<p>Reason (0 is best):</p>
+								{#each scores as s}
+									<span class="flex items-center gap-1.5" title="{s.kind} · {s.tier}">
+										<span class="size-2 rounded-full {tierDot[s.tier]}"></span>
+										{s.label}
+										<span class="text-foreground">{s.distance.toFixed(3)}</span>
+									</span>
+								{/each}
+							</div>
+						{/if}
 
 						<!-- Form -->
 						<div>

@@ -99,7 +99,7 @@
 					selectedData?.date.getTime() === d.date.getTime() ? 'var(--primary)' : 'transparent'}
 				strokeWidth={(d) => (selectedData?.date.getTime() === d.date.getTime() ? 5 : 0)}
 				inset={0.2}
-				cursor={"pointer"}
+				cursor="pointer"
 				onclick={handleCellClick}
 			/>
 		</Plot>

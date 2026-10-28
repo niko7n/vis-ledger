@@ -3,7 +3,7 @@
 	import DateRangeSelector from '$lib/components/ui/date-range/DateRangeSelector.svelte';
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import PageTitle from '$lib/components/ui/page-title/PageTitle.svelte';
 	import AutoCatWrapper from '$lib/components/features/auto-categorization/AutoCatWrapper.svelte';
@@ -16,6 +16,21 @@
 	let allTxns = $state<Transaction[]>([]);
 	let startDate = $state('');
 	let endDate = $state('');
+
+	const refreshlist = async () => {
+		if (page.url.searchParams.has('cursor')) {
+			const query = new URLSearchParams(page.url.searchParams);
+			query.delete('cursor');
+			await goto(`?${query.toString()}`, {
+				invalidateAll: true,
+				replaceState: true,
+				noScroll: true,
+				keepFocus: true
+			});
+		} else {
+			await invalidateAll();
+		}
+	};
 
 	$effect(() => {
 		if (!data.transactions) return;
@@ -32,7 +47,7 @@
 				const newItems = data.transactions || [];
 				const existingIds = new Set(allTxns.map((t) => t.id));
 
-				const uniqueNewItems = newItems.filter((t) => !existingIds.has(t.id));
+				const uniqueNewItems = newItems.filter((t: Transaction) => !existingIds.has(t.id));
 
 				allTxns = [...allTxns, ...uniqueNewItems];
 			});
@@ -75,7 +90,7 @@
 </script>
 
 <PageTitle>Transactions</PageTitle>
-<AutoCatWrapper />
+<AutoCatWrapper onClose={refreshlist} />
 
 <h3>Filter</h3>
 <DateRangeSelector bind:startDate bind:endDate />

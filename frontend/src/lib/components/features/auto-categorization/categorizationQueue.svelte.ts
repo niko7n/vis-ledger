@@ -1,3 +1,4 @@
+import type { Evaluation } from '$lib/types/AutoCat';
 import type { Transaction } from '$lib/types/Transaction';
 import { evaluateTransaction, saveTagAndCategory } from './categorization';
 
@@ -18,10 +19,10 @@ export function createQueue() {
 
 		for (const tx of queue) {
 			try {
-				const { auto_tags, review_tags, category } = await evaluateTransaction(tx);
+				const result: Evaluation = await evaluateTransaction(tx);
 
-				if (category && auto_tags.length > 0 && review_tags.length === 0) {
-					await saveTagAndCategory(tx.id, auto_tags, category);
+				if (result.is_confident) {
+					await saveTagAndCategory(tx.id, result.auto_tags, result.auto_category);
 					done += 1;
 					total_auto_categorized += 1;
 				} else {

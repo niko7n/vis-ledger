@@ -3,11 +3,13 @@
 	import AutoCatCard from '$lib/components/features/auto-categorization/AutoCatCard.svelte';
 	import AutoCatBody from './AutoCatBody.svelte';
 
+	let { onClose }: { onClose?: () => void } = $props();
+
 	let unCategorized: number = $state(0);
 	let needCategorization = $derived(unCategorized !== null && unCategorized > 0);
 	let layoverOpen = $state(false);
 
-	onMount(async () => {
+	const loadCount = async () => {
 		try {
 			const response = await fetch(`/api/transactions/untagged`);
 			const data = await response.json();
@@ -16,6 +18,17 @@
 			console.error('Failed to fetch untagged count', err);
 			unCategorized = 0;
 		}
+	};
+
+	onMount(loadCount);
+
+	let wasOpen = false;
+	$effect(() => {
+		if (wasOpen && !layoverOpen) {
+			loadCount();
+			onClose?.();
+		}
+		wasOpen = layoverOpen;
 	});
 </script>
 

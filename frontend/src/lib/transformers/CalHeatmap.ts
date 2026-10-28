@@ -1,7 +1,8 @@
 import type { CalHeatmapDatum } from '$lib/types/Visualizations';
+import type { Transaction } from '$lib/types/Transaction';
 
 // Always just the last 365 days
-export function transformToCalHeatmap(data: Transaction[], expense: boolean): CalHeatmapDatum[] {
+export const transformToCalHeatmap = (data: Transaction[], expense: boolean): CalHeatmapDatum[] => {
 	if (!data || data.length === 0) return [];
 
 	// filter income/expense
@@ -41,4 +42,4 @@ export function transformToCalHeatmap(data: Transaction[], expense: boolean): Ca
 			dayOfWeek: d.getUTCDay()
 		};
 	});
-}
+};

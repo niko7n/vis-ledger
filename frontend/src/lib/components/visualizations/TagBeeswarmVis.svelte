@@ -54,7 +54,7 @@
 		height={PLOT_HEIGHT}
 		inset={MAX_RADIUS * fit}
 		r={{ type: 'linear', domain: [0, MAX_RADIUS], range: [0, MAX_RADIUS] }}
-		y={{ type: 'log', grid: true, label: 'Ø amount (€)' }}
+		y={{ type: 'symlog', constant: 1, grid: true, label: 'Ø amount (€)' }}
 		x={{ axis: false }}
 	>
 		<Text

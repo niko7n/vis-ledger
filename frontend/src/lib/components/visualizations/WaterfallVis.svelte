@@ -87,7 +87,7 @@
 			y1={(d: WaterfallDatum) => toUnits(d.start)}
 			y2={(d: WaterfallDatum) => toUnits(d.end)}
 			fill={fillFor}
-			cursor={"pointer"}
+			cursor="pointer"
 			onclick={(_, d: WaterfallDatum) => {
 				selectedCategory = selectedCategory === d.category ? null : d.category;
 			}}

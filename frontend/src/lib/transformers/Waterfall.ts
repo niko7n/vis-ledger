@@ -1,7 +1,7 @@
 import type { WaterfallDatum } from '$lib/types/Visualizations';
 import type { Transaction } from '$lib/types/Transaction';
 
-export function transformToWaterfall(transactions: Transaction[]): WaterfallDatum[] {
+export const transformToWaterfall = (transactions: Transaction[]): WaterfallDatum[] => {
 	const income = new Map<string, number>();
 	const expenses = new Map<string, number>();
 
@@ -39,4 +39,4 @@ export function transformToWaterfall(transactions: Transaction[]): WaterfallDatu
 	});
 
 	return data;
-}
+};

@@ -50,7 +50,7 @@
 
 					return baseColor;
 				}}
-				cursor={"pointer"}
+				cursor="pointer"
 				onclick={(_, d: TransactionCategoryStackedBarDatum) =>
 					(selectedData = selectedData?.category === d.category ? null : d)}
 			/>

@@ -34,14 +34,6 @@
 
 	let widgets = $derived([
 		{
-			id: 'tag-beeswarm',
-			title: 'Expense Tags',
-			description:
-				'Your tags by average amount. Larger words are used more often, the colour shows their usual category.',
-			VisComponent: WidgetRegistry['tag-beeswarm'].component,
-			data: WidgetRegistry['tag-beeswarm'].transformer(data.transactions, { expense: true })
-		},
-		{
 			id: 'heatmap-expense',
 			title: 'Daily Spending',
 			description:
@@ -71,6 +63,14 @@
 				'A summary of your income and expenses. A positive balance means you earned more than you spent.',
 			VisComponent: WidgetRegistry['waterfall'].component,
 			data: WidgetRegistry['waterfall'].transformer(data.transactions)
+		},
+		{
+			id: 'tag-beeswarm',
+			title: 'Expense Tags',
+			description:
+				'Your tags by average amount. Larger words are used more often, the colour shows their usual category.',
+			VisComponent: WidgetRegistry['tag-beeswarm'].component,
+			data: WidgetRegistry['tag-beeswarm'].transformer(data.transactions, { expense: true })
 		}
 	]);
 </script>
