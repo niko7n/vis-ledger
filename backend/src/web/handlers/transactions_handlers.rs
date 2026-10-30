@@ -1,9 +1,10 @@
+use crate::domain::transaction::TxnCategory;
 use crate::web::routes::AppState;
 use crate::{
-    domain::error::ApiError,
+    domain::{error::ApiError, transaction},
     infra::sqlite::{
-        fetch_transaction_by_id, fetch_transactions_by_date_range, fetch_untagged_transactions,
-        insert_transaction, update_transaction_tags,
+        fetch_tags, fetch_transaction_by_id, fetch_transactions_by_date_range,
+        fetch_untagged_transactions, insert_transaction, update_transaction_tags,
     },
     parser::parser::{self, deserialize_url_date},
 };
@@ -14,13 +15,14 @@ use axum::{
     response::IntoResponse,
 };
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::HashSet;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
-const DEFAULT_PAGE_SIZE: i64 = 15;
+const DEFAULT_PAGE_SIZE: i64 = 30;
+const MAX_PAGE_SIZE: i64 = 1000;
 
 // === Data Structures ===
 
@@ -31,6 +33,7 @@ pub struct TransactionParams {
     #[serde(default, deserialize_with = "deserialize_url_date")]
     pub to: Option<NaiveDate>,
     pub cursor: Option<String>,
+    pub limit: Option<i64>,
 }
 
 impl TransactionParams {
@@ -75,10 +78,26 @@ pub struct TagFilterParams {
 }
 
 #[derive(Deserialize, Serialize)]
-pub struct TagDistanceCount {
+pub struct TagDistance {
     pub tag: String,
     pub distance: f32,
-    pub occurrences: usize,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct CategoryDistance {
+    pub category: TxnCategory,
+    pub distance: f32,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct SimilarTransactionsResponse {
+    pub category: Option<CategoryDistance>,
+    pub tags: Vec<TagDistance>,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct UpdateCategoryRequest {
+    pub category: Option<transaction::TxnCategory>,
 }
 
 // === Handlers  ===
@@ -96,18 +115,19 @@ pub async fn get_transactions(
         .await
         .map_err(log_db_err)?;
 
-    let transactions = fetch_transactions_by_date_range(
-        &params.from,
-        &params.to,
-        cursor_id,
-        DEFAULT_PAGE_SIZE,
-        &pool,
-    )
-    .await
-    .map_err(|e| {
-        tracing::error!("DB Fetch Error: {}", e);
-        ApiError::InternalError
-    })?;
+    let limit = params
+        .limit
+        .filter(|&l| l > 0)
+        .unwrap_or(DEFAULT_PAGE_SIZE)
+        .min(MAX_PAGE_SIZE);
+
+    let transactions =
+        fetch_transactions_by_date_range(&params.from, &params.to, cursor_id, limit, &pool)
+            .await
+            .map_err(|e| {
+                tracing::error!("DB Fetch Error: {}", e);
+                ApiError::InternalError
+            })?;
 
     // Generate next cursor if the limit is hit
     let next_cursor = (transactions.len() == DEFAULT_PAGE_SIZE as usize)
@@ -234,7 +254,66 @@ pub async fn update_transaction_tags_handler(
     })))
 }
 
-pub async fn find_similar_tags_handler(
+pub async fn update_transaction_category_handler(
+    Path((db_name, tx_id)): Path<(String, i64)>,
+    State(state): State<AppState>,
+    Json(payload): Json<UpdateCategoryRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    let tx = fetch_transaction_by_id(tx_id, &pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::NotFound
+    })?;
+
+    if let Some(category) = &payload.category {
+        let is_valid_match = match tx.transaction_type {
+            transaction::TxnType::Credit => category.is_income(),
+            transaction::TxnType::Debit => category.is_expense(),
+        };
+        if !is_valid_match {
+            return Err(ApiError::Conflict(
+                "Category type (income/expense) does not match the transaction type".into(),
+            ));
+        }
+    }
+
+    crate::infra::sqlite::update_transaction_category(tx_id, payload.category, &pool)
+        .await
+        .map_err(|e| {
+            tracing::error!("DB Update Error: {}", e);
+            ApiError::InternalError
+        })?;
+
+    Ok(Json(serde_json::json!({
+        "status": "success",
+    })))
+}
+
+/// Returns all used tags with their usage count for autocomplete
+pub async fn get_tags(
+    Path(db_name): Path<String>,
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, ApiError> {
+    let pool = state
+        .db_registry
+        .get_or_create(&db_name)
+        .await
+        .map_err(log_db_err)?;
+
+    let tags = fetch_tags(&pool).await.map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    Ok(Json(tags))
+}
+
+pub async fn find_similar_category_and_tags_handler(
     Path((db_name, tx_id)): Path<(String, i64)>,
     State(state): State<AppState>,
 ) -> Result<impl IntoResponse, ApiError> {
@@ -256,6 +335,28 @@ pub async fn find_similar_tags_handler(
         ));
     }
 
+    // Only transactions with a category or tag can contribute suggestions
+    let candidate_ids: Vec<i64> = sqlx::query_scalar(
+        "SELECT id FROM transactions WHERE category IS NOT NULL AND id != ?1
+         UNION
+         SELECT transaction_id FROM transaction_tags WHERE transaction_id != ?1",
+    )
+    .bind(tx_id)
+    .fetch_all(&pool)
+    .await
+    .map_err(|e| {
+        tracing::error!("DB Fetch Error: {}", e);
+        ApiError::InternalError
+    })?;
+
+    if candidate_ids.is_empty() {
+        return Ok(Json(SimilarTransactionsResponse {
+            category: None,
+            tags: Vec::new(),
+        }));
+    }
+
+    // Get the vector we search similar vectors for by id
     let query_vector_opt = state
         .lance_registry
         .get_vector_by_id(&db_name, tx_id)
@@ -270,18 +371,23 @@ pub async fn find_similar_tags_handler(
         return Err(ApiError::NotFound);
     };
 
-    let similar_vectors = state
+    // Search
+    let mut similar_vectors = state
         .lance_registry
-        .search(&db_name, query_vector, 20)
+        .search(&db_name, query_vector, &candidate_ids, 20)
         .await
         .map_err(|e| {
             tracing::error!("LanceDB Search Error: {}", e);
             ApiError::InternalError
         })?;
 
-    // HashMap to count occurrences (the float is converted to a binary representation as floats
-    // are NaN)
-    let mut tag_counts: HashMap<(String, u32), usize> = HashMap::new();
+    // Sort similar vectors from closest to furthest
+    similar_vectors.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(Ordering::Equal));
+
+    let mut closest_category: Option<CategoryDistance> = None;
+    let mut seen_tags = HashSet::new();
+    let mut result_tags = Vec::new();
+
     for (sim_tx_id, distance) in similar_vectors {
         let sim_tx = fetch_transaction_by_id(sim_tx_id, &pool)
             .await
@@ -290,32 +396,31 @@ pub async fn find_similar_tags_handler(
                 ApiError::InternalError
             })?;
 
-        let dist_bits = distance.to_bits();
+        // get the closest category (since its sorted the first one)
+        if let Some(cat) = sim_tx.category
+            && closest_category.is_none()
+            && sim_tx_id != tx_id
+        {
+            closest_category = Some(CategoryDistance {
+                category: cat,
+                distance,
+            });
+        }
 
+        // keep only the closest distance for each tag
         if let Some(tags_json) = sim_tx.tags {
             for tag in tags_json.0 {
-                let key = (tag, dist_bits);
-                *tag_counts.entry(key).or_insert(0) += 1;
+                if seen_tags.insert(tag.clone()) {
+                    result_tags.push(TagDistance { tag, distance });
+                }
             }
         }
     }
 
-    let mut result: Vec<TagDistanceCount> = tag_counts
-        .into_iter()
-        .map(|((tag, dist_bits), occurrences)| TagDistanceCount {
-            tag,
-            distance: f32::from_bits(dist_bits),
-            occurrences,
-        })
-        .collect();
-
-    result.sort_by(|a, b| {
-        a.distance
-            .partial_cmp(&b.distance)
-            .unwrap_or(Ordering::Equal)
-    });
-
-    Ok(Json(result))
+    Ok(Json(SimilarTransactionsResponse {
+        category: closest_category,
+        tags: result_tags,
+    }))
 }
 
 // === Helpers ===

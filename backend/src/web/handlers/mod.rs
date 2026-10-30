@@ -1,4 +1,5 @@
 pub mod transactions_handlers;
+pub mod report_handlers;
 pub mod database_handlers;
 
 use axum::{

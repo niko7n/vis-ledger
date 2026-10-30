@@ -1,9 +1,9 @@
 <script lang="ts">
-	import "./layout.css";
-	import favicon from "$lib/assets/favicon.svg";
-	import { ModeWatcher } from "mode-watcher";
-	import Navbar from "$lib/components/ui/navbar/Navbar.svelte";
-	import Topbar from "$lib/components/ui/topbar/Topbar.svelte";
+	import './layout.css';
+	import favicon from '$lib/assets/favicon.svg';
+	import { ModeWatcher } from 'mode-watcher';
+	import Navbar from '$lib/components/ui/navbar/Navbar.svelte';
+	import Topbar from '$lib/components/ui/topbar/Topbar.svelte';
 
 	let { children } = $props();
 	let mainScrollY = $state(0);
@@ -14,11 +14,8 @@
 
 	<link rel="manifest" href="/manifest.webmanifest" />
 
-	<meta name="apple-mobile-web-app-capable" content="yes" />
-	<meta
-		name="apple-mobile-web-app-status-bar-style"
-		content="black-translucent"
-	/>
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 	<meta name="apple-mobile-web-app-title" content="VIS-Ledger" />
 	<link rel="apple-touch-icon" href="/icon-512x512.png" />
 </svelte:head>

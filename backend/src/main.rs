@@ -11,7 +11,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-                "vis_ledger_backend=debug,tower_http=debug,axum::rejection=trace".into()
+                "vis_ledger_backend=info,tower_http=info,axum::rejection=trace".into()
             }),
         )
         .with(tracing_subscriber::fmt::layer())
@@ -35,6 +35,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     tracing::info!("listening on {}", addr);
     axum::serve(listener, app).await?;
+
 
     Ok(())
 }

@@ -158,6 +158,38 @@ pub async fn update_transaction_tags(
     Ok(())
 }
 
+/// Fetch all tags that are assigned to at least one transaction, most used first
+pub async fn fetch_tags(pool: &DbPool) -> Result<Vec<transaction::TagUsage>, sqlx::Error> {
+    let tags = sqlx::query_as::<_, transaction::TagUsage>(
+        r#"
+        SELECT tg.name, COUNT(tt.transaction_id) AS usage
+        FROM tags tg
+        JOIN transaction_tags tt ON tt.tag_id = tg.id
+        GROUP BY tg.id
+        ORDER BY usage DESC, tg.name ASC
+        "#,
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(tags)
+}
+
+/// Update the transaction category
+#[tracing::instrument(skip(pool, category))]
+pub async fn update_transaction_category(
+    tx_id: i64,
+    category: Option<transaction::TxnCategory>,
+    pool: &DbPool,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE transactions SET category = ? WHERE id = ?")
+        .bind(category.map(|c| c as i32)) // set column to NULL when no valid category is given
+        .bind(tx_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 /// Fetch a single transaction by its unique ID.
 pub async fn fetch_transaction_by_id(
     tx_id: i64,
@@ -169,6 +201,7 @@ pub async fn fetch_transaction_by_id(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -186,6 +219,42 @@ pub async fn fetch_transaction_by_id(
     Ok(tx)
 }
 
+/// Fetch transactions with less fields where booking_date is between `from` and `to` (inclusive).
+/// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
+pub async fn fetch_report_transactions_by_date_range(
+    from: &Option<NaiveDate>,
+    to: &Option<NaiveDate>,
+    pool: &DbPool,
+) -> Result<Vec<transaction::ReportTransaction>, sqlx::Error> {
+    let transactions = sqlx::query_as::<_, transaction::ReportTransaction>(
+        r#"
+        SELECT
+            t.booking_date, t.payer, t.payee,
+            (CAST(t.amount AS REAL) / 100.0) AS amount,
+            t.category,
+            COALESCE(
+                (SELECT json_group_array(tg.name)
+                FROM transaction_tags tt
+                JOIN tags tg ON tg.id = tt.tag_id
+                WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t
+        WHERE (? IS NULL OR t.booking_date >= ?)
+          AND (? IS NULL OR t.booking_date <= ?)
+        ORDER BY t.booking_date DESC, t.id ASC
+        "#,
+    )
+    .bind(from) // For ? IS NULL
+    .bind(from) // For booking_date >= ?
+    .bind(to) // For ? IS NULL
+    .bind(to) // For booking_date <= ?
+    .fetch_all(pool)
+    .await?;
+
+    Ok(transactions)
+}
+
 // Fetch all transactions that are embedded and don't have any tags
 pub async fn fetch_untagged_transactions(
     pool: &DbPool,
@@ -196,6 +265,7 @@ pub async fn fetch_untagged_transactions(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -237,6 +307,7 @@ pub async fn fetch_transactions_by_date_range(
             t.id, t.booking_date, t.value_date, t.status, t.payer, t.payee,
             t.purpose, t.transaction_type, t.iban, t.amount, t.creditor_id,
             t.mandate_ref, t.customer_ref, t.transaction_hash, t.embedding_status,
+            t.category,
             COALESCE(
                 (SELECT json_group_array(tg.name)
                 FROM transaction_tags tt
@@ -299,7 +370,8 @@ async fn create_tables(pool: &DbPool) -> Result<(), sqlx::Error> {
             mandate_ref TEXT,
             customer_ref TEXT,
             transaction_hash TEXT NOT NULL UNIQUE,
-            embedding_status TEXT
+            embedding_status TEXT,
+            category INTEGER
         );",
     )
     .execute(pool)

@@ -42,17 +42,21 @@ pub struct ParseResult {
 }
 
 pub fn parse_csv_to_domain(data: &[u8]) -> ParseResult {
+    let csv_data = skip_dkb_preamble(data);
+
     let mut rdr = csv::ReaderBuilder::new()
         .delimiter(b';')
         .has_headers(true)
-        .from_reader(data);
+        .from_reader(csv_data);
+
+    println!("{:?}", rdr.headers());
 
     let mut transactions = Vec::new();
     let mut errors = Vec::new();
 
     // read csv file and parse all transaction into the domain transaction struct
     for (index, result) in rdr.deserialize::<CsvTransaction>().enumerate() {
-        let line_num = index + 2; // start after header row
+        let line_num = index + 5; // start after header row
 
         match result {
             Ok(csv_txn) => match parse_csv_txn_to_domain_txn(&csv_txn) {
@@ -67,6 +71,23 @@ pub fn parse_csv_to_domain(data: &[u8]) -> ParseResult {
         transactions,
         errors,
     }
+}
+/// Helper function to skip the header in the csv
+/// NOTE: This will be refactored and the header parsed
+fn skip_dkb_preamble(data: &[u8]) -> &[u8] {
+    let mut newline_count = 0;
+
+    for (i, byte) in data.iter().enumerate() {
+        if *byte == b'\n' {
+            newline_count += 1;
+
+            if newline_count == 4 {
+                return &data[i + 1..];
+            }
+        }
+    }
+
+    data
 }
 
 /// Maps a raw CSV transaction record to a domain-specific transaction model.
@@ -93,6 +114,7 @@ pub fn parse_csv_txn_to_domain_txn(
         customer_ref: Some(input.customer_ref.clone()),
         transaction_hash: calculate_csv_txn_hash(input),
         tags: None,
+        category: None,
         embedding_status: None,
     })
 }

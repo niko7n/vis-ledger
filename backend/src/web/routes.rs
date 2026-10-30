@@ -4,9 +4,11 @@ use crate::web::handlers;
 use axum::{
     Router,
     extract::DefaultBodyLimit,
+    http::Request,
     routing::{get, post, put},
 };
 use tower_http::trace::TraceLayer;
+use tracing::Span;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -30,6 +32,10 @@ pub fn create_app(state: AppState) -> Router {
             get(handlers::transactions_handlers::get_untagged_transactions),
         )
         .route(
+            "/{name}/tags",
+            get(handlers::transactions_handlers::get_tags),
+        )
+        .route(
             "/{name}/transactions/upload",
             post(handlers::transactions_handlers::upload_csv),
         )
@@ -38,13 +44,25 @@ pub fn create_app(state: AppState) -> Router {
             put(handlers::transactions_handlers::update_transaction_tags_handler),
         )
         .route(
+            "/{name}/transactions/{tx_id}/category",
+            put(handlers::transactions_handlers::update_transaction_category_handler),
+        )
+        .route(
             "/{name}/transactions/{tx_id}/similar-tags",
-            get(handlers::transactions_handlers::find_similar_tags_handler),
+            get(handlers::transactions_handlers::find_similar_category_and_tags_handler),
+        )
+        .route(
+            "/{name}/generate-report",
+            post(handlers::report_handlers::get_report),
         )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
+    let trace_layer = TraceLayer::new_for_http().on_request(|req: &Request<_>, _span: &Span| {
+        tracing::info!(method = %req.method(), path = %req.uri(), "request");
+    });
+
     Router::new()
         .nest("/api/", routes)
-        .layer(TraceLayer::new_for_http())
+        .layer(trace_layer)
         .with_state(state)
 }
