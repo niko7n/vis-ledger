@@ -21,8 +21,9 @@
 	{#if description}
 		<p class="text-muted-foreground pb-2">{description}</p>
 	{/if}
-
-	{#if children}
-		{@render children()}
-	{/if}
+	<div class="mt-2">
+		{#if children}
+			{@render children()}
+		{/if}
+	</div>
 </section>

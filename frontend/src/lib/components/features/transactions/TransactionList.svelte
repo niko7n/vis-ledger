@@ -3,6 +3,7 @@
 	import TransactionItem from './TransactionItem.svelte';
 	import { InformationCircleIcon } from '@hugeicons/core-free-icons';
 	import Card from '$lib/components/ui/card/Card.svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
 	import type { Transaction } from '$lib/types/Transaction';
 
 	interface Props {
@@ -13,9 +14,12 @@
 </script>
 
 {#if transactions.length === 0}
-	<div class="flex pt-4 items-center gap-3">
-		<HugeiconsIcon size={20} icon={InformationCircleIcon} />
-		<p>No transactions found.</p>
+	<div class="my-8">
+		<div class="flex items-center gap-3">
+			<HugeiconsIcon size={20} icon={InformationCircleIcon} />
+			<p>No transactions available for this period.</p>
+		</div>
+		<Button class="mt-2 w-full" href="/import">Add transactions</Button>
 	</div>
 {:else}
 	<Card>

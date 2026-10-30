@@ -9,9 +9,7 @@
 	import AutoCatWrapper from '$lib/components/features/auto-categorization/AutoCatWrapper.svelte';
 	import type { Transaction } from '$lib/types/Transaction';
 
-	let { data } = $props<{
-		data: { transactions: Transaction[]; nextCursor: string | null };
-	}>();
+	let { data }: { data: { transactions: Transaction[]; nextCursor: string | null } } = $props();
 
 	let allTxns = $state<Transaction[]>([]);
 	let startDate = $state('');

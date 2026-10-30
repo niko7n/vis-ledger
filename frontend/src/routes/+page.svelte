@@ -9,6 +9,8 @@
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import DateRangeSelector from '$lib/components/ui/date-range/DateRangeSelector.svelte';
+	import * as Alert from '$lib/components/ui/alert/index.js';
+	import Button from '$lib/components/ui/button/button.svelte';
 
 	let { data } = $props();
 
@@ -83,9 +85,12 @@
 </div>
 
 {#if data.transactions.length === 0}
-	<div class="flex pt-4 items-center gap-3">
-		<HugeiconsIcon size={20} icon={InformationCircleIcon} />
-		<p>No transactions available for this period.</p>
+	<div class="my-8">
+		<div class="flex items-center gap-3">
+			<HugeiconsIcon size={20} icon={InformationCircleIcon} />
+			<p>No transactions available for this period.</p>
+		</div>
+		<Button class="mt-2 w-full" href="/import">Add transactions</Button>
 	</div>
 {:else}
 	<Section

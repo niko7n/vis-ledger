@@ -89,7 +89,8 @@
 	<SettingListItem label="About" icon={InformationCircleIcon}>
 		{#snippet children()}
 			<div class="p-4 text-sm text-muted-foreground">
-				Name: Vis-Ledger <br />
+				Name: Vis-Ledger DEV <br />
+				Author: Niko Nannemann <br />
 				Version 0.0.1 <br />
 			</div>
 		{/snippet}

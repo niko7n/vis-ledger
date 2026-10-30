@@ -49,52 +49,56 @@
 	const toUnits = (cents: number) => cents / 100;
 </script>
 
-<div class="w-full overflow-x-auto" bind:clientWidth={width}>
-	<Plot
-		height={PLOT_HEIGHT}
-		inset={MAX_RADIUS * fit}
-		r={{ type: 'linear', domain: [0, MAX_RADIUS], range: [0, MAX_RADIUS] }}
-		y={{ type: 'symlog', constant: 1, grid: true, label: 'Ø amount (€)' }}
-		x={{ axis: false }}
-	>
-		<Text
-			{data}
-			y={(d: TagBeeswarmDatum) => toUnits(d.avgAmount)}
-			x={0}
-			r={radius}
-			dodgeX="middle"
-			sort={{ channel: '-r' }}
-			text={label}
-			{fontSize}
-			fontWeight={700}
-			lineAnchor="middle"
-			textAnchor="middle"
-			fill={colorFor}
-			class="cursor-pointer"
-			onclick={toggle}
-		/>
-		<Dot
-			{data}
-			y={(d: TagBeeswarmDatum) => toUnits(d.avgAmount)}
-			x={0}
-			r={radius}
-			dodgeX="middle"
-			sort={{ channel: '-r' }}
-			stroke={colorFor}
-			strokeWidth={(d: TagBeeswarmDatum) => (d.tag === selectedTag ? 3 : 1.5)}
-			fill={colorFor}
-			fillOpacity={0.2}
-			class="cursor-pointer"
-			onclick={toggle}
-		/>
-	</Plot>
-</div>
+{#if data.length === 0}
+	<p>First tag and categorize your data.</p>
+{:else}
+	<div class="w-full overflow-x-auto" bind:clientWidth={width}>
+		<Plot
+			height={PLOT_HEIGHT}
+			inset={MAX_RADIUS * fit}
+			r={{ type: 'linear', domain: [0, MAX_RADIUS], range: [0, MAX_RADIUS] }}
+			y={{ type: 'symlog', constant: 1, grid: true, label: 'Ø amount (€)' }}
+			x={{ axis: false }}
+		>
+			<Text
+				{data}
+				y={(d: TagBeeswarmDatum) => toUnits(d.avgAmount)}
+				x={0}
+				r={radius}
+				dodgeX="middle"
+				sort={{ channel: '-r' }}
+				text={label}
+				{fontSize}
+				fontWeight={700}
+				lineAnchor="middle"
+				textAnchor="middle"
+				fill={colorFor}
+				class="cursor-pointer"
+				onclick={toggle}
+			/>
+			<Dot
+				{data}
+				y={(d: TagBeeswarmDatum) => toUnits(d.avgAmount)}
+				x={0}
+				r={radius}
+				dodgeX="middle"
+				sort={{ channel: '-r' }}
+				stroke={colorFor}
+				strokeWidth={(d: TagBeeswarmDatum) => (d.tag === selectedTag ? 3 : 1.5)}
+				fill={colorFor}
+				fillOpacity={0.2}
+				class="cursor-pointer"
+				onclick={toggle}
+			/>
+		</Plot>
+	</div>
 
-{#if selectedData}
-	<Card class="mt-4">
-		<p><strong>Tag:</strong> {selectedData.tag}</p>
-		<p><strong>Used:</strong> {selectedData.count}×</p>
-		<p><strong>Ø Amount:</strong> {formatAmountString(selectedData.avgAmount)}</p>
-		<p><strong>Category (Mostly):</strong> {formatCategoryLabel(selectedData.category)}</p>
-	</Card>
+	{#if selectedData}
+		<Card class="mt-4">
+			<p><strong>Tag:</strong> {selectedData.tag}</p>
+			<p><strong>Used:</strong> {selectedData.count}×</p>
+			<p><strong>Ø Amount:</strong> {formatAmountString(selectedData.avgAmount)}</p>
+			<p><strong>Category (Mostly):</strong> {formatCategoryLabel(selectedData.category)}</p>
+		</Card>
+	{/if}
 {/if}

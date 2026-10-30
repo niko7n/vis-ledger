@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 
-	let { icon, text, active = false } = $props<{ icon: any; text: string; active?: boolean }>();
+	let { icon, text, active = false }: { icon: any; text: string; active?: boolean } = $props();
 </script>
 
 <div
-	class="flex flex-col items-center p-1 rounded-md"
+	class="flex flex-col items-center p-1 rounded-base"
 	class:active-style={active}
 	class:inactive-style={!active}
 >
@@ -16,6 +16,7 @@
 <style>
 	.active-style {
 		color: var(--color-secondary-foreground);
+		background-color: var(--color-secondary);
 	}
 
 	.inactive-style {
