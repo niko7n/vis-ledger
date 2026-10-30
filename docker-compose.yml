@@ -1,23 +1,47 @@
+name: vis-ledger
+
 services:
   backend:
     build: ./backend
-    restart: always
+    restart: unless-stopped
+    environment:
+      - VL_OLLAMA_URL=${VL_OLLAMA_URL:-http://ollama:11434}
+      - VL_OLLAMA_MODEL=${VL_OLLAMA_MODEL:-qwen3.5:2b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # only used with a host-installed Ollama
+    volumes:
+      - ./data:/app/data # SQLite + LanceDB files
+      - ./hf-cache:/root/.cache/huggingface # embedding model
 
   frontend:
     build: ./frontend
-    restart: always
+    restart: unless-stopped
     environment:
       - BACKEND_INTERNAL_URL=http://backend:3000
-      - ORIGIN=http://localhost:8000 # The domain later on
-      - PROTOCOL_HEADER=x-forwarded-proto
-      - HOST_HEADER=x-forwarded-host
-
-  reverse-proxy:
-    image: caddy:latest
-    ports:
-      - "8000:80"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ORIGIN=https://${VL_HOSTNAME:?set VL_HOSTNAME in .env}
+      - BODY_SIZE_LIMIT=5M
     depends_on:
       - backend
+
+  reverse-proxy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      - VL_HOSTNAME=${VL_HOSTNAME:?set VL_HOSTNAME in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data # local CA + certificates
+      - ./caddy/config:/config
+    depends_on:
       - frontend
+
+  ollama:
+    image: ollama/ollama:0.40.13
+    restart: unless-stopped
+    profiles: ["ollama"]
+    volumes:
+      - ./ollama:/root/.ollama # downloaded LLMs

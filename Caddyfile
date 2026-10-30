@@ -1,9 +1,23 @@
-:80 {
-    handle /api/* {
-        reverse_proxy backend:3000
-    }
+{
+    skip_install_trust
+}
 
-    handle {
-        reverse_proxy frontend:3000
-    }
+# Plain HTTP: serve the root CA for easy install on phones, redirect everything else to HTTPS.
+http://{$VL_HOSTNAME} {
+    # Allow iPhones install the CA when opend in Safari
+	handle /root.crt {
+		root * /data/caddy/pki/authorities/local
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
+}
+
+# Create own local certificate authority for local use only
+{$VL_HOSTNAME} {
+	tls internal
+	encode zstd gzip
+	reverse_proxy frontend:3000
 }

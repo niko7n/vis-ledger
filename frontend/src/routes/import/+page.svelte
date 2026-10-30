@@ -24,7 +24,10 @@
 
 <PageTitle>Import</PageTitle>
 
-<Section title="Upload" description="Here you can upload your bank statements (currently only DKB sheets are supported).">
+<Section
+	title="Upload"
+	description="Here you can upload your bank statements (currently only DKB sheets are supported)."
+>
 	<form
 		method="POST"
 		action="?/upload"

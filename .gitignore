@@ -1,4 +1,8 @@
 backend/data/*
+data/
+hf-cache/
+ollama/
+caddy/
 
 # Created by https://www.toptal.com/developers/gitignore/api/rust,svelte,node
 # Edit at https://www.toptal.com/developers/gitignore?templates=rust,svelte,node

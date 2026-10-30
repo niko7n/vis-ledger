@@ -89,7 +89,7 @@ pub async fn generate_financial_report(
 
     let client = Client::new();
     let request_payload = OllamaChatRequest {
-        model: "qwen3.5:2b".to_string(),
+        model: env::var("VL_OLLAMA_MODEL").unwrap_or_else(|_| "qwen3.5:2b".to_string()),
         messages: vec![
             ChatMessage {
                 role: "system".to_string(),
