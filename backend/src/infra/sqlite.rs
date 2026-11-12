@@ -5,7 +5,7 @@ use sqlx::{Pool, Sqlite};
 use std::str::FromStr;
 use std::{sync::Arc, time::Duration};
 
-use crate::domain::transaction;
+use crate::domain::{self, transaction};
 
 pub type DbPool = Pool<Sqlite>;
 
@@ -338,6 +338,46 @@ pub async fn fetch_transactions_by_date_range(
     .await?;
 
     Ok(transactions)
+}
+
+/// Booked/pending transactions in [from, to], ordered by booking_date ASC.
+pub async fn fetch_metric_transactions(
+    from: NaiveDate,
+    to: NaiveDate,
+    pool: &DbPool,
+) -> Result<Vec<domain::report::MetricTxn>, sqlx::Error> {
+    sqlx::query_as::<_, domain::report::MetricTxn>(
+        r#"
+        SELECT
+            t.booking_date,
+            t.amount,
+            t.category,
+        COALESCE(
+                (SELECT json_group_array(tg.name)
+                 FROM transaction_tags tt
+                 JOIN tags tg ON tg.id = tt.tag_id
+                 WHERE tt.transaction_id = t.id),
+                '[]'
+            ) AS tags
+        FROM transactions t
+        WHERE t.status != 0
+          AND t.booking_date BETWEEN ? AND ?
+        ORDER BY t.booking_date ASC, t.id ASC
+        "#,
+    )
+    .bind(from)
+    .bind(to)
+    .fetch_all(pool)
+    .await
+}
+
+/// Select the earlist booking date from all transactions that were not cancelled
+pub async fn fetch_earliest_booking_date(pool: &DbPool) -> Result<Option<NaiveDate>, sqlx::Error> {
+    sqlx::query_scalar::<_, Option<NaiveDate>>(
+        "SELECT MIN(booking_date) FROM transactions WHERE status != 0",
+    )
+    .fetch_one(pool)
+    .await
 }
 
 /// Creates the tables for the database, if not yet present
