@@ -1,0 +1,40 @@
+<script lang="ts">
+	import type { Transaction } from '$lib/types/Transaction';
+	import type { CashFlowReport } from '$lib/types/Report';
+	import Sparkline from '$lib/components/visualizations/Sparkline.svelte';
+	import { formatAmountNumber } from '$lib/utils/formatting';
+
+	let { data, transactions }: { data: CashFlowReport; transactions: Transaction[] } = $props();
+
+	const isPositiveNet = $derived(data.overall.net.current.total_cents >= 0);
+	const netAbs = $derived(Math.abs(data.overall.net.current.total_cents));
+
+	const income = $derived(transactions.filter((t) => t.amount > 0));
+	const outflow = $derived(transactions.filter((t) => t.amount < 0));
+
+	const incomePct = $derived(data.overall.income.vs_previous.pct);
+	const outflowPct = $derived(data.overall.outflow.vs_previous.pct);
+	const hasComparison = $derived(incomePct !== null || outflowPct !== null);
+
+	const trendPhrase = (pct: number | null) => {
+		if (pct === null || Math.round(pct) === 0) return 'unchanged';
+		return `${pct > 0 ? 'up' : 'down'} ${Math.abs(Math.round(pct))}%`;
+	};
+</script>
+
+<p>
+	You earned {formatAmountNumber(data.overall.income.current.total_cents)} €
+	<Sparkline transactions={income} width={64} height={20} />
+	and spent {formatAmountNumber(data.overall.outflow.current.total_cents)} €
+	<Sparkline transactions={outflow} width={64} height={20} />.
+	{isPositiveNet ? 'That leaves you' : 'That puts you'}
+	{formatAmountNumber(netAbs)} € {isPositiveNet ? 'ahead' : 'in the red'}
+	<Sparkline {transactions} width={64} height={20} />.
+</p>
+{#if hasComparison}
+	<p class="mt-1">
+		Compared to last period, income is {trendPhrase(incomePct)} and spending is {trendPhrase(
+			outflowPct
+		)}.
+	</p>
+{/if}

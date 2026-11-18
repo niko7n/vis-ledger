@@ -2,18 +2,12 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { backendUrl } from '$lib/server/backend';
 
-export const POST: RequestHandler = async ({ request, locals, fetch }) => {
-	const apiURL = backendUrl(locals, '/generate-report');
+export const GET: RequestHandler = async ({ url, locals, fetch }) => {
+	const apiURL = backendUrl(locals, `/report${url.search}`);
+	console.log(apiURL);
 
 	try {
-		const body = await request.json();
-		const response = await fetch(apiURL, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify(body)
-		});
+		const response = await fetch(apiURL);
 
 		if (!response.ok) {
 			console.error(`Backend Error: ${response.status} at ${apiURL}`);

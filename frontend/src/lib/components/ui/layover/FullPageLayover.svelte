@@ -14,7 +14,7 @@
 		class: className = ''
 	}: {
 		open?: boolean;
-		trigger?: Snippet;
+		trigger?: Snippet<[() => void]>;
 		header?: Snippet;
 		body?: Snippet;
 		footer?: Snippet;
@@ -30,9 +30,7 @@
 
 <!-- Trigger -->
 {#if trigger}
-	<div class="inline-block" onclick={() => (open = true)}>
-		{@render trigger()}
-	</div>
+	{@render trigger(() => (open = true))}
 {/if}
 
 {#if open}

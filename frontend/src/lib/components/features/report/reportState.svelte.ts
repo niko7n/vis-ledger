@@ -38,33 +38,42 @@ class ReportState {
 		}
 	}
 
-	async generate(config: { from: string; to: string; think: boolean }) {
+	clear() {
+		this.reportData = null;
+		this.range = null;
+		this.transactions = [];
+		this.errorMsg = null;
+		this.txError = null;
+		this.isGenerating = false;
+
+		// Clear cached data
+		if (typeof window !== 'undefined') {
+			sessionStorage.removeItem('cached_report');
+			sessionStorage.removeItem('cached_report_range');
+		}
+	}
+
+	async generate(config: { from: string; to: string; k: number }) {
 		this.isGenerating = true;
 		this.reportData = null;
 		this.range = null;
 		this.errorMsg = null;
 
 		// reset
-		if (typeof window !== 'undefined') {
-			sessionStorage.removeItem('cached_report');
-			sessionStorage.removeItem('cached_report_range');
-		}
-
-		// build payload
-		const availableVis = Object.keys(WidgetRegistry);
-		const payload = {
-			...config,
-			available_vis: availableVis
-		};
+		this.clear();
 
 		this.transactions = [];
 		const range = { from: config.from, to: config.to };
 		try {
 			const txJob = this.loadTransactions(range);
-			const response = await fetch('/api/generate-report', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload)
+			const query = new URLSearchParams({
+				from: range.from,
+				to: range.to,
+				baseline_k: String(config.k)
+			});
+
+			const response = await fetch(`/api/report?${query.toString()}`, {
+				method: 'GET'
 			});
 			await txJob;
 
@@ -74,7 +83,6 @@ class ReportState {
 			}
 
 			this.reportData = await response.json();
-			this.range = { from: config.from, to: config.to };
 
 			if (typeof window !== 'undefined') {
 				sessionStorage.setItem('cached_report', JSON.stringify({ data: this.reportData, range }));

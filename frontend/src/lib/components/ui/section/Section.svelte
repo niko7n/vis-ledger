@@ -8,7 +8,7 @@
 		className = ''
 	}: {
 		title?: string;
-		description?: string;
+		description?: string | Snippet;
 		children?: Snippet;
 		className?: string;
 	} = $props();
@@ -19,7 +19,13 @@
 		<h2>{title}</h2>
 	{/if}
 	{#if description}
-		<p class="text-muted-foreground pb-2">{description}</p>
+		<div class="text-muted-foreground pb-2">
+			{#if typeof description === 'string'}
+				{description}
+			{:else}
+				{@render description()}
+			{/if}
+		</div>
 	{/if}
 	<div class="mt-2">
 		{#if children}

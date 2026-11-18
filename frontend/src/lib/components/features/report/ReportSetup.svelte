@@ -2,6 +2,7 @@
 	import Button from '$lib/components/ui/button/button.svelte';
 	import Card from '$lib/components/ui/card/Card.svelte';
 	import DateRangeSelector from '$lib/components/ui/date-range/DateRangeSelector.svelte';
+	import Slider from '$lib/components/ui/slider/slider.svelte';
 
 	let {
 		onGenerate
@@ -9,13 +10,13 @@
 		onGenerate: (config: any) => void;
 	} = $props();
 
-	let think = $state(false);
+	let k = $state(3);
 	let from = $state('');
 	let to = $state('');
 	let isReady = $derived(from !== '' && to !== '');
 
 	const submitReport = () => {
-		onGenerate({ from, to, think });
+		onGenerate({ from, to, k });
 	};
 </script>
 
@@ -25,16 +26,14 @@
 	<h3 class="mt-4">Time Period</h3>
 	<DateRangeSelector bind:startDate={from} bind:endDate={to} />
 
-	<h3 class="mt-3">Reasoning</h3>
+	<h3 class="mt-3">Baseline Period [{k}]</h3>
 	<p class="text-muted-foreground mb-2 text-sm">
-		Enable deeper AI analysis. May exceed context limits.
+		Choose how many periods (months if selected a month or the length of the days that you selected
+		with the date range above) to use as a reference.
 	</p>
-	<div class="flex gap-2 mb-6">
-		<Button variant={think ? 'default' : 'outline'} onclick={() => (think = true)}>On</Button>
-		<Button variant={!think ? 'default' : 'outline'} onclick={() => (think = false)}>Off</Button>
-	</div>
+	<Slider class="cursor-pointer" type="single" bind:value={k} min={1} max={6} step={1} />
 
-	<Button class="w-full cursor-pointer" onclick={submitReport} disabled={!isReady}>
+	<Button class="mt-6 w-full cursor-pointer" onclick={submitReport} disabled={!isReady}>
 		Generate Report
 	</Button>
 </Card>
