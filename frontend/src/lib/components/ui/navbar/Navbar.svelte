@@ -11,7 +11,7 @@
 	import { resolve } from '$app/paths';
 </script>
 
-<footer class="p-1 border-t border-border z-100">
+<footer class="p-1 border-t border-border">
 	<div class="flex items-center justify-around">
 		<a class="flex-1" href={resolve('/')} data-sveltekit-replacestate>
 			<NavbarItem icon={DashboardSquare01Icon} text="Overview" active={page.route.id === '/'} />

@@ -14,8 +14,11 @@
 	import type { Evaluation, ScoreEntry, Tier } from '$lib/types/AutoCat';
 
 	import { createQueue } from './categorizationQueue.svelte';
+	import AutoCatCard from './AutoCatCard.svelte';
 
-	let { isLayoverOpen = $bindable(false), pendingCount = 0 } = $props();
+	let { pendingCount = 0, onClose }: { pendingCount?: number; onClose?: () => void } = $props();
+
+	const handleOpenChange = (open: boolean) => (open ? handleStart() : onClose?.());
 	const queue = createQueue();
 
 	let selectedTags: string[] = $state([]);
@@ -50,15 +53,12 @@
 	const handleStart = async () => handleNext(await queue.start());
 	const handleSave = async () => handleNext(await queue.save(selectedTags, selectedCategory));
 	const handleSkip = async () => handleNext(await queue.skip());
-
-	$effect(() => {
-		if (isLayoverOpen) {
-			handleStart();
-		}
-	});
 </script>
 
-<FullPageLayover bind:open={isLayoverOpen}>
+<FullPageLayover onOpenChange={handleOpenChange}>
+	{#snippet trigger({ props })}
+		<AutoCatCard missing={pendingCount} triggerProps={props} />
+	{/snippet}
 	{#snippet header()}
 		<h2>Sorting Your Transactions</h2>
 	{/snippet}

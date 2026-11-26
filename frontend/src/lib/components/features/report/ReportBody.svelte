@@ -29,7 +29,7 @@
 	</Section>
 
 	<Section
-		title="You spent your {data.overall.outflow.current.total_cents / 100}€ on:"
+		title="Where your {data.overall.outflow.current.total_cents / 100}€ were spent on:"
 		description="See how your spending across each category compares to last month and your typical average."
 	>
 		<Card>

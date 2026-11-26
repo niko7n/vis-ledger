@@ -4,7 +4,8 @@
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { WandSparkles } from '@hugeicons/core-free-icons';
 
-	let { missing, onOpen }: { missing: number; onOpen: () => void } = $props();
+	let { missing, triggerProps }: { missing: number; triggerProps?: Record<string, unknown> } =
+		$props();
 </script>
 
 <Card>
@@ -16,7 +17,7 @@
 				For every transaction where the algorithm is unsure, you will be aksed to review it.
 			</p>
 		</div>
-		<Button class="w-full sm:w-auto gap-2 shrink-0" onclick={onOpen}>
+		<Button class="w-full sm:w-auto gap-2 shrink-0" {...triggerProps}>
 			<HugeiconsIcon icon={WandSparkles} />
 			Auto-Categorize & Tag</Button
 		>
