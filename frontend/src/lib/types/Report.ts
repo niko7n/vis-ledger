@@ -53,6 +53,14 @@ export interface CategoryBreakdown {
 }
 
 // TODO: Add the others
+//
+export interface NetForecast {
+	windows_used: number;
+	net_per_day_mean: number;
+	net_per_day_median: number;
+	net_per_day_min: number;
+	net_per_day_max: number;
+}
 
 export interface CashFlowReport {
 	meta: PeriodMeta;
@@ -60,5 +68,5 @@ export interface CashFlowReport {
 	categories: CategoryBreakdown[];
 	// tags: TagBreakdown[];
 	tags_in_period: string[];
-	// forecast: NetForecast;
+	forecast: NetForecast;
 }

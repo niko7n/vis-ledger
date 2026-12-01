@@ -9,6 +9,7 @@
 	import Card from '$lib/components/ui/card/Card.svelte';
 	import CategoryListReport from './CategoryListReport.svelte';
 	import SummaryReport from './SummaryReport.svelte';
+	import ForecastReport from './ForecastReport.svelte';
 
 	let { data, transactions }: { data: CashFlowReport; transactions: Transaction[] } = $props();
 </script>
@@ -32,25 +33,27 @@
 		title="Where your {data.overall.outflow.current.total_cents / 100}€ were spent on:"
 		description="See how your spending across each category compares to last month and your typical average."
 	>
-		<Card>
-			<CategoryListReport
-				categories={data.categories}
-				total={data.overall.outflow.current.total_cents}
-			/>
-		</Card>
+		<CategoryListReport
+			categories={data.categories}
+			total={data.overall.outflow.current.total_cents}
+		/>
 	</Section>
 
 	<Section
-		title="Where Your Money Came From"
+		title="Where Your {data.overall.income.current.total_cents / 100}€ came From"
 		description="See how your income across each category compares to last month and your typical average."
 	>
-		<Card>
-			<CategoryListReport
-				categories={data.categories}
-				total={data.overall.outflow.current.total_cents}
-				outflow={false}
-			/>
-		</Card>
+		<CategoryListReport
+			categories={data.categories}
+			total={data.overall.outflow.current.total_cents}
+			outflow={false}
+		/>
+	</Section>
+	<Section
+		title="Where this gets you in the future"
+		description="Play with the sliders to adjust how many years to look into the future."
+	>
+		<ForecastReport />
 	</Section>
 {:else}
 	<Alert.Root variant="destructive">
