@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Plot, BarY, setPlotDefaults } from 'svelteplot';
 	import type { CategoryBreakdown } from '$lib/types/Report';
-	import { formatAmountNumber } from '$lib/utils/formatting';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
 	import Card from '$lib/components/ui/card/Card.svelte';
+	import CategoryFullScreen from './category-list/CategoryFullScreen.svelte';
+	import CategoryRow from './category-list/CategoryRow.svelte';
 	import FullPageLayover from '$lib/components/ui/layover/FullPageLayover.svelte';
-	import { formatDelta } from '$lib/utils/formatting';
-	import { getCategoryColor } from '$lib/category-tag-dictionary';
+	import PeriodPatterns from './category-list/PeriodPatterns.svelte';
+	import PeriodLegend from './category-list/PeriodLegend.svelte';
+	import Separator from '$lib/components/ui/separator/separator.svelte';
 
 	let {
 		categories,
@@ -19,102 +19,29 @@
 		outflow?: boolean;
 	} = $props();
 
-	let selected = $state<(typeof rows)[number] | null>(null);
-	let open = $state(false);
+	// unique per instance, so the incoming and outflow lists don't share pattern IDs
+	const uid = $props.id();
 
-	const openFor = (item: (typeof rows)[number]) => {
-		selected = item;
-		open = true;
-	};
+	let selected = $state<CategoryBreakdown | null>(null);
+	let open = $state(false);
 
 	const rows = $derived(categories.filter((c) => c.flow === (outflow ? 'outflow' : 'income')));
 
-	const toSeries = (item: CategoryBreakdown) => [
-		{ period: 'Typical', amount: (item.amount.baseline?.total_cents ?? 0) / 100, muted: true },
-		{ period: 'Previous', amount: (item.amount.previous?.total_cents ?? 0) / 100, muted: false },
-		{ period: 'Current', amount: (item.amount.current?.total_cents ?? 0) / 100, muted: false }
-	];
-
-	const heighestAmount = (item: CategoryBreakdown) =>
-		Math.max(...toSeries(item).map((s) => s.amount));
-
-	setPlotDefaults({
-		bar: {
-			borderRadius: 4
-		}
-	});
-
-	const sharePct = (item: CategoryBreakdown) => {
-		if (!total) return 0;
-		const value = Math.abs(item.amount.current?.total_cents ?? 0);
-		return Math.min(100, (value / Math.abs(total)) * 100);
+	const openFor = (item: CategoryBreakdown) => {
+		selected = item;
+		open = true;
 	};
-
-	// TODO: Make the typical average muted and / or encode what period a bar represents
 </script>
 
 <Card>
+	<PeriodPatterns {uid} />
+	<PeriodLegend {uid} />
 	<div class="overflow-hidden rounded-sm">
-		{#each rows as item (item.category ?? 'uncategorized')}
-			{@const series = toSeries(item)}
-			{@const delta = formatDelta(item.amount.vs_previous.pct)}
-			{@const barColor = item.category ? getCategoryColor(item.category) : 'var(--color-primary)'}
-			<button
-				type="button"
-				class="relative w-full cursor-pointer overflow-hidden text-left"
-				onclick={() => openFor(item)}
-			>
-				<!-- Share-of-total fill -->
-				{#if item.amount.current?.total_cents > 0}
-					<div
-						class="absolute inset-y-0 left-0 border-r-2"
-						style="
-							width: {sharePct(item)}%;
-							background: linear-gradient(to right,
-								color-mix(in oklab, {barColor} 10%, transparent),
-								color-mix(in oklab, {barColor} 35%, transparent));
-							border-color: color-mix(in oklab, {barColor} 40%, transparent);
-						"
-						aria-hidden="true"
-					></div>
-				{/if}
-
-				<!-- Row content -->
-				<div class="relative z-10 flex items-center justify-between gap-4 py-3">
-					<div class="min-w-0">
-						<p class="truncate text-sm font-bold">
-							{item.category ?? 'Uncategorized'}
-						</p>
-						<p class="text-xs">
-							{formatAmountNumber(item.amount.current.total_cents)} € this period
-						</p>
-						{#if delta}
-							<p class="text-xs text-muted-foreground">({delta} vs. previous)</p>
-						{/if}
-					</div>
-
-					<div class="w-50 shrink-0">
-						<Plot
-							height={48}
-							marginTop={4}
-							marginBottom={4}
-							marginLeft={36}
-							marginRight={0}
-							grid
-							x={{ axis: false, domain: ['Typical', 'Previous', 'Current'] }}
-							y={{ domain: [0, heighestAmount(item)], label: '' }}
-						>
-							<BarY
-								data={series}
-								x="period"
-								y="amount"
-								fill={item.category ? getCategoryColor(item.category) : 'Uncategorized'}
-							/>
-						</Plot>
-					</div>
-				</div>
-			</button>
-			<Separator class="group-last:hidden" />
+		{#each rows as item, i (item.category ?? 'uncategorized')}
+			<CategoryRow {item} {total} {uid} onselect={openFor} />
+			{#if i < rows.length - 1}
+				<Separator />
+			{/if}
 		{/each}
 	</div>
 </Card>
@@ -125,5 +52,6 @@
 	{/snippet}
 	{#snippet body()}
 		<!-- TODO: detail content for `selected` similar to the category one -->
+		<!-- <CategoryFullScreen item={selected} /> -->
 	{/snippet}
 </FullPageLayover>

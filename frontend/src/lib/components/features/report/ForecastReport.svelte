@@ -57,7 +57,7 @@
 	const yMin = $derived(
 		Math.min(0, ...currentLine.map((p) => p.value), ...typicalLine.map((p) => p.value))
 	);
-	const yMax = $derived(goalEuro ? goalEuro * 1.15 : 0);
+	const yMax = $derived(goalEuro ? goalEuro * 1.25 : 0);
 	const currentColor = $derived(isGrowing ? 'var(--positive)' : 'var(--negative)');
 </script>
 
@@ -69,7 +69,7 @@
 		<div class="flex items-center gap-3">
 			<Slider
 				type="single"
-				min={0}
+				min={10}
 				max={sliderMax}
 				step={50}
 				bind:value={() => goalEuro ?? 0, (v) => (goalEuro = v)}
@@ -79,7 +79,7 @@
 				<input
 					id="goal"
 					type="number"
-					min="0"
+					min="10"
 					step="50"
 					placeholder="e.g. 10000€"
 					bind:value={goalEuro}
