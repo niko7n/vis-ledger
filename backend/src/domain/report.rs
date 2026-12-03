@@ -106,16 +106,6 @@ pub struct Overall {
     pub median_txn_cents: MedianValues,
 }
 
-/// Inputs for the X-month projection, taken from the k baseline windows.
-#[derive(Debug, Clone, Copy, Serialize)]
-pub struct ForecastInputs {
-    pub windows_used: u8,
-    pub net_per_day_mean: f64,
-    pub net_per_day_median: f64,
-    pub net_per_day_min: f64,
-    pub net_per_day_max: f64,
-}
-
 // ==== Main Struct ====
 
 #[derive(Debug, Clone, Serialize)]
@@ -126,5 +116,4 @@ pub struct MetricsReport {
     pub tags: Vec<TagMetrics>,
     /// All tags used in the current period, most frequent first
     pub tags_in_period: Vec<String>,
-    pub forecast: Option<ForecastInputs>,
 }

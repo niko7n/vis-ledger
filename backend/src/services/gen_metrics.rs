@@ -1,6 +1,6 @@
 use crate::domain::{
     report::{
-        CategoryMetrics, Comparison, DateWindow, Delta, Flow, ForecastInputs, MedianValues,
+        CategoryMetrics, Comparison, DateWindow, Delta, Flow, MedianValues,
         MetricTxn, Overall, PeriodValue, TagMetrics,
     },
     transaction::TxnCategory,
@@ -184,33 +184,6 @@ pub fn build_tag_list(cur: &WindowAgg) -> Vec<String> {
     let mut tags: Vec<(&String, &u32)> = cur.tag_counts.iter().collect();
     tags.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
     tags.into_iter().map(|(t, _)| t.clone()).collect()
-}
-
-/// Net per day of each baseline window → mean / median / min / max.
-pub fn build_forecast(base: &[WindowAgg]) -> Option<ForecastInputs> {
-    if base.is_empty() {
-        return None;
-    }
-    let mut rates: Vec<f64> = base
-        .iter()
-        .map(|w| (w.income - w.outflow) as f64 / w.days.max(1) as f64)
-        .collect();
-    rates.sort_by(f64::total_cmp);
-
-    let n = rates.len();
-    let median = if n % 2 == 1 {
-        rates[n / 2]
-    } else {
-        (rates[n / 2 - 1] + rates[n / 2]) / 2.0
-    };
-
-    Some(ForecastInputs {
-        windows_used: n as u8,
-        net_per_day_mean: rates.iter().sum::<f64>() / n as f64,
-        net_per_day_median: median,
-        net_per_day_min: rates[0],
-        net_per_day_max: rates[n - 1],
-    })
 }
 
 // ==== Helper ====

@@ -16,9 +16,9 @@ export interface ComparisonDelta {
 export interface MetricComparison {
 	current: PeriodSummary;
 	previous: PeriodSummary;
-	baseline: PeriodSummary;
+	baseline: PeriodSummary | null;
 	vs_previous: ComparisonDelta;
-	vs_baseline: ComparisonDelta;
+	vs_baseline: ComparisonDelta | null;
 }
 
 export interface PeriodMeta {
@@ -52,15 +52,8 @@ export interface CategoryBreakdown {
 	amount: MetricComparison;
 }
 
-// TODO: Add the others
 //
-export interface NetForecast {
-	windows_used: number;
-	net_per_day_mean: number;
-	net_per_day_median: number;
-	net_per_day_min: number;
-	net_per_day_max: number;
-}
+// TODO: Add the others
 
 export interface CashFlowReport {
 	meta: PeriodMeta;
@@ -68,5 +61,4 @@ export interface CashFlowReport {
 	categories: CategoryBreakdown[];
 	// tags: TagBreakdown[];
 	tags_in_period: string[];
-	forecast: NetForecast;
 }

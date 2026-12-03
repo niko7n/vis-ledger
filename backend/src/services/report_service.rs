@@ -66,7 +66,6 @@ pub async fn build_metrics_report(
         categories: gen_metrics::build_categories(&cur, &prev, &base),
         tags: gen_metrics::build_tags(&cur, &prev, &base),
         tags_in_period: gen_metrics::build_tag_list(&cur),
-        forecast: gen_metrics::build_forecast(&base),
     })
 }
 

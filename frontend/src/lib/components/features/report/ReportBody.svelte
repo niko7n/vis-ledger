@@ -45,15 +45,15 @@
 	>
 		<CategoryListReport
 			categories={data.categories}
-			total={data.overall.outflow.current.total_cents}
+			total={data.overall.income.current.total_cents}
 			outflow={false}
 		/>
 	</Section>
 	<Section
 		title="Where this gets you in the future"
-		description="Play with the sliders to adjust how many years to look into the future."
+		description="Set a savings goal and see how this period's pace compares to your usual one."
 	>
-		<ForecastReport />
+		<ForecastReport {data} />
 	</Section>
 {:else}
 	<Alert.Root variant="destructive">
