@@ -24,3 +24,7 @@ export const formatDelta = (pct: number | null | undefined) => {
 	const sign = pct > 0 ? '+' : pct < 0 ? '−' : '±';
 	return `${sign}${Math.abs(pct).toFixed(0)} %`;
 };
+
+export const periodLabel = (days: number) => {
+	return days === 7 ? 'week' : days >= 28 && days <= 31 ? 'month' : `${days}-day period`;
+};

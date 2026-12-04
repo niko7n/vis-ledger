@@ -61,6 +61,7 @@ pub async fn build_metrics_report(
             k_used,
             baseline_includes_previous: BASELINE_INCLUDES_PREVIOUS,
             incomplete: to > today,
+            cut_off_day: (to > today).then_some(cur_effective.end),
         },
         overall: gen_metrics::build_overall(&cur, &prev, &base),
         categories: gen_metrics::build_categories(&cur, &prev, &base),

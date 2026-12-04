@@ -3,7 +3,7 @@
 	import Card from '$lib/components/ui/card/Card.svelte';
 	import Slider from '$lib/components/ui/slider/slider.svelte';
 	import type { CashFlowReport } from '$lib/types/Report';
-	import { formatAmountString } from '$lib/utils/formatting';
+	import { formatAmountString, periodLabel } from '$lib/utils/formatting';
 
 	let { data }: { data: CashFlowReport } = $props();
 
@@ -11,9 +11,6 @@
 
 	// period
 	const days = $derived(data.meta.length_days);
-	const periodLabel = $derived(
-		days === 7 ? 'week' : days >= 28 && days <= 31 ? 'month' : `${days}-day period`
-	);
 
 	// paces
 	const net = $derived(data.overall.net);
@@ -69,7 +66,7 @@
 		<div class="flex items-center gap-3">
 			<Slider
 				type="single"
-				min={10}
+				min={50}
 				max={sliderMax}
 				step={50}
 				bind:value={() => goalEuro ?? 0, (v) => (goalEuro = v)}
@@ -79,9 +76,8 @@
 				<input
 					id="goal"
 					type="number"
-					min="10"
-					step="50"
-					placeholder="e.g. 10000€"
+					min="50"
+					placeholder="e.g. 100€}"
 					bind:value={goalEuro}
 					class="w-full min-w-0 rounded-base border bg-popover cursor-pointer"
 				/>
@@ -93,10 +89,12 @@
 		<p class="text-muted-foreground text-sm mt-2">
 			{#if currentT}
 				To reach {formatAmountString(goalCents)} you would need
-				<span class="font-bold">{Math.ceil(currentT)} {periodLabel}s</span> with your current pace.
+				<span class="font-bold">{Math.ceil(currentT)} {periodLabel(days)}s</span> with your current pace.
 			{:else}
 				At this period's pace you won't reach your goal: you're
-				<span class="font-bold">losing {formatAmountString(Math.abs(currentPace))}</span> per {periodLabel}.
+				<span class="font-bold">losing {formatAmountString(Math.abs(currentPace))}</span> per {periodLabel(
+					days
+				)}.
 			{/if}
 		</p>
 
@@ -110,7 +108,7 @@
 			<Plot
 				height={200}
 				grid
-				x={{ label: `${periodLabel}s →`, domain: [0, horizon] }}
+				x={{ label: `${periodLabel(days)}s →`, domain: [0, horizon] }}
 				y={{ label: '€', domain: [yMin, yMax] }}
 			>
 				<RuleY data={[goalEuro]} stroke="var(--color-muted-foreground)" />
@@ -156,13 +154,13 @@
 			<!-- Legend -->
 			<div class="mt-1 flex gap-4 text-xs text-muted-foreground">
 				<span class="flex items-center gap-1">
-					<span class="h-0.5 w-4" style="background: {currentColor}"></span>This {periodLabel}
+					<span class="h-0.5 w-4" style="background: {currentColor}"></span>This {periodLabel(days)}
 				</span>
 				{#if typicalLine.length}
 					<span class="flex items-center gap-1">
 						<span class="w-4 border-t-2 border-dotted border-muted-foreground"></span>Typical ({data
 							.meta.k_used}
-						{periodLabel}s)
+						{periodLabel(days)}s)
 					</span>
 				{/if}
 			</div>

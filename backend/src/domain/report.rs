@@ -74,6 +74,7 @@ pub struct ReportMeta {
     pub baseline_includes_previous: bool,
     /// true if `current.end` lies in the future
     pub incomplete: bool,
+    pub cut_off_day: Option<NaiveDate>,
 }
 
 #[derive(Debug, Clone, Serialize)]

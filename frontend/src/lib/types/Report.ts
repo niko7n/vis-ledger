@@ -31,6 +31,7 @@ export interface PeriodMeta {
 	k_used: number;
 	baseline_includes_previous: boolean;
 	incomplete: boolean;
+	cut_off_day: string | null;
 }
 
 export interface OverallSummary {

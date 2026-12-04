@@ -5,6 +5,7 @@
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { Alert02Icon } from '@hugeicons/core-free-icons';
 	import { formatDate } from '$lib/utils/formatting';
+	import { formatAmountString } from '$lib/utils/formatting';
 	import Section from '$lib/components/ui/section/Section.svelte';
 	import Card from '$lib/components/ui/card/Card.svelte';
 	import CategoryListReport from './CategoryListReport.svelte';
@@ -21,6 +22,17 @@
 			{formatDate(data.meta.current.start)} – {formatDate(data.meta.current.end)}
 			({data.meta.length_days} days)
 		</p>
+		{#if data.meta.incomplete && data.meta.cut_off_day}
+			<Alert.Root variant="warning" class="my-6">
+				<HugeiconsIcon icon={Alert02Icon} />
+				<Alert.Title>This period isn't over yet</Alert.Title>
+				<Alert.Description>
+					All figures only include transactions up to {formatDate(data.meta.cut_off_day)}.
+					Transactions scheduled after that date aren't included, and comparisons with previous
+					periods are based on an incomplete period.
+				</Alert.Description>
+			</Alert.Root>
+		{/if}
 	</div>
 
 	<Section title="Summary">
@@ -30,7 +42,7 @@
 	</Section>
 
 	<Section
-		title="Where your {data.overall.outflow.current.total_cents / 100}€ were spent on:"
+		title="Where your {formatAmountString(data.overall.outflow.current.total_cents)} were spent on:"
 		description="See how your spending across each category compares to last month and your typical average."
 	>
 		<CategoryListReport
@@ -40,7 +52,7 @@
 	</Section>
 
 	<Section
-		title="Where Your {data.overall.income.current.total_cents / 100}€ came From"
+		title="Where Your {formatAmountString(data.overall.income.current.total_cents)} came From"
 		description="See how your income across each category compares to last month and your typical average."
 	>
 		<CategoryListReport

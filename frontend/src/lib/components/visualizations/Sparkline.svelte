@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Plot, AreaY, Line } from 'svelteplot';
 	import type { Transaction } from '$lib/types/Transaction';
+	import { formatAmountString } from '$lib/utils/formatting';
 
 	interface Props {
 		transactions: Transaction[];
@@ -37,7 +38,7 @@
 	});
 
 	const net = $derived(transactions.reduce((sum, t) => sum + t.amount, 0));
-	const isProfit = $derived(net >= 0);
+	const isProfit = $derived(net > 0);
 </script>
 
 {#if points.length > 1}
@@ -46,7 +47,7 @@
 			? 'text-(--positive)'
 			: 'text-(--negative)'} {className}"
 		style={width ? `width: ${width}px` : undefined}
-		title="Net: {net.toFixed(2)}"
+		title={formatAmountString(net)}
 	>
 		<Plot {height} margin={0} x={{ axis: false }} y={{ axis: false, grid: false }}>
 			<AreaY data={points} x="date" y="value" fill="currentColor" fillOpacity={0.2} />

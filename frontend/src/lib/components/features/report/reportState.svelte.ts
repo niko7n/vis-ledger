@@ -1,8 +1,13 @@
-import { WidgetRegistry } from '$lib/registry/Widgets';
 import type { RawReport } from '$lib/types/RawReport';
 import type { Transaction } from '$lib/types/Transaction';
 
 type CachedReport = { data: RawReport; range: { from: string; to: string } };
+
+// Use the report's cutoff as the end of the transaction query, if it has one
+function txRange(data: any, range: { from: string; to: string }) {
+	const cut = data?.meta?.cut_off_day;
+	return cut ? { from: range.from, to: cut } : range;
+}
 
 class ReportState {
 	isGenerating: boolean = $state(false);
@@ -20,7 +25,7 @@ class ReportState {
 			const { data, range }: CachedReport = JSON.parse(cached);
 			this.reportData = data;
 			this.range = range;
-			this.loadTransactions(range);
+			this.loadTransactions(txRange(data, range));
 		} catch (e) {
 			console.error('Failed to parse cached report', e);
 		}
@@ -54,39 +59,30 @@ class ReportState {
 	}
 
 	async generate(config: { from: string; to: string; k: number }) {
-		this.isGenerating = true;
-		this.reportData = null;
-		this.range = null;
-		this.errorMsg = null;
-
-		// reset
 		this.clear();
+		this.isGenerating = true;
 
-		this.transactions = [];
 		const range = { from: config.from, to: config.to };
 		try {
-			const txJob = this.loadTransactions(range);
 			const query = new URLSearchParams({
 				from: range.from,
 				to: range.to,
 				baseline_k: String(config.k)
 			});
 
-			const response = await fetch(`/api/report?${query.toString()}`, {
-				method: 'GET'
-			});
-			await txJob;
-
-			if (!response.ok) {
-				const errData = await response.json().catch(() => ({}));
+			const reportResponse = await fetch(`/api/report?${query.toString()}`);
+			if (!reportResponse.ok) {
+				const errData = await reportResponse.json().catch(() => ({}));
 				throw new Error(errData.message || 'Failed to generate report.');
 			}
-
-			this.reportData = await response.json();
+			this.reportData = await reportResponse.json();
+			this.range = range;
 
 			if (typeof window !== 'undefined') {
 				sessionStorage.setItem('cached_report', JSON.stringify({ data: this.reportData, range }));
 			}
+
+			await this.loadTransactions(txRange(this.reportData, range));
 		} catch (err: any) {
 			this.errorMsg = err.message;
 		} finally {

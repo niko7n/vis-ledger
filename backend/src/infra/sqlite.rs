@@ -322,6 +322,7 @@ pub async fn fetch_transactions_by_date_range(
           AND (
             ? IS NULL OR
             (t.booking_date, t.id) < (c.booking_date, c.id)
+          AND t.status != 0
         )
         ORDER BY t.booking_date DESC, t.id ASC
         LIMIT ?

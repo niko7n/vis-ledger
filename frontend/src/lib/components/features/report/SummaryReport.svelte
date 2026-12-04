@@ -2,7 +2,7 @@
 	import type { Transaction } from '$lib/types/Transaction';
 	import type { CashFlowReport } from '$lib/types/Report';
 	import Sparkline from '$lib/components/visualizations/Sparkline.svelte';
-	import { formatAmountNumber } from '$lib/utils/formatting';
+	import { formatAmountString, periodLabel } from '$lib/utils/formatting';
 
 	let { data, transactions }: { data: CashFlowReport; transactions: Transaction[] } = $props();
 
@@ -23,18 +23,18 @@
 </script>
 
 <p>
-	You earned {formatAmountNumber(data.overall.income.current.total_cents)} €
+	You earned {formatAmountString(data.overall.income.current.total_cents)}
 	<Sparkline transactions={income} width={64} height={20} />
-	and spent {formatAmountNumber(data.overall.outflow.current.total_cents)} €
+	and spent {formatAmountString(data.overall.outflow.current.total_cents)}
 	<Sparkline transactions={outflow} width={64} height={20} />.
 	{isPositiveNet ? 'That leaves you' : 'That puts you'}
-	{formatAmountNumber(netAbs)} € {isPositiveNet ? 'ahead' : 'in the red'}
+	{formatAmountString(netAbs)}
+	{isPositiveNet ? 'ahead' : 'in the red'}
 	<Sparkline {transactions} width={64} height={20} />.
 </p>
 {#if hasComparison}
 	<p class="mt-1">
-		Compared to last period, income is {trendPhrase(incomePct)} and spending is {trendPhrase(
-			outflowPct
-		)}.
+		Compared to last {periodLabel(data.meta.length_days)}, income is {trendPhrase(incomePct)} and spending
+		is {trendPhrase(outflowPct)}.
 	</p>
 {/if}
