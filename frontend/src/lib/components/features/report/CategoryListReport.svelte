@@ -3,20 +3,24 @@
 	import Card from '$lib/components/ui/card/Card.svelte';
 	import CategoryFullScreen from './category-list/CategoryFullScreen.svelte';
 	import CategoryRow from './category-list/CategoryRow.svelte';
-	import FullPageLayover from '$lib/components/ui/layover/FullPageLayover.svelte';
 	import PeriodPatterns from './category-list/PeriodPatterns.svelte';
 	import PeriodLegend from './category-list/PeriodLegend.svelte';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
+	import type { Transaction } from '$lib/types/Transaction';
 
 	let {
 		categories,
 		total,
-		outflow = true
+		outflow = true,
+		transactions,
+		period
 	}: {
 		categories: CategoryBreakdown[];
 		total: number;
 		currency?: string;
 		outflow?: boolean;
+		transactions: Transaction[];
+		period: any;
 	} = $props();
 
 	// unique per instance, so the incoming and outflow lists don't share pattern IDs
@@ -46,12 +50,4 @@
 	</div>
 </Card>
 
-<FullPageLayover bind:open>
-	{#snippet header()}
-		<h2>{selected?.category ?? 'Uncategorized'}</h2>
-	{/snippet}
-	{#snippet body()}
-		<!-- TODO: detail content for `selected` similar to the category one -->
-		<!-- <CategoryFullScreen item={selected} /> -->
-	{/snippet}
-</FullPageLayover>
+<CategoryFullScreen bind:open item={selected} {uid} {transactions} {period} />

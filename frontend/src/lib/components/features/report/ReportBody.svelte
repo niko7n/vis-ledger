@@ -48,6 +48,11 @@
 		<CategoryListReport
 			categories={data.categories}
 			total={data.overall.outflow.current.total_cents}
+			{transactions}
+			period={{
+				start: data.meta.current.start,
+				end: data.meta.cut_off_day ?? data.meta.current.end
+			}}
 		/>
 	</Section>
 

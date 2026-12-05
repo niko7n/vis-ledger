@@ -77,19 +77,20 @@ pub struct ReportMeta {
     pub cut_off_day: Option<NaiveDate>,
 }
 
+/// Plain per-tag sum.
+#[derive(Debug, Clone, Serialize)]
+pub struct TagMetrics {
+    pub tag: String,
+    pub amount: Comparison,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct CategoryMetrics {
     pub category: Option<TxnCategory>,
     pub flow: Flow,
     // Absolute -> Outflow positive
     pub amount: Comparison,
-}
-
-/// Plain per-tag sum.
-#[derive(Debug, Clone, Serialize)]
-pub struct TagMetrics {
-    pub tag: String,
-    pub amount: Comparison,
+    pub tags: Vec<TagMetrics>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -114,7 +115,4 @@ pub struct MetricsReport {
     pub meta: ReportMeta,
     pub overall: Overall,
     pub categories: Vec<CategoryMetrics>,
-    pub tags: Vec<TagMetrics>,
-    /// All tags used in the current period, most frequent first
-    pub tags_in_period: Vec<String>,
 }

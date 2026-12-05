@@ -47,19 +47,20 @@ export interface OverallSummary {
 
 export type CashFlowDirection = 'income' | 'outflow';
 
+export interface TagBreakdown {
+	tag: string | null;
+	amount: MetricComparison;
+}
+
 export interface CategoryBreakdown {
 	category: string | null;
 	flow: CashFlowDirection;
 	amount: MetricComparison;
+	tags: TagBreakdown[];
 }
-
-//
-// TODO: Add the others
 
 export interface CashFlowReport {
 	meta: PeriodMeta;
 	overall: OverallSummary;
 	categories: CategoryBreakdown[];
-	// tags: TagBreakdown[];
-	tags_in_period: string[];
 }

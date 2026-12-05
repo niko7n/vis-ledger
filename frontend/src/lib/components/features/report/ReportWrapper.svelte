@@ -21,7 +21,7 @@
 {#if !reportStore.reportData && !reportStore.isGenerating}
 	<div class="mb-6">
 		<p class="text-muted-foreground">
-			Get a report of you financial situation for the selected period.
+			See how your money moved and how it compares to what's typical for you.
 		</p>
 	</div>
 {/if}

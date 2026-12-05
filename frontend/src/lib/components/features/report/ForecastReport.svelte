@@ -61,7 +61,7 @@
 <Card>
 	<div class="flex flex-col gap-2">
 		<label class="text-xs font-bold uppercase text-muted-foreground" for="goal"
-			>How much would you like to gain?</label
+			>How much would you like to save?</label
 		>
 		<div class="flex items-center gap-3">
 			<Slider
@@ -77,7 +77,7 @@
 					id="goal"
 					type="number"
 					min="50"
-					placeholder="e.g. 100€}"
+					placeholder="e.g. 100€"
 					bind:value={goalEuro}
 					class="w-full min-w-0 rounded-base border bg-popover cursor-pointer"
 				/>
@@ -88,13 +88,24 @@
 	{#if goalCents}
 		<p class="text-muted-foreground text-sm mt-2">
 			{#if currentT}
-				To reach {formatAmountString(goalCents)} you would need
-				<span class="font-bold">{Math.ceil(currentT)} {periodLabel(days)}s</span> with your current pace.
+				If every {periodLabel(days)} goes like this one, you'll have
+				{formatAmountString(goalCents)} in
+				<span class="font-bold">{Math.ceil(currentT)} {periodLabel(days)}s</span>.
 			{:else}
-				At this period's pace you won't reach your goal: you're
-				<span class="font-bold">losing {formatAmountString(Math.abs(currentPace))}</span> per {periodLabel(
-					days
-				)}.
+				This {periodLabel(days)} you spent
+				<span class="font-bold">{formatAmountString(Math.abs(currentPace))} more</span> than you earned,
+				so you won't get there this way.
+			{/if}
+			{#if typicalT}
+				{currentT ? 'In a usual' : 'But in a usual'}
+				{periodLabel(days)}, it would take
+				<span class="font-bold">{Math.ceil(typicalT)} {periodLabel(days)}s</span>.
+			{:else}
+				{currentT ? "That's better than usual:" : 'And that matches'} over the last
+				{data.meta.k_used}
+				{periodLabel(days)}s, you spent more than you earned{currentT
+					? ", so you wouldn't get there at all."
+					: '.'}
 			{/if}
 		</p>
 

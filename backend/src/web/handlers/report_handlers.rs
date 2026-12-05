@@ -29,35 +29,6 @@ pub struct ReportRequestLegacy {
     pub available_vis: Vec<String>,
 }
 
-#[deprecated(note = "LLM-only report, replaced by get_report_metrics")]
-pub async fn get_report(
-    Path(db_name): Path<String>,
-    State(state): State<AppState>,
-    Json(payload): Json<ReportRequestLegacy>,
-) -> Result<impl IntoResponse, ApiError> {
-    // let pool = state
-    //     .db_registry
-    //     .get_or_create(&db_name)
-    //     .await
-    //     .map_err(log_db_err)?;
-
-    // let report = build_ai_report(
-    //     &payload.from,
-    //     &payload.to,
-    //     payload.think,
-    //     payload.available_vis,
-    //     &pool,
-    // )
-    // .await
-    // .map_err(|e| {
-    //     tracing::error!("Report generation failed: {}", e);
-    //     ApiError::InternalError
-    // })?;
-
-    // Ok(Json(report))
-    Ok(ApiError::NotFound)
-}
-
 pub async fn get_report_metrics(
     Path(db_name): Path<String>,
     State(state): State<AppState>,

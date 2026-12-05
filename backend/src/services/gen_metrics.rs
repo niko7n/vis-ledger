@@ -1,13 +1,16 @@
 use crate::domain::{
     report::{
-        CategoryMetrics, Comparison, DateWindow, Delta, Flow, MedianValues,
-        MetricTxn, Overall, PeriodValue, TagMetrics,
+        CategoryMetrics, Comparison, DateWindow, Delta, Flow, MedianValues, MetricTxn, Overall,
+        PeriodValue, TagMetrics,
     },
     transaction::TxnCategory,
 };
 use chrono::{Datelike, Days, Months, NaiveDate};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
+
+// Tag name for untagged transactions per category
+const UNTAGGED: &str = "Untagged";
 
 // ==== Rolling Windows ====
 
@@ -71,6 +74,7 @@ pub struct WindowAgg {
     pub outflow: i64,
     /// income categories: signed sum; outflow categories: negated sum (positive)
     pub by_category: HashMap<(Option<TxnCategory>, Flow), i64>,
+    pub by_category_tag: HashMap<(Option<TxnCategory>, Flow), HashMap<String, i64>>,
     pub by_tag: HashMap<String, i64>,
     pub tag_counts: HashMap<String, u32>,
     /// abs amount per txn, for the median
@@ -113,6 +117,14 @@ pub fn aggregate_window(window: DateWindow, txns: &[MetricTxn]) -> WindowAgg {
         };
         *agg.by_category.entry((t.category, flow)).or_default() += value;
 
+        let tag_sums = agg.by_category_tag.entry((t.category, flow)).or_default();
+        if t.tags.is_empty() {
+            *tag_sums.entry(UNTAGGED.into()).or_default() += value;
+        }
+        for tag in t.tags.iter() {
+            *tag_sums.entry(tag.clone()).or_default() += value;
+        }
+
         for tag in t.tags.iter() {
             *agg.by_tag.entry(tag.clone()).or_default() += amount;
             *agg.tag_counts.entry(tag.clone()).or_default() += 1;
@@ -154,28 +166,11 @@ pub fn build_categories(
             amount: compare(cur, prev, base, |w| {
                 w.by_category.get(&key).copied().unwrap_or(0)
             }),
+            tags: tag_metrics(cur, prev, base, |w| w.by_category_tag.get(&key)),
         })
         .collect();
 
     out.sort_by_key(|c| Reverse(c.amount.current.total_cents));
-    out
-}
-
-/// All tags seen in any window, largest absolute current amount first.
-pub fn build_tags(cur: &WindowAgg, prev: &WindowAgg, base: &[WindowAgg]) -> Vec<TagMetrics> {
-    let keys: HashSet<&String> = all_windows(cur, prev, base)
-        .flat_map(|w| w.by_tag.keys())
-        .collect();
-
-    let mut out: Vec<TagMetrics> = keys
-        .into_iter()
-        .map(|tag| TagMetrics {
-            tag: tag.clone(),
-            amount: compare(cur, prev, base, |w| w.by_tag.get(tag).copied().unwrap_or(0)),
-        })
-        .collect();
-
-    out.sort_by_key(|t| Reverse(t.amount.current.total_cents.abs()));
     out
 }
 
@@ -203,7 +198,6 @@ fn delta(current: i64, reference: i64) -> Delta {
     }
 }
 
-// TODO: Checke ich noch nicht
 /// Builds a Comparison for any metric picked out of a WindowAgg by `value`.
 /// Baseline = average window: mean total, per-day over all baseline days.
 fn compare(
@@ -247,6 +241,28 @@ fn all_windows<'a>(
     base: &'a [WindowAgg],
 ) -> impl Iterator<Item = &'a WindowAgg> {
     [cur, prev].into_iter().chain(base)
+}
+
+// Build TagMetrics from whichever "tag->sum" map "tags_of" picks out of each window
+fn tag_metrics(
+    cur: &WindowAgg,
+    prev: &WindowAgg,
+    base: &[WindowAgg],
+    tags_of: impl Fn(&WindowAgg) -> Option<&HashMap<String, i64>>,
+) -> Vec<TagMetrics> {
+    let keys: HashSet<&String> = all_windows(cur, prev, base)
+        .filter_map(&tags_of)
+        .flat_map(|m| m.keys())
+        .collect();
+
+    keys.into_iter()
+        .map(|tag| TagMetrics {
+            tag: tag.clone(),
+            amount: compare(cur, prev, base, |w| {
+                tags_of(w).and_then(|m| m.get(tag)).copied().unwrap_or(0)
+            }),
+        })
+        .collect()
 }
 
 // ==== Tests ====

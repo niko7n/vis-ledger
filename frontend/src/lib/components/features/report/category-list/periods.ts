@@ -1,4 +1,4 @@
-import type { CategoryBreakdown } from '$lib/types/Report';
+import type { MetricComparison } from '$lib/types/Report';
 
 export type PatternKind = 'stripes' | 'dots';
 
@@ -27,7 +27,7 @@ export const patternId = (uid: string, kind: PatternKind) => `${uid}-${kind}`;
 export const patternUrl = (uid: string, kind: PatternKind | null) =>
 	kind ? `url(#${patternId(uid, kind)})` : null;
 
-export const toSeries = (item: CategoryBreakdown): PeriodDatum[] =>
+export const toSeries = (item: { amount: MetricComparison }): PeriodDatum[] =>
 	PERIODS.map((p) => ({
 		period: p.key,
 		amount: (item.amount[p.source]?.total_cents ?? 0) / 100,

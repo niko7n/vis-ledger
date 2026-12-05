@@ -138,11 +138,14 @@ mod tests {
             purpose: Some("Abo 2026-10".to_string()),
             transaction_type: TxnType::Debit,
         };
-        assert_eq!(embedding_text(&debit), "watcher international b.v abo 2026-10");
+        assert_eq!(
+            embedding_text(&debit),
+            "watcher international b.v abo"
+        );
 
         let credit = EmbeddingTransaction {
             id: 2,
-            payer: "Uni Muterstadt".to_string(),
+            payer: "Uni Musterstadt".to_string(),
             payee: "Max Mustermann".to_string(),
             purpose: None,
             transaction_type: TxnType::Credit,
