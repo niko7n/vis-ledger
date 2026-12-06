@@ -138,10 +138,7 @@ mod tests {
             purpose: Some("Abo 2026-10".to_string()),
             transaction_type: TxnType::Debit,
         };
-        assert_eq!(
-            embedding_text(&debit),
-            "watcher international b.v abo"
-        );
+        assert_eq!(embedding_text(&debit), "watcher international b.v abo");
 
         let credit = EmbeddingTransaction {
             id: 2,

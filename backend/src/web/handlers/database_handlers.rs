@@ -1,6 +1,4 @@
-use crate::{
-    web::routes::AppState,
-};
+use crate::web::routes::AppState;
 use axum::{
     body::Body,
     extract::{Path, State},

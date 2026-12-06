@@ -36,6 +36,5 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("listening on {}", addr);
     axum::serve(listener, app).await?;
 
-
     Ok(())
 }

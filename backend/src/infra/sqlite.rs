@@ -219,42 +219,6 @@ pub async fn fetch_transaction_by_id(
     Ok(tx)
 }
 
-/// Fetch transactions with less fields where booking_date is between `from` and `to` (inclusive).
-/// Dates are expected to be in the same format used when inserting (the `common::format_date` output).
-pub async fn fetch_report_transactions_by_date_range(
-    from: &Option<NaiveDate>,
-    to: &Option<NaiveDate>,
-    pool: &DbPool,
-) -> Result<Vec<transaction::ReportTransaction>, sqlx::Error> {
-    let transactions = sqlx::query_as::<_, transaction::ReportTransaction>(
-        r#"
-        SELECT
-            t.booking_date, t.payer, t.payee,
-            (CAST(t.amount AS REAL) / 100.0) AS amount,
-            t.category,
-            COALESCE(
-                (SELECT json_group_array(tg.name)
-                FROM transaction_tags tt
-                JOIN tags tg ON tg.id = tt.tag_id
-                WHERE tt.transaction_id = t.id),
-                '[]'
-            ) AS tags
-        FROM transactions t
-        WHERE (? IS NULL OR t.booking_date >= ?)
-          AND (? IS NULL OR t.booking_date <= ?)
-        ORDER BY t.booking_date DESC, t.id ASC
-        "#,
-    )
-    .bind(from) // For ? IS NULL
-    .bind(from) // For booking_date >= ?
-    .bind(to) // For ? IS NULL
-    .bind(to) // For booking_date <= ?
-    .fetch_all(pool)
-    .await?;
-
-    Ok(transactions)
-}
-
 // Fetch all transactions that are embedded and don't have any tags
 pub async fn fetch_untagged_transactions(
     pool: &DbPool,

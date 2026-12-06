@@ -38,10 +38,3 @@ services:
       - ./caddy/config:/config
     depends_on:
       - frontend
-
-  ollama:
-    image: ollama/ollama:0.40.13
-    restart: unless-stopped
-    profiles: ["ollama"]
-    volumes:
-      - ./ollama:/root/.ollama # downloaded LLMs

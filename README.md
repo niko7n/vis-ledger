@@ -27,25 +27,9 @@ This App is in early active development.
    ```
    The first build compiles the Rust backend and can takes several minutes.
 
-3. **Download the LLM** (only when using the bundled Ollama container)
-   ```sh
-   docker compose exec ollama ollama pull qwen3.5:2b
-   ```
-
 4. **Trust the local certificate** on every device that uses the app (see below), then open
    `https://<VL_HOSTNAME>`, also on the PC itself. Plain `http://localhost` will not work, because
    the app only accepts requests from the configured origin.
-
-### Using an Ollama installed on the host
-
-1. Remove `COMPOSE_PROFILES=ollama` from `.env`.
-2. Set `VL_OLLAMA_URL=http://host.docker.internal:11434`.
-3. Make Ollama listen beyond localhost: `OLLAMA_HOST=0.0.0.0` (on systemd:
-   `sudo systemctl edit ollama` → `[Service]` `Environment="OLLAMA_HOST=0.0.0.0"`).
-4. `ollama pull qwen3.5:2b`, then `docker compose up -d`.
-    ```sh
-    docker compose exec ollama ollama pull qwen3.5:2b
-   ```
 
 ### Trusting the local certificate
 
@@ -87,7 +71,6 @@ For now, the uploaded transaction data is stored **unencrypted** in the `./data`
 |--------------|------------------------------------------|
 | `./data`     | Your databases (SQLite + LanceDB)        |
 | `./hf-cache` | Embedding model, re-downloadable         |
-| `./ollama`   | LLM models, re-downloadable              |
 | `./caddy`    | Local CA and certificates                |
 
 Back up `./data` while the stack is stopped (`docker compose stop backend`).
