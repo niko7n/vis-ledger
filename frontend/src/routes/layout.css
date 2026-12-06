@@ -23,6 +23,8 @@
 	--accent-foreground: #0f172a;
 	--destructive: #c4262e;
 	--destructive-background: #fdeced;
+	--warning: #a15c00;
+	--warning-background: #fff6e0;
 	--border: #dde4ee;
 	--input: #d3dbe7;
 	--ring: #8fb1f4;
@@ -66,6 +68,8 @@
 	--accent-foreground: oklch(0.985 0 0);
 	--destructive: #ff6668;
 	--destructive-background: #2a1417;
+	--warning: #f5b544;
+	--warning-background: #2a2111;
 	--border: #31363d;
 	--input: oklch(1 0 0 / 15%);
 	--ring: oklch(0.552 0.016 285.938);
@@ -110,6 +114,8 @@
 	--color-border: var(--border);
 	--color-destructive: var(--destructive);
 	--color-destructive-background: var(--destructive-background);
+	--color-warning: var(--warning);
+	--color-warning-background: var(--warning-background);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent: var(--accent);
 	--color-muted-foreground: var(--muted-foreground);

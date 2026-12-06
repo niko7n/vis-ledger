@@ -84,13 +84,13 @@ fn embedding_text(tx: &EmbeddingTransaction) -> String {
         .to_string()
 }
 
-/// Lowercases and drops tokens without meaning (dates, reference numbers, IBANs)
+/// Lowercases and drops tokens without meaning (reference numbers, IBANs)
 fn normalize(text: &str) -> String {
     text.split(|c: char| c.is_whitespace() || matches!(c, '/' | ',' | ';' | ':' | '+' | '*'))
         .map(|t| t.trim_matches(|c: char| !c.is_alphanumeric()))
         .filter(|t| {
             let digits = t.chars().filter(|c| c.is_ascii_digit()).count();
-            digits < 3 && t.chars().any(char::is_alphabetic)
+            digits < 5 && t.chars().any(char::is_alphabetic)
         })
         .map(str::to_lowercase)
         .collect::<Vec<_>>()
@@ -138,11 +138,14 @@ mod tests {
             purpose: Some("Abo 2026-10".to_string()),
             transaction_type: TxnType::Debit,
         };
-        assert_eq!(embedding_text(&debit), "watcher international b.v abo");
+        assert_eq!(
+            embedding_text(&debit),
+            "watcher international b.v abo"
+        );
 
         let credit = EmbeddingTransaction {
             id: 2,
-            payer: "Uni Muterstadt".to_string(),
+            payer: "Uni Musterstadt".to_string(),
             payee: "Max Mustermann".to_string(),
             purpose: None,
             transaction_type: TxnType::Credit,

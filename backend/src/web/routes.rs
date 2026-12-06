@@ -52,8 +52,8 @@ pub fn create_app(state: AppState) -> Router {
             get(handlers::transactions_handlers::find_similar_category_and_tags_handler),
         )
         .route(
-            "/{name}/generate-report",
-            post(handlers::report_handlers::get_report),
+            "/{name}/report",
+            get(handlers::report_handlers::get_report_metrics),
         )
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024)); // Secure Standard: Limit file size to 5MB
 
