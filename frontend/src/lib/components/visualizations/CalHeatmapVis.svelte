@@ -6,57 +6,78 @@
 
 	let { data = [] }: { data: CalHeatmapDatum[] } = $props();
 
-	let selectedData: CalHeatmapDatum = $state<any>(null);
+	const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-	// Find color scheme
-	let colorVariant = $derived.by(() => {
+	let selectedData = $state<CalHeatmapDatum | null>(null);
+
+	let validData = $derived(
+		data.filter(
+			(d) =>
+				Number.isFinite(d.weekOffset) &&
+				d.weekOffset >= 0 &&
+				Number.isInteger(d.dayOfWeek) &&
+				d.dayOfWeek >= 0 &&
+				d.dayOfWeek <= 6
+		)
+	);
+
+	let colorVariant = $derived.by((): 'greens' | 'reds' => {
 		const firstNonZero = data.find((d) => d.amount !== 0);
-		return firstNonZero && firstNonZero.amount > 0 ? 'Greens' : 'Reds';
+		return firstNonZero && firstNonZero.amount > 0 ? 'greens' : 'reds';
 	});
 
 	let weekDomain = $derived.by(() => {
-		const maxWeek = data.length > 0 ? data.reduce((max, d) => Math.max(max, d.weekOffset), 0) : 0;
+		const maxWeek = validData.reduce((max, d) => Math.max(max, d.weekOffset), 0);
 		return Array.from({ length: maxWeek + 1 }, (_, i) => i);
 	});
 
-	// Find starting week of each month
-	let monthTicks = $derived.by(() => {
-		const sorted = [...data].sort((a, b) => a.date.getTime() - b.date.getTime());
-		const ticks: number[] = [];
-
+	// Week column -> month label, for the first week each month appears in
+	let monthLabels = $derived.by(() => {
+		const labels = new Map<number, string>();
+		const sorted = [...validData].sort((a, b) => a.date.getTime() - b.date.getTime());
 		let currentMonth = -1;
-		let lastWeek = -1;
-
 		for (const d of sorted) {
-			const month = d.date.getMonth();
-
+			const month = d.date.getUTCMonth();
 			if (month !== currentMonth) {
-				if (d.weekOffset !== lastWeek) {
-					ticks.push(d.weekOffset);
-					lastWeek = d.weekOffset;
-				}
 				currentMonth = month;
+				if (!labels.has(d.weekOffset)) {
+					labels.set(
+						d.weekOffset,
+						d.date.toLocaleString('default', { month: 'short', timeZone: 'UTC' })
+					);
+				}
 			}
 		}
-
-		return ticks;
+		return labels;
 	});
 
-	// Print short month name for y-axis
-	const formatMonth = (weekOffset: any) => {
-		const datum = data.find((d) => d.weekOffset === weekOffset);
-		return datum ? datum.date.toLocaleString('default', { month: 'short' }) : '';
-	};
+	let monthTicks = $derived([...monthLabels.keys()]);
+	const formatMonth = (weekOffset: number) => monthLabels.get(weekOffset) ?? '';
+
+	const isSelected = (d: CalHeatmapDatum) =>
+		selectedData !== null && selectedData.date.getTime() === d.date.getTime();
 
 	const handleCellClick = (event: Event, datum: CalHeatmapDatum) => {
 		event.stopPropagation();
-
-		if (selectedData?.date.getTime() === datum.date.getTime()) {
-			selectedData = null;
-		} else {
-			selectedData = datum;
-		}
+		selectedData = isSelected(datum) ? null : datum;
 	};
+
+	// Plot looks
+	// Layout: fixed margins + one cell size => square cells
+	const MARGIN = { top: 22, right: 4, bottom: 4, left: 36 };
+	const MIN_CELL = 12;
+	const MAX_CELL = 22;
+
+	let containerWidth = $state(0);
+
+	let cellSize = $derived.by(() => {
+		const weeks = Math.max(1, weekDomain.length);
+		const available = containerWidth - MARGIN.left - MARGIN.right;
+		return Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor(available / weeks)));
+	});
+
+	let plotWidth = $derived(MARGIN.left + MARGIN.right + Math.max(1, weekDomain.length) * cellSize);
+	let plotHeight = $derived(MARGIN.top + MARGIN.bottom + 7 * cellSize);
 
 	setPlotDefaults({
 		cell: {
@@ -65,23 +86,34 @@
 	});
 </script>
 
-<div class="w-full overflow-x-auto overflow-y-hidden" style="touch-action: pan-x pan-y;">
-	<div class="min-w-[800px]">
+<div
+	class="w-full overflow-x-auto overflow-y-hidden"
+	style="touch-action: pan-x pan-y;"
+	bind:clientWidth={containerWidth}
+>
+	<div style:width="{plotWidth}px">
 		<Plot
-			width={800}
-			height={130}
+			width={plotWidth}
+			height={plotHeight}
+			marginTop={MARGIN.top}
+			marginRight={MARGIN.right}
+			marginBottom={MARGIN.bottom}
+			marginLeft={MARGIN.left}
 			x={{
 				type: 'band',
 				axis: 'top',
+				padding: 0,
 				domain: weekDomain,
 				ticks: monthTicks,
-				tickFormat: formatMonth
+				tickFormat: (d) => formatMonth(d as number)
 			}}
 			y={{
 				type: 'band',
 				axis: 'left',
+				padding: 0,
+				reverse: true,
 				domain: [0, 1, 2, 3, 4, 5, 6],
-				tickFormat: (d: any) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d as number]
+				tickFormat: (d) => DAY_LABELS[d as number]
 			}}
 			color={{
 				scheme: colorVariant,
@@ -91,14 +123,13 @@
 			}}
 		>
 			<Cell
-				{data}
-				x={(d) => d.weekOffset}
-				y={(d) => d.dayOfWeek}
+				data={validData}
+				x={(d: CalHeatmapDatum) => d.weekOffset}
+				y={(d: CalHeatmapDatum) => d.dayOfWeek}
 				fill={(d: CalHeatmapDatum) => Math.abs(d.amount / 100)}
-				stroke={(d) =>
-					selectedData?.date.getTime() === d.date.getTime() ? 'var(--primary)' : 'transparent'}
-				strokeWidth={(d) => (selectedData?.date.getTime() === d.date.getTime() ? 5 : 0)}
-				inset={0.2}
+				stroke={(d: CalHeatmapDatum) => (isSelected(d) ? 'var(--primary)' : 'transparent')}
+				strokeWidth={(d: CalHeatmapDatum) => (isSelected(d) ? 5 : 0)}
+				inset={1.2}
 				cursor="pointer"
 				onclick={handleCellClick}
 			/>

@@ -1,45 +1,44 @@
-import type { CalHeatmapDatum } from '$lib/types/Visualizations';
-import type { Transaction } from '$lib/types/Transaction';
+import type { CalHeatmapDatum } from "$lib/types/Visualizations";
+import type { Transaction } from "$lib/types/Transaction";
+
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+// 'YYYY-MM-DD...' -> UTC midnight timestamp (NaN if unparsable)
+const toUtcDay = (s: string): number => {
+	const [y, m, d] = s.split("T")[0].split("-").map(Number);
+	return Date.UTC(y, m - 1, d);
+};
+
+// Monday = 0 … Sunday = 6
+const mondayIndex = (utcMs: number): number =>
+	(new Date(utcMs).getUTCDay() + 6) % 7;
 
 // Always just the last 365 days
-export const transformToCalHeatmap = (data: Transaction[], expense: boolean): CalHeatmapDatum[] => {
+export const transformToCalHeatmap = (
+	data: Transaction[],
+	expense: boolean,
+): CalHeatmapDatum[] => {
 	if (!data || data.length === 0) return [];
 
-	// filter income/expense
-	const validTxs = data.filter((tx) => (expense ? tx.amount < 0 : tx.amount > 0));
-	if (validTxs.length === 0) return [];
-
-	// Find actual oldest date
-	let oldestDateStr = validTxs[0].booking_date;
-	for (const tx of validTxs) {
-		if (tx.booking_date < oldestDateStr) {
-			oldestDateStr = tx.booking_date;
-		}
+	const dailyTotals = new Map<number, number>();
+	for (const tx of data) {
+		if (expense ? tx.amount >= 0 : tx.amount <= 0) continue;
+		const day = toUtcDay(tx.booking_date);
+		if (!Number.isFinite(day)) continue;
+		dailyTotals.set(day, (dailyTotals.get(day) ?? 0) + tx.amount);
 	}
+	if (dailyTotals.size === 0) return [];
 
-	const startDate = new Date(oldestDateStr.split('T')[0]);
-	startDate.setHours(0, 0, 0, 0);
+	// Monday of the week containing the oldest day
+	const oldest = Math.min(...dailyTotals.keys());
+	const firstMonday = oldest - mondayIndex(oldest) * DAY_MS;
 
-	const dailyTotals = new Map<string, number>();
-
-	for (const tx of validTxs) {
-		const dateString = tx.booking_date.split('T')[0];
-		const current = dailyTotals.get(dateString) || 0;
-		dailyTotals.set(dateString, current + tx.amount);
-	}
-
-	return Array.from(dailyTotals, ([date, amount]) => {
-		const d = new Date(date);
-
-		// Calculate which week column this day belongs to (0 to ~52)
-		const diffTime = d.getTime() - startDate.getTime();
-		const weekOffset = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
-
-		return {
-			date: d,
+	return [...dailyTotals]
+		.sort(([a], [b]) => a - b)
+		.map(([day, amount]) => ({
+			date: new Date(day),
 			amount,
-			weekOffset,
-			dayOfWeek: d.getUTCDay()
-		};
-	});
+			weekOffset: Math.floor((day - firstMonday) / (7 * DAY_MS)),
+			dayOfWeek: mondayIndex(day),
+		}));
 };
