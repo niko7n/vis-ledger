@@ -25,10 +25,13 @@
 	// Shrink all circles evenly when the swarm needs more space than the plot offers
 	let fit = $derived.by(() => {
 		if (!width || data.length === 0) return 1;
-		const available = (width - 2 * MAX_RADIUS) * (PLOT_HEIGHT - 2 * MAX_RADIUS) * PACKING;
+		const available =
+			Math.max(0, width - 2 * MAX_RADIUS) * (PLOT_HEIGHT - 2 * MAX_RADIUS) * PACKING;
 		const needed = data.reduce((sum, d) => sum + (2 * baseRadius(d)) ** 2, 0);
 		const smallest = Math.min(...data.map(baseRadius));
-		return Math.max(MIN_READABLE_RADIUS / smallest, Math.min(1, Math.sqrt(available / needed)));
+		const scale = needed > 0 ? Math.sqrt(available / needed) : 1;
+		const result = Math.max(MIN_READABLE_RADIUS / smallest, Math.min(1, scale));
+		return Number.isFinite(result) ? result : 1;
 	});
 
 	// Three bold charracters fit into roughly 1.5 radii

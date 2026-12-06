@@ -1,6 +1,6 @@
-import type { Evaluation } from "$lib/types/AutoCat";
-import type { Transaction } from "$lib/types/Transaction";
-import { evaluateTransaction, saveTagAndCategory } from "./categorization";
+import type { Evaluation } from '$lib/types/AutoCat';
+import type { Transaction } from '$lib/types/Transaction';
+import { evaluateTransaction, saveTagAndCategory } from './categorization';
 
 export const createQueue = () => {
 	let queue: Transaction[] = $state([]);
@@ -8,14 +8,13 @@ export const createQueue = () => {
 	let total_in_queue: number = $state(0);
 	let total_auto_categorized: number = $state(0);
 	let total_skipped: number = $state(0);
-	let status: "idle" | "analyzing" | "reviewing" | "finished" | "error" =
-		$state("idle");
+	let status: 'idle' | 'analyzing' | 'reviewing' | 'finished' | 'error' = $state('idle');
 
 	let full_check_timer: number = $state(0);
 
 	// Loop through all open transactions
 	const loop_check = async () => {
-		status = "analyzing";
+		status = 'analyzing';
 		const items_to_keep: Transaction[] = [];
 
 		for (const tx of queue) {
@@ -23,11 +22,7 @@ export const createQueue = () => {
 				const result: Evaluation = await evaluateTransaction(tx);
 
 				if (result.is_confident) {
-					await saveTagAndCategory(
-						tx.id,
-						result.auto_tags,
-						result.auto_category,
-					);
+					await saveTagAndCategory(tx.id, result.auto_tags, result.auto_category);
 					done += 1;
 					total_auto_categorized += 1;
 				} else {
@@ -42,35 +37,31 @@ export const createQueue = () => {
 	};
 
 	const process = async () => {
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			while (queue.length > 0) {
 				const suggestions = await evaluateTransaction(queue[0]);
 				if (!suggestions.is_confident) {
-					status = "reviewing";
+					status = 'reviewing';
 					return suggestions;
 				}
 
-				await saveTagAndCategory(
-					queue[0].id,
-					suggestions.auto_tags,
-					suggestions.auto_category,
-				);
+				await saveTagAndCategory(queue[0].id, suggestions.auto_tags, suggestions.auto_category);
 				done += 1;
 				total_auto_categorized += 1;
 				queue.shift();
 			}
-			status = "finished";
+			status = 'finished';
 			return null;
 		} catch (err) {
 			console.log(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	};
 
 	const start = async () => {
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			const response = await fetch(`/api/transactions/untagged`);
 			const data = await response.json();
@@ -83,13 +74,13 @@ export const createQueue = () => {
 			return await process();
 		} catch (err) {
 			console.error(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	};
 
 	const save = async (tags: string[], category: string) => {
-		status = "analyzing";
+		status = 'analyzing';
 		try {
 			await saveTagAndCategory(queue[0].id, tags, category);
 			done += 1;
@@ -104,7 +95,7 @@ export const createQueue = () => {
 			return await process();
 		} catch (err) {
 			console.error(err);
-			status = "error";
+			status = 'error';
 			return null;
 		}
 	};
@@ -137,6 +128,6 @@ export const createQueue = () => {
 		},
 		start,
 		save,
-		skip,
+		skip
 	};
 };

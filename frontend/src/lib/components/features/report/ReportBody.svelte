@@ -12,6 +12,11 @@
 	import ForecastReport from './ForecastReport.svelte';
 
 	let { data, transactions }: { data: CashFlowReport; transactions: Transaction[] } = $props();
+
+	const periodLabelString: string = $derived(periodLabel(data.meta.length_days));
+	const capitalizedPeriodLabel: string = $derived(
+		periodLabelString.charAt(0).toUpperCase() + periodLabelString.slice(1)
+	);
 </script>
 
 {#if data}
@@ -33,7 +38,7 @@
 		{/if}
 	</div>
 
-	<Section title="Your {periodLabel(data.meta.length_days)} at a Glance">
+	<Section title="Your {capitalizedPeriodLabel} at a Glance">
 		{#snippet description()}
 			<SummaryReport {data} {transactions} />
 		{/snippet}
@@ -43,9 +48,9 @@
 		title="Spending"
 		description="You spent {formatAmountString(
 			data.overall.outflow.current.total_cents
-		)} this {periodLabel(
-			data.meta.length_days
-		)}. Click a category to see what changed in more detail."
+		)} this {periodLabelString}, compared with your previous {periodLabelString} and typical last {data
+			.meta
+			.k_used} {periodLabelString}s. Select any category to look closer and see if there is room to spend less next time."
 	>
 		<CategoryListReport
 			categories={data.categories}
@@ -60,9 +65,11 @@
 
 	<Section
 		title="Income"
-		description="You earned  {formatAmountString(
-			data.overall.income.current.total_cents
-		)} this {periodLabel(data.meta.length_days)}. Click a category to see where it came from."
+		description="You earned {formatAmountString(
+			data.overall.outflow.current.total_cents
+		)} this {periodLabelString}, compared with your previous {periodLabelString} and typical last {data
+			.meta
+			.k_used} {periodLabelString}s. Select any category to check the details and see how steady your buffer."
 	>
 		<CategoryListReport
 			categories={data.categories}

@@ -9,7 +9,6 @@
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import DateRangeSelector from '$lib/components/ui/date-range/DateRangeSelector.svelte';
-	import * as Alert from '$lib/components/ui/alert/index.js';
 	import Button from '$lib/components/ui/button/button.svelte';
 
 	let { data } = $props();

@@ -41,3 +41,6 @@
 		spending is {trendPhrase(outflowPct)}.
 	</p>
 {/if}
+<p class="mt-1">
+	A quick look below shows what shaped this {periodLabel(data.meta.length_days)}.
+</p>

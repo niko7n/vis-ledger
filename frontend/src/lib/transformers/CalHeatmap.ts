@@ -1,23 +1,19 @@
-import type { CalHeatmapDatum } from "$lib/types/Visualizations";
-import type { Transaction } from "$lib/types/Transaction";
+import type { CalHeatmapDatum } from '$lib/types/Visualizations';
+import type { Transaction } from '$lib/types/Transaction';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
 // 'YYYY-MM-DD...' -> UTC midnight timestamp (NaN if unparsable)
 const toUtcDay = (s: string): number => {
-	const [y, m, d] = s.split("T")[0].split("-").map(Number);
+	const [y, m, d] = s.split('T')[0].split('-').map(Number);
 	return Date.UTC(y, m - 1, d);
 };
 
 // Monday = 0 … Sunday = 6
-const mondayIndex = (utcMs: number): number =>
-	(new Date(utcMs).getUTCDay() + 6) % 7;
+const mondayIndex = (utcMs: number): number => (new Date(utcMs).getUTCDay() + 6) % 7;
 
 // Always just the last 365 days
-export const transformToCalHeatmap = (
-	data: Transaction[],
-	expense: boolean,
-): CalHeatmapDatum[] => {
+export const transformToCalHeatmap = (data: Transaction[], expense: boolean): CalHeatmapDatum[] => {
 	if (!data || data.length === 0) return [];
 
 	const dailyTotals = new Map<number, number>();
@@ -39,6 +35,6 @@ export const transformToCalHeatmap = (
 			date: new Date(day),
 			amount,
 			weekOffset: Math.floor((day - firstMonday) / (7 * DAY_MS)),
-			dayOfWeek: mondayIndex(day),
+			dayOfWeek: mondayIndex(day)
 		}));
 };
