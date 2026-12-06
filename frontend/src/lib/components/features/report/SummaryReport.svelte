@@ -26,15 +26,18 @@
 	You earned {formatAmountString(data.overall.income.current.total_cents)}
 	<Sparkline transactions={income} width={64} height={20} />
 	and spent {formatAmountString(data.overall.outflow.current.total_cents)}
-	<Sparkline transactions={outflow} width={64} height={20} />.
-	{isPositiveNet ? 'That leaves you' : 'That puts you'}
-	{formatAmountString(netAbs)}
-	{isPositiveNet ? 'ahead' : 'in the red'}
-	<Sparkline {transactions} width={64} height={20} />.
+	<Sparkline transactions={outflow} width={64} height={20} />,
+	{#if isPositiveNet}
+		so you have {formatAmountString(netAbs)}
+		<Sparkline {transactions} width={64} height={20} /> left.
+	{:else}
+		so you spend {formatAmountString(netAbs)}
+		<Sparkline {transactions} width={64} height={20} /> more than you earned.
+	{/if}
 </p>
 {#if hasComparison}
 	<p class="mt-1">
-		Compared to last {periodLabel(data.meta.length_days)}, income is {trendPhrase(incomePct)} and spending
-		is {trendPhrase(outflowPct)}.
+		Compared to the last {periodLabel(data.meta.length_days)}, income is {trendPhrase(incomePct)} and
+		spending is {trendPhrase(outflowPct)}.
 	</p>
 {/if}

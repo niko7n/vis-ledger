@@ -4,15 +4,15 @@ import type { Transaction } from '$lib/types/Transaction';
 type CachedReport = { data: RawReport; range: { from: string; to: string } };
 
 // Use the report's cutoff as the end of the transaction query, if it has one
-function txRange(data: any, range: { from: string; to: string }) {
+const txRange = (data: any, range: { from: string; to: string }) => {
 	const cut = data?.meta?.cut_off_day;
 	return cut ? { from: range.from, to: cut } : range;
-}
+};
 
 class ReportState {
 	isGenerating: boolean = $state(false);
-	reportData: any = $state<any>(null);
-	errorMsg: any = $state<string | null>(null);
+	reportData: RawReport | null = $state<any>(null);
+	errorMsg: string | null = $state<string | null>(null);
 	range: { from: string; to: string } | null = $state(null);
 	transactions: Transaction[] = $state([]);
 	txError: string | null = $state(null);

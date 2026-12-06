@@ -15,7 +15,7 @@ export function createQueue() {
 	// Loop through all open transactions
 	async function loop_check() {
 		status = 'analyzing';
-		let items_to_keep: Transaction[] = [];
+		const items_to_keep: Transaction[] = [];
 
 		for (const tx of queue) {
 			try {
@@ -57,7 +57,7 @@ export function createQueue() {
 		status = 'analyzing';
 		try {
 			const response = await fetch(`/api/transactions/untagged`);
-			let data = await response.json();
+			const data = await response.json();
 			queue = data.data;
 			done = 0;
 			total_in_queue = queue.length;

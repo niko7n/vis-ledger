@@ -29,7 +29,7 @@
 {#if reportStore.errorMsg}
 	<Alert.Root variant="destructive">
 		<HugeiconsIcon icon={Alert02Icon} />
-		<Alert.Title>Something went wrong</Alert.Title>
+		<Alert.Title>Ups...</Alert.Title>
 		<Alert.Description>
 			{reportStore.errorMsg}
 		</Alert.Description>
@@ -39,17 +39,16 @@
 {#if reportStore.isGenerating}
 	<div class="flex flex-col items-center justify-center py-12 fade-in">
 		<Spinner class="size-6 text-muted-foreground mb-4" />
-		<p class="text-muted-foreground text-sm">Analyzing data...</p>
+		<p class="text-muted-foreground text-sm">Creating your report...</p>
 	</div>
 {:else if reportStore.reportData}
 	<ReportBody data={reportStore.reportData} transactions={reportStore.transactions} />
 	<Card class="mt-6">
-		<h3>Create a new report</h3>
+		<h3>Start Over</h3>
 		<p class="text-sm text-muted-foreground">
-			Want to review a different time period? Start a new report by selecting another date range.
-			Your current report will be replaced.
+			Want to look at a different time period? Your current report will be replaced.
 		</p>
-		<Button class="mt-2 w-full" onclick={onClear}>Create new report</Button>
+		<Button class="mt-2 w-full" onclick={onClear}>New Report</Button>
 	</Card>
 {:else}
 	<ReportSetup {onGenerate} />

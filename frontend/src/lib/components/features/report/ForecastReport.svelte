@@ -77,7 +77,7 @@
 					id="goal"
 					type="number"
 					min="50"
-					placeholder="e.g. 100€"
+					placeholder="e.g. 1000"
 					bind:value={goalEuro}
 					class="w-full min-w-0 rounded-base border bg-popover cursor-pointer"
 				/>
@@ -94,7 +94,7 @@
 			{:else}
 				This {periodLabel(days)} you spent
 				<span class="font-bold">{formatAmountString(Math.abs(currentPace))} more</span> than you earned,
-				so you won't get there this way.
+				so you wouldn't get closer to your goal.
 			{/if}
 			{#if typicalT}
 				{currentT ? 'In a usual' : 'But in a usual'}
@@ -108,12 +108,6 @@
 					: '.'}
 			{/if}
 		</p>
-
-		{#if data.meta.incomplete}
-			<p class="mt-1 text-xs text-muted-foreground">
-				This period isn't over yet, so its pace is probably lower than it will end up.
-			</p>
-		{/if}
 
 		<div class="mt-3">
 			<Plot

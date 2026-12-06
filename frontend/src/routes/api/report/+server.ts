@@ -4,7 +4,6 @@ import { backendUrl } from '$lib/server/backend';
 
 export const GET: RequestHandler = async ({ url, locals, fetch }) => {
 	const apiURL = backendUrl(locals, `/report${url.search}`);
-	console.log(apiURL);
 
 	try {
 		const response = await fetch(apiURL);

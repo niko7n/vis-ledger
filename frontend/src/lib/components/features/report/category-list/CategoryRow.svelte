@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { CategoryBreakdown } from '$lib/types/Report';
-	import { formatAmountNumber, formatDelta } from '$lib/utils/formatting';
+	import { formatDelta, formatAmountString } from '$lib/utils/formatting';
 	import { getCategoryColor } from '$lib/category-tag-dictionary';
 	import { toSeries } from './periods';
 	import PeriodBars from './PeriodBars.svelte';
@@ -57,8 +57,8 @@
 			<p class="truncate text-sm font-bold">
 				{item.category ?? 'Uncategorized'}
 			</p>
-			<p class="text-xs">
-				{formatAmountNumber(item.amount.current.total_cents)} € this period
+			<p class="text-xs tabular-nums">
+				{formatAmountString(item.amount.current.total_cents)}
 			</p>
 			{#if delta}
 				<p class="text-xs text-muted-foreground">({delta} vs. previous)</p>

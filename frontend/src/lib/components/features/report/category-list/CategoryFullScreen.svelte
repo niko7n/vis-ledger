@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { CategoryBreakdown, TagBreakdown } from '$lib/types/Report';
 	import type { Transaction } from '$lib/types/Transaction';
-	import { getCategoryColor } from '$lib/category-tag-dictionary';
 	import { formatAmountString } from '$lib/utils/formatting';
 	import FullPageLayover from '$lib/components/ui/layover/FullPageLayover.svelte';
 	import PeriodBars from './PeriodBars.svelte';
@@ -31,9 +30,7 @@
 			.map((t) => ({ tag: t.tag, series: toSeries(t), changeCents: change(t) }))
 	);
 
-	const color = $derived(
-		item?.category ? getCategoryColor(item?.category) : 'var(--color-primary)'
-	);
+	const color = 'var(--color-primary)';
 
 	const categoryTx = $derived.by(() => {
 		if (!item) return [];
@@ -48,28 +45,38 @@
 	{#snippet header()}
 		<h2>{item?.category ?? 'Uncategorized'}</h2>
 		<p class="text-sm text-muted-foreground">
-			You spent {formatAmountString(item?.amount.current.total_cents)} in the current period ({period.start}
-			- {period.end})
+			{#if item?.flow === 'outflow'}
+				You spent {formatAmountString(item?.amount.current.total_cents)} on {item?.category} over this
+				period
+			{:else}
+				You earned {formatAmountString(item?.amount.current.total_cents)} from {item?.category} over this
+				period
+			{/if}
 			<Sparkline
 				transactions={categoryTx}
 				mode="daily"
-				width={64}
-				height={20}
+				width={120}
+				height={16}
 				{color}
 				start={period.start}
 				end={period.end}
+				class="bg-secondary"
 			/>.
+		</p>
+		<p class="text-sm text-muted-foreground mt-1">
+			Here’s a breakdown of the tags included and how they compare to your typical periods. Please
+			note that a single transaction can have multiple tags, so it may appear more than once in the
+			data.
 		</p>
 	{/snippet}
 	{#snippet body()}
 		<PeriodLegend {uid} />
-		{#each rows as row}
-			<!-- row markup as before -->
+		{#each rows as row (row.tag)}
 			<div class="flex items-center gap-3 py-2">
 				<div class="w-28 min-w-0 shrink-0">
 					<p class="truncate text-sm font-bold">{row.tag}</p>
 					<p class="text-xs text-muted-foreground">
-						{row.changeCents > 0 ? '+' : ''}{formatAmountString(row.changeCents)} vs. typical
+						{row.changeCents > 0 ? '+' : ''}{formatAmountString(row.changeCents)} vs. previous
 					</p>
 				</div>
 				<div class="min-w-0 flex-1">

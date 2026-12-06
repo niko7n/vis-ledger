@@ -17,7 +17,6 @@
 	}: {
 		categories: CategoryBreakdown[];
 		total: number;
-		currency?: string;
 		outflow?: boolean;
 		transactions: Transaction[];
 		period: any;

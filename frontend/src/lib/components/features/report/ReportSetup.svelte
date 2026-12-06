@@ -8,7 +8,7 @@
 	let {
 		onGenerate
 	}: {
-		onGenerate: (config: any) => void;
+		onGenerate: (config: { from: string; to: string; k: number }) => void;
 	} = $props();
 
 	const MIN_K = 2;
@@ -62,6 +62,6 @@
 	</div>
 
 	<Button class="mt-6 w-full cursor-pointer" onclick={submitReport} disabled={!isReady}>
-		Generate Report
+		Create Report
 	</Button>
 </Card>
