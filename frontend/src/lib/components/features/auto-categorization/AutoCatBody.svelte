@@ -102,7 +102,7 @@
 				</div>
 				<div class="flex items-center gap-1.5">
 					<span class="w-2.5 h-2.5 rounded-full bg-progress-reviewed"></span>
-					Reviewed by you · {manualCategorized}
+					Reviewed · {manualCategorized}
 				</div>
 				<div class="flex items-center gap-1.5">
 					<span class="w-2.5 h-2.5 rounded-full bg-muted-foreground"></span>

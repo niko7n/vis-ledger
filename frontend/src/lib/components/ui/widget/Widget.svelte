@@ -12,7 +12,7 @@
 </script>
 
 <div
-	class="flex flex-col max-w-full overflow-x-auto border-border border rounded-base p-2 {className}"
+	class="flex flex-col max-w-full bg-card overflow-x-auto border-border border rounded-base p-2 {className}"
 >
 	{#if title || description}
 		{#if title}
