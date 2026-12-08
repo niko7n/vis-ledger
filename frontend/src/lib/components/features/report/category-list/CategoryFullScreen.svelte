@@ -22,7 +22,7 @@
 		period: any;
 	} = $props();
 
-	const change = (t: TagBreakdown) => (t.amount.vs_baseline ?? t.amount.vs_previous).abs_cents;
+	const change = (t: TagBreakdown) => (t.amount.vs_previous).abs_cents;
 
 	const rows = $derived(
 		[...(item?.tags ?? [])]

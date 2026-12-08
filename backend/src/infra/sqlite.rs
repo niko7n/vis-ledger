@@ -239,10 +239,13 @@ pub async fn fetch_untagged_transactions(
             ) AS tags
         FROM transactions t
         WHERE t.embedding_status = 'COMPLETED'
-            AND NOT EXISTS (
-                SELECT 1
-                FROM transaction_tags tt
-                WHERE tt.transaction_id = t.id
+            AND (
+                t.category IS NULL
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM transaction_tags tt
+                    WHERE tt.transaction_id = t.id
+                )
             )
         ORDER BY t.booking_date DESC, t.id ASC
         "#,
