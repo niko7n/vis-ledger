@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { Plot, Text, Dot } from 'svelteplot';
 	import Card from '../ui/card/Card.svelte';
+	import Tag from '../features/tags/Tag.svelte';
+	import Category from '../features/category/Category.svelte';
 	import type { TagBeeswarmDatum } from '$lib/types/Visualizations';
-	import { getCategoryColor, formatCategoryLabel } from '$lib/category-tag-dictionary';
+	import { getCategoryColor } from '$lib/category-tag-dictionary';
 	import { formatAmountString } from '$lib/utils/formatting';
 
 	let { data = [] }: { data: TagBeeswarmDatum[] } = $props();
@@ -97,11 +99,19 @@
 	</div>
 
 	{#if selectedData}
-		<Card class="mt-4">
-			<p><strong>Tag:</strong> {selectedData.tag}</p>
-			<p><strong>Used:</strong> {selectedData.count}×</p>
-			<p><strong>Ø Amount:</strong> {formatAmountString(selectedData.avgAmount)}</p>
-			<p><strong>Category (Mostly):</strong> {formatCategoryLabel(selectedData.category)}</p>
+		<Card class="mt-3 px-3 py-2 space-y-1.5">
+			<div class="flex items-baseline justify-between gap-3 text-sm">
+				<Tag>{selectedData.tag}</Tag>
+				<span class="text-muted-foreground">
+					{selectedData.count} × · Ø
+					<span class="font-semibold text-foreground tabular-nums">
+						{formatAmountString(selectedData.avgAmount)}
+					</span>
+				</span>
+			</div>
+			<div class="flex items-center gap-1.5 text-xs text-muted-foreground">
+				Mostly <Category category={selectedData.category} />
+			</div>
 		</Card>
 	{/if}
 {/if}

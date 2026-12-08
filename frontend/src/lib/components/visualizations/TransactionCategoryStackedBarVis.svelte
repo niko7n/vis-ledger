@@ -2,7 +2,9 @@
 	import type { TransactionCategoryStackedBarDatum } from '$lib/types/Visualizations';
 	import { Plot, BarY } from 'svelteplot';
 	import Card from '../ui/card/Card.svelte';
+	import Category from '../features/category/Category.svelte';
 	import { getCategoryColor, formatCategoryLabel } from '$lib/category-tag-dictionary';
+	import { formatAmountString } from '$lib/utils/formatting';
 
 	let { data = [] }: { data: TransactionCategoryStackedBarDatum[] } = $props();
 	let selectedData = $state<TransactionCategoryStackedBarDatum | null>(null);
@@ -59,11 +61,13 @@
 </div>
 
 {#if selectedData}
-	<Card class="mt-4">
-		<p><strong>Date:</strong> {selectedData.timeLabel}</p>
-		<p><strong>Category:</strong> {formatCategoryLabel(selectedData.category)}</p>
-		<p>
-			<strong>Amount:</strong> €{Math.abs(selectedData.amount / 100).toFixed(2)}
-		</p>
+	<Card class="mt-3 px-3 py-2 space-y-1.5">
+		<div class="flex items-baseline justify-between gap-3 text-sm">
+			<span class="text-muted-foreground">{selectedData.timeLabel}</span>
+			<span class="font-semibold tabular-nums">
+				{formatAmountString(Math.abs(selectedData.amount))}
+			</span>
+		</div>
+		<Category category={selectedData.category} />
 	</Card>
 {/if}

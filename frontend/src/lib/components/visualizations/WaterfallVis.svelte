@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Plot, BarY, RuleY, setPlotDefaults } from 'svelteplot';
 	import Card from '../ui/card/Card.svelte';
+	import Category from '../features/category/Category.svelte';
 	import type { WaterfallDatum } from '$lib/types/Visualizations';
 	import { formatCategoryLabel } from '$lib/category-tag-dictionary';
 	import { formatAmountString } from '$lib/utils/formatting';
@@ -96,11 +97,15 @@
 </div>
 
 {#if selectedData}
-	<Card class="mt-4">
-		<p><strong>Category:</strong> {formatCategoryLabel(selectedData.category)}</p>
-		<p>
-			<strong>Change:</strong>
-			{formatAmountString(Math.abs(selectedData.change))} ({selectedData.type})
-		</p>
+	<Card class="mt-3 px-3 py-2">
+		<div class="flex items-center justify-between gap-3 text-sm">
+			<Category category={selectedData.category} />
+			<span>
+				<span class="font-semibold tabular-nums">
+					{formatAmountString(Math.abs(selectedData.change))}
+				</span>
+				<span class="text-xs text-muted-foreground capitalize">{selectedData.type}</span>
+			</span>
+		</div>
 	</Card>
 {/if}

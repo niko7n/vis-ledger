@@ -9,6 +9,8 @@ const toUtcDay = (s: string): number => {
 	return Date.UTC(y, m - 1, d);
 };
 
+type DayBucket = { amount: number; tags: Set<string>; categories: Set<string> };
+
 // Monday = 0 … Sunday = 6
 const mondayIndex = (utcMs: number): number => (new Date(utcMs).getUTCDay() + 6) % 7;
 
@@ -16,12 +18,20 @@ const mondayIndex = (utcMs: number): number => (new Date(utcMs).getUTCDay() + 6)
 export const transformToCalHeatmap = (data: Transaction[], expense: boolean): CalHeatmapDatum[] => {
 	if (!data || data.length === 0) return [];
 
-	const dailyTotals = new Map<number, number>();
+	const dailyTotals = new Map<number, DayBucket>();
 	for (const tx of data) {
 		if (expense ? tx.amount >= 0 : tx.amount <= 0) continue;
 		const day = toUtcDay(tx.booking_date);
 		if (!Number.isFinite(day)) continue;
-		dailyTotals.set(day, (dailyTotals.get(day) ?? 0) + tx.amount);
+
+		let bucket = dailyTotals.get(day);
+		if (!bucket) {
+			bucket = { amount: 0, tags: new Set(), categories: new Set() };
+			dailyTotals.set(day, bucket);
+		}
+		bucket.amount += tx.amount;
+		tx.tags?.forEach((t) => bucket.tags.add(t));
+		if (tx.category) bucket.categories.add(tx.category);
 	}
 	if (dailyTotals.size === 0) return [];
 
@@ -31,10 +41,12 @@ export const transformToCalHeatmap = (data: Transaction[], expense: boolean): Ca
 
 	return [...dailyTotals]
 		.sort(([a], [b]) => a - b)
-		.map(([day, amount]) => ({
+		.map(([day, { amount, tags, categories }]) => ({
 			date: new Date(day),
 			amount,
 			weekOffset: Math.floor((day - firstMonday) / (7 * DAY_MS)),
-			dayOfWeek: mondayIndex(day)
+			dayOfWeek: mondayIndex(day),
+			tags: [...tags].sort(),
+			categories: [...categories].sort()
 		}));
 };

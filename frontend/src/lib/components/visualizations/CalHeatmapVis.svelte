@@ -2,6 +2,8 @@
 	import { Plot, Cell, setPlotDefaults } from 'svelteplot';
 	import type { CalHeatmapDatum } from '$lib/types/Visualizations';
 	import Card from '../ui/card/Card.svelte';
+	import Category from '../features/category/Category.svelte';
+	import TagList from '../features/tags/TagList.svelte';
 	import { formatAmountString } from '$lib/utils/formatting';
 
 	let { data = [] }: { data: CalHeatmapDatum[] } = $props();
@@ -138,13 +140,29 @@
 </div>
 
 {#if selectedData}
-	<Card class="mt-5">
-		<p class="font-bold">
-			{selectedData.date.toLocaleDateString()}
-		</p>
-		<p>
-			{selectedData.amount > 0 ? 'Income' : 'Expense'}:
-			{formatAmountString(Math.abs(selectedData.amount))}
-		</p>
+	{@const isIncome = selectedData.amount > 0}
+	<Card class="mt-3 py-2 space-y-1.5">
+		<div class="flex items-baseline justify-between gap-3 text-sm">
+			<span class="text-muted-foreground">
+				{selectedData.date.toLocaleDateString('default', {
+					weekday: 'short',
+					day: 'numeric',
+					month: 'short',
+					timeZone: 'UTC'
+				})}
+			</span>
+			<span class="tabular-nums font-bold">
+				{isIncome ? '+' : '−'}{formatAmountString(Math.abs(selectedData.amount))}
+			</span>
+		</div>
+
+		{#if selectedData.categories.length || selectedData.tags.length}
+			<div class="flex flex-wrap items-center gap-1">
+				{#each selectedData.categories as category}
+					<Category {category} />
+				{/each}
+				<TagList tags={selectedData.tags} />
+			</div>
+		{/if}
 	</Card>
 {/if}

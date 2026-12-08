@@ -6,6 +6,8 @@ export type CalHeatmapDatum = {
 	amount: number;
 	weekOffset: number;
 	dayOfWeek: number;
+	tags: string[];
+	categories: string[];
 };
 
 export type TransactionCategoryStackedBarDatum = {
